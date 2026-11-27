@@ -1,7 +1,9 @@
 // Package game é o servidor autoritativo: sessões UDP, laço de 64 Hz com
 // medição por etapa, buffer de entrada, simulação, rodadas, snapshots e logs.
 //
-// Fase 1: modo global com snapshots completos. Delta e FoW entram na Fase 4.
+// Snapshots com delta contra a última visão confirmada (internal/snapview);
+// no modo FoW, os atributos espaciais de cada oponente só vão quando o filtro
+// (server/internal/fow) não o classifica como ocluso ou fora do campo.
 package game
 
 import (
@@ -21,7 +23,9 @@ import (
 	"fpsac/internal/geom"
 	"fpsac/internal/proto"
 	"fpsac/internal/sim"
+	"fpsac/internal/snapview"
 	"fpsac/internal/vuln"
+	"fpsac/server/internal/fow"
 	"fpsac/server/internal/input"
 	"fpsac/server/internal/telemetry"
 )
@@ -30,6 +34,7 @@ import (
 type Config struct {
 	Addr       string
 	FoW        bool
+	FoWParams  fow.Params
 	MaxPlayers int
 	RoundTicks uint32 // 1920 = 30 s
 	Ticks      uint32 // duração da execução em ticks; 0 = até cancelar
@@ -62,6 +67,7 @@ func DefaultConfig() Config {
 		RoundTicks: 1920,
 		Map:        &geom.Map{},
 		Params:     sim.Default(),
+		FoWParams:  fow.Default(),
 		LogDir:     ".",
 	}
 }
@@ -88,6 +94,13 @@ type session struct {
 	// ext guarda os campos a mais do u_k^vuln por seq; só o binário de
 	// controle o preenche.
 	ext map[uint32]cmdExt
+
+	ack     uint32 // último snapshot confirmado (ack_snapshot)
+	views   snapview.Ring
+	prevPos geom.Vec3
+	vel     geom.Vec3 // m/s, do último passo (envelope do FoW)
+	snaps   [2]uint64 // snapshots completos e delta
+	bytes   uint64    // bytes de carga enviados em snapshots
 }
 
 // cmdExt são os campos que o u_k^vuln acrescenta ao CMD (protocol/SPEC.md,
@@ -144,6 +157,10 @@ type Server struct {
 
 	snapBuf  []byte
 	ents     []proto.Entity
+	filter   *fow.Filter
+	vis      [snapview.MaxIDs][snapview.MaxIDs]fow.State
+	visCount [6]uint64
+	cur      snapview.View
 	late     uint64
 	rejects  map[string]uint64
 	unknown  uint64
@@ -167,7 +184,15 @@ func New(cfg Config) (*Server, error) {
 	if len(cfg.Spawns) == 0 {
 		cfg.Spawns = ringSpawns(cfg.MaxPlayers, 5)
 	}
+	var filter *fow.Filter
+	if cfg.FoW {
+		if p := cfg.FoWParams; p.FOV <= 0 || p.FOV >= 360 || p.Margin < 0 || p.Tau < 0 || (p.Points != 10 && p.Points != 3) {
+			return nil, fmt.Errorf("parâmetros do FoW inválidos: %+v", p)
+		}
+		filter = fow.New(cfg.FoWParams, cfg.Params, cfg.Map)
+	}
 	return &Server{
+		filter:   filter,
 		cfg:      cfg,
 		sessions: make(map[netip.AddrPort]*session),
 		byID:     make([]*session, cfg.MaxPlayers),
@@ -346,7 +371,22 @@ func (s *Server) step(scheduled int64) {
 	}
 	t2 := s.now()
 
-	// 3. Filtro de visibilidade: Fase 4.
+	// 3. Filtro de visibilidade.
+	for _, ss := range s.byID {
+		if ss != nil {
+			if newRound {
+				ss.vel = geom.Vec3{}
+			} else {
+				ss.vel = geom.Vec3{X: (ss.pl.Pos.X - ss.prevPos.X) * float64(s.cfg.Params.TickHz),
+					Y: (ss.pl.Pos.Y - ss.prevPos.Y) * float64(s.cfg.Params.TickHz),
+					Z: (ss.pl.Pos.Z - ss.prevPos.Z) * float64(s.cfg.Params.TickHz)}
+			}
+			ss.prevPos = ss.pl.Pos
+		}
+	}
+	if s.filter != nil {
+		s.visibility(blk)
+	}
 	t3 := s.now()
 
 	// 4. Snapshots.
@@ -376,6 +416,7 @@ func (s *Server) respawn(ss *session) {
 		sp = s.cfg.RoundSpawns(round, int(ss.id))
 	}
 	ss.pl = sim.Player{Pos: sp.Pos, Yaw: sp.Yaw, Grounded: true}
+	ss.prevPos, ss.vel = sp.Pos, geom.Vec3{}
 	ss.buf.Reset(s.tick)
 }
 
@@ -439,6 +480,9 @@ func (s *Server) handle(p packet, blk, sendBlk *telemetry.Block) {
 		if ss == nil {
 			s.unknown++
 			return
+		}
+		if c.AckSnapshot > ss.ack && c.AckSnapshot < s.tick {
+			ss.ack = c.AckSnapshot
 		}
 		r := ss.buf.Push(c)
 		if vuln.Enabled && vok && r == input.Accepted {
@@ -585,37 +629,84 @@ func selfState(pl *sim.Player) proto.SelfState {
 	return st
 }
 
-// sendSnapshots envia um snapshot completo a cada cliente (modo global).
+// visibility classifica cada par observador–alvo e grava o log tipo 6.
+func (s *Server) visibility(blk *telemetry.Block) {
+	var states [snapview.MaxIDs]uint8
+	n := len(s.byID)
+	for _, a := range s.byID {
+		if a == nil {
+			continue
+		}
+		obs := fow.Actor{Pos: a.pl.Pos, Vel: a.vel, Yaw: a.pl.Yaw}
+		for id, b := range s.byID {
+			st := fow.None
+			switch {
+			case b == nil || b == a:
+			case b.id%2 == a.id%2:
+				st = fow.Ally
+			default:
+				tgt := fow.Actor{Pos: b.pl.Pos, Vel: b.vel, Yaw: b.pl.Yaw}
+				st = s.filter.Classify(&obs, &tgt)
+			}
+			s.vis[a.id][id] = st
+			states[id] = uint8(st)
+			if st != fow.None {
+				s.visCount[st]++
+			}
+		}
+		blk.AddVisibility(s.tick, a.id, states[:n])
+	}
+}
+
+// sendSnapshots envia a cada cliente o delta contra a última visão que ele
+// confirmou (completo sem base válida ou com base de mais de 16 ticks).
 func (s *Server) sendSnapshots(blk *telemetry.Block) {
 	for _, dst := range s.byID {
 		if dst == nil {
 			continue
 		}
-		s.ents = s.ents[:0]
+		cur := &s.cur
+		*cur = snapview.View{Tick: s.tick}
 		for _, o := range s.byID {
 			if o == nil || o == dst {
 				continue
 			}
-			s.ents = append(s.ents, proto.Entity{
-				ID: o.id, Mask: proto.MaskPos | proto.MaskRot | proto.MaskMeta,
-				X: proto.QuantPos(o.pl.Pos.X), Y: proto.QuantPos(o.pl.Pos.Y), Z: proto.QuantPos(o.pl.Pos.Z),
-				Yaw: proto.QuantYaw(o.pl.Yaw), Pitch: proto.QuantPitch(o.pl.Pitch),
-				Team: o.id % 2, State: 1,
-			})
+			e := &cur.Ents[o.id]
+			e.Known, e.Team, e.State = true, o.id%2, 1
+			if s.filter == nil || s.vis[dst.id][o.id].Send() {
+				e.Spatial = true
+				e.X, e.Y, e.Z = proto.QuantPos(o.pl.Pos.X), proto.QuantPos(o.pl.Pos.Y), proto.QuantPos(o.pl.Pos.Z)
+				e.Yaw, e.Pitch = proto.QuantYaw(o.pl.Yaw), proto.QuantPitch(o.pl.Pitch)
+			}
 		}
-		snap := proto.Snapshot{
-			Tick: s.tick, LastSeq: dst.buf.LastApplied(), Self: selfState(&dst.pl), Entities: s.ents,
+		var base *snapview.View
+		if dst.ack != 0 && s.tick-dst.ack <= snapview.MaxBaseAge {
+			base = dst.views.Get(dst.ack)
 		}
+		snap := proto.Snapshot{Tick: s.tick, LastSeq: dst.buf.LastApplied(), Self: selfState(&dst.pl)}
+		if base != nil {
+			snap.BaseTick = base.Tick
+			dst.snaps[1]++
+		} else {
+			dst.snaps[0]++
+		}
+		s.ents = snapview.Delta(s.ents[:0], base, cur)
+		snap.Entities = s.ents
+		dst.views.Put(cur)
 		s.snapBuf = proto.AppendSnapshot(s.snapBuf[:0], &snap)
+		dst.bytes += uint64(len(s.snapBuf))
 		blk.AddSend(s.tick, dst.id, s.now(), s.snapBuf)
 		s.conn.WriteToUDPAddrPort(s.snapBuf, dst.addr)
 	}
 }
 
 type playerSummary struct {
-	ID       uint8  `json:"id"`
-	Addr     string `json:"addr"`
-	JoinTick uint32 `json:"join_tick"`
+	ID         uint8  `json:"id"`
+	Addr       string `json:"addr"`
+	JoinTick   uint32 `json:"join_tick"`
+	SnapsFull  uint64 `json:"snapshots_full"`
+	SnapsDelta uint64 `json:"snapshots_delta"`
+	SnapBytes  uint64 `json:"snapshot_payload_bytes"`
 	Counters
 }
 
@@ -641,6 +732,17 @@ type summary struct {
 	InputPrefill int               `json:"input_prefill"`
 	// Defesas desativadas: só no binário de controle (internal/vuln).
 	Disabled []string `json:"disabled_defenses,omitempty"`
+	// Modo FoW: parâmetros, raios lançados e contagem de pares por estado.
+	FoW *fowSummary `json:"fow,omitempty"`
+}
+
+type fowSummary struct {
+	FOV    float64           `json:"fov_deg"`
+	Margin float64           `json:"margin_deg"`
+	Tau    float64           `json:"tau_s"`
+	Points int               `json:"points"`
+	Rays   uint64            `json:"rays"`
+	States map[string]uint64 `json:"pair_ticks_by_state"`
 }
 
 func (s *Server) writeSummary(local netip.AddrPort) error {
@@ -657,9 +759,17 @@ func (s *Server) writeSummary(local netip.AddrPort) error {
 		InputSlots: input.Slots, InputPrefill: input.Prefill,
 		Disabled: vuln.Disabled(),
 	}
+	if s.filter != nil {
+		p := s.filter.P
+		sum.FoW = &fowSummary{FOV: p.FOV, Margin: p.Margin, Tau: p.Tau, Points: p.Points, Rays: s.filter.Rays, States: map[string]uint64{}}
+		for st, n := range s.visCount {
+			sum.FoW.States[fow.State(st).String()] = n
+		}
+	}
 	for _, ss := range s.all {
 		ss.c.Counters = ss.buf.C
-		sum.Players = append(sum.Players, playerSummary{ID: ss.id, Addr: ss.addr.String(), JoinTick: ss.joinTick, Counters: ss.c})
+		sum.Players = append(sum.Players, playerSummary{ID: ss.id, Addr: ss.addr.String(), JoinTick: ss.joinTick,
+			SnapsFull: ss.snaps[0], SnapsDelta: ss.snaps[1], SnapBytes: ss.bytes, Counters: ss.c})
 	}
 	b, err := json.MarshalIndent(sum, "", "  ")
 	if err != nil {

@@ -22,6 +22,7 @@ const (
 	KindReject     uint8 = 3
 	KindPush       uint8 = 4
 	KindSend       uint8 = 5
+	KindVisibility uint8 = 6
 )
 
 // Tamanhos dos corpos de tamanho fixo.
@@ -149,6 +150,15 @@ func (k *Block) AddSend(tick uint32, player uint8, sendNs int64, datagram []byte
 	b = append(b, player)
 	b = le.AppendUint64(b, uint64(sendNs))
 	k.b = append(b, datagram...)
+}
+
+// AddVisibility acrescenta um registro tipo 6: o estado de visibilidade de
+// cada id (índice) para o observador; 255 = o próprio observador ou sem jogador.
+func (k *Block) AddVisibility(tick uint32, observer uint8, states []uint8) {
+	b := k.frame(KindVisibility, 6+len(states))
+	b = le.AppendUint32(b, tick)
+	b = append(b, observer, uint8(len(states)))
+	k.b = append(b, states...)
 }
 
 // Len devolve o tamanho acumulado.

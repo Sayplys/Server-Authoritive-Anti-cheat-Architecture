@@ -6,9 +6,9 @@ Logs binários gravados pelo servidor a cada execução (decisão D4), lidos pel
 
 | Arquivo | Conteúdo |
 |---|---|
-| `server.log.bin` | Registros autoritativos (tipos 1–4) |
+| `server.log.bin` | Registros autoritativos (tipos 1–4; tipo 6 no modo FoW) |
 | `send.log.bin` | Log de envio: cada datagrama enviado, antes do emulador (tipo 5) |
-| `summary.json` | Configuração da execução e contadores finais; no binário de controle, `disabled_defenses` lista as defesas desativadas |
+| `summary.json` | Configuração da execução e contadores finais; no binário de controle, `disabled_defenses` lista as defesas desativadas; no modo FoW, `fow` traz FOV, θ_m, τ, pontos, raios lançados e pares por estado; por jogador, snapshots completos e delta e bytes de carga |
 
 Os dois `.bin` começam com um cabeçalho de 8 B: `"FWLG"` (4 B), versão `u16` = 1, reservado `u16` = 0.
 
@@ -99,6 +99,19 @@ Um por datagrama enviado, gravado no momento da chamada de envio.
 
 A banda do C3 é `Σ (len − 13 + 28) · 8` por cliente e por segundo.
 
+## Tipo 6 — Visibility (6 + n B, modo FoW)
+
+Um por observador por tick, depois do filtro de visibilidade.
+
+| Offset | Campo | Tipo | Descrição |
+|---|---|---|---|
+| 0 | `tick` | u32 | |
+| 4 | `observer` | u8 | |
+| 5 | `n` | u8 | Número de ids (máximo de jogadores) |
+| 6 | `state[n]` | n × u8 | Estado de cada id para o observador |
+
+Estados (Tabela 3.2): 0 Visível · 1 Exposição por margem · 2 Exposição por envelope · 3 Estritamente ocluso · 4 Fora do campo · 5 Aliado (sempre enviado, sem consulta) · 255 o próprio observador ou id sem jogador. Os estados 0, 1, 2 e 5 recebem `POS` e `ROT`; 3 e 4 só `META` e, na transição, `DESPAWN`. O oráculo de confidencialidade confere esta coerência contra o log de envio.
+
 ---
 
 # Log dos agentes — v1
@@ -143,6 +156,6 @@ Um por tick do agendador de envio (todos os agentes enviam no mesmo tick).
 | 4 | `scheduled_ns` | i64 | Instante nominal |
 | 12 | `start_ns` | i64 | Instante real do primeiro envio |
 
-Com um ataque injetado (`-attack`), `agents.json` traz `"attack": {"id", "mag", "player"}`; o atacante usa seq próprios (A3 envia vários por tick) e reenvia pacotes sem seq novo (A6).
+`agents.json` traz, por agente, `delta_without_base` (deltas cuja base o agente não tinha; sem rede emulada, deve ser 0). Com um ataque injetado (`-attack`), traz `"attack": {"id", "mag", "player"}` (A8: também `esp_known_enemies_mean`, a média de oponentes com posição recebida por snapshot); o atacante usa seq próprios (A3 envia vários por tick) e reenvia pacotes sem seq novo (A6).
 
 Controle do gerador de carga: o P99 do intervalo entre `start_ns` consecutivos acima de 15,625 + 1 ms invalida a execução.

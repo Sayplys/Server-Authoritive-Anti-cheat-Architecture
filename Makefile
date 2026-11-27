@@ -9,6 +9,7 @@ vet:
 
 test:
 	go test ./...
+	python3 -I oracles/test_oracles.py
 
 vectors:
 	python3 -I protocol/gen_vectors.py
@@ -25,6 +26,6 @@ traces: build
 controls-bin:
 	go build -tags vulnerable -o bin/server_controle ./server/cmd/server
 
-# Controles positivos e servidor oficial sob os 18 ataques (~5 min).
+# Controles positivos (19 variantes, A8 incluído) e servidor oficial com FoW sob os mesmos ataques (~2 min).
 controls: build controls-bin
 	python3 -I tools/controls/run_controls.py runs/controls

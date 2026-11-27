@@ -6,7 +6,8 @@
 //
 // Com -trace, o servidor espera todos os agentes do traço entrarem, roda
 // os ticks do traço (mais uma folga para os últimos comandos) e usa as
-// posições de início de cada rodada definidas nele. O FoW entra na Fase 4.
+// posições de início de cada rodada definidas nele. -fow liga o filtro de
+// visibilidade (sem recompilar); sem ele, o modo é o estado global.
 //
 // Binário de controle (controles positivos, METODOLOGIA.md 3.4.4):
 //
@@ -39,6 +40,10 @@ func main() {
 	cfg := game.DefaultConfig()
 	flag.StringVar(&cfg.Addr, "addr", cfg.Addr, "endereço UDP de escuta")
 	flag.BoolVar(&cfg.FoW, "fow", false, "liga o filtro de visibilidade (FoW); desligado = estado global")
+	flag.Float64Var(&cfg.FoWParams.FOV, "fov", cfg.FoWParams.FOV, "FoW: campo de visão horizontal (graus)")
+	flag.Float64Var(&cfg.FoWParams.Margin, "margin", cfg.FoWParams.Margin, "FoW: margem θ_m (graus)")
+	tauMs := flag.Float64("tau-ms", cfg.FoWParams.Tau*1000, "FoW: horizonte τ do envelope (ms); 0 = sem envelope")
+	flag.IntVar(&cfg.FoWParams.Points, "fow-points", cfg.FoWParams.Points, "FoW: 10 pontos com envelope, ou 3 (sensibilidade, sem envelope)")
 	flag.StringVar(&cfg.LogDir, "log", "run", "pasta dos logs da execução")
 	mapFile := flag.String("map", "", "mapa JSON (vazio = chão plano sem caixas)")
 	traceFile := flag.String("trace", "", "traço: espera os agentes, usa as posições de início e a duração dele")
@@ -52,6 +57,7 @@ func main() {
 	if vuln.Enabled {
 		fmt.Fprintln(os.Stderr, vuln.Banner())
 	}
+	cfg.FoWParams.Tau = *tauMs / 1000
 	cfg.Ticks = uint32(*ticks)
 	cfg.MaxPlayers = *players
 	cfg.WaitPlayers = *wait
@@ -59,9 +65,6 @@ func main() {
 	fail := func(err error) {
 		fmt.Fprintln(os.Stderr, "server:", err)
 		os.Exit(2)
-	}
-	if cfg.FoW {
-		fail(fmt.Errorf("FoW ainda não implementado (Fase 4)"))
 	}
 	if *mapFile != "" {
 		md, err := mapdata.Load(*mapFile)

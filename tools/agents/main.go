@@ -35,6 +35,7 @@ import (
 	"fpsac/internal/mapdata"
 	"fpsac/internal/proto"
 	"fpsac/internal/sim"
+	"fpsac/internal/snapview"
 	"fpsac/internal/trace"
 )
 
@@ -98,7 +99,12 @@ type agent struct {
 	sendNs  []atomic.Int64 // instante de envio por seq (índice = seq)
 	sentMax atomic.Uint32  // maior seq enviado
 
+	ackSnap atomic.Uint32 // último snapshot reconstruído (vai no ack_snapshot)
+
 	// Só a goroutine de leitura usa os campos abaixo.
+	views    snapview.Ring
+	noBase   uint64 // delta com base indisponível
+	espSum   uint64 // A8: soma de oponentes com posição conhecida, por snapshot
 	lastAck  uint32
 	snaps    uint64
 	badSnaps uint64
@@ -190,6 +196,25 @@ func (r *runner) read(a *agent, wg *sync.WaitGroup) {
 			continue
 		}
 		ents = s.Entities
+		var base *snapview.View
+		if s.BaseTick != 0 {
+			base = a.views.Get(s.BaseTick)
+		}
+		v := a.views.Slot(s.Tick)
+		if err := snapview.Apply(v, base, &s); err != nil {
+			// Base fora da janela: não confirma este snapshot.
+			v.Tick = 0
+			a.noBase++
+		} else if s.Tick > a.ackSnap.Load() {
+			a.ackSnap.Store(s.Tick)
+		}
+		if v.Tick != 0 && r.atk != nil && r.atk.Player == a.id {
+			for id := range v.Ents {
+				if e := &v.Ents[id]; e.Spatial && id%2 != a.id%2 {
+					a.espSum++
+				}
+			}
+		}
 		a.snaps++
 		if r.atk != nil && r.atk.Player == a.id {
 			r.atk.setAuth(proto.DequantPos(s.Self.X), proto.DequantPos(s.Self.Y), proto.DequantPos(s.Self.Z))
@@ -288,14 +313,14 @@ func (r *runner) send(ctx context.Context, agents []*agent) error {
 	return nil
 }
 
-// lastAckSnapshot: na Fase 2 o servidor envia snapshots completos e não usa
-// o campo; o delta da Fase 4 vai preenchê-lo.
-func (a *agent) lastAckSnapshot() uint32 { return 0 }
+// lastAckSnapshot é o último snapshot reconstruído: a base do próximo delta.
+func (a *agent) lastAckSnapshot() uint32 { return a.ackSnap.Load() }
 
 type agentSummary struct {
 	ID        int    `json:"id"`
 	Snapshots uint64 `json:"snapshots"`
 	BadSnaps  uint64 `json:"bad_snapshots"`
+	NoBase    uint64 `json:"delta_without_base"`
 	Acks      uint64 `json:"acks"`
 }
 
@@ -314,6 +339,8 @@ type attackSummary struct {
 	ID     string  `json:"id"`
 	Mag    float64 `json:"mag"`
 	Player int     `json:"player"`
+	// A8: média de oponentes com posição conhecida por snapshot recebido.
+	ESPKnown float64 `json:"esp_known_enemies_mean,omitempty"`
 }
 
 func main() {
@@ -417,10 +444,13 @@ func writeSummary(dir, traceFile string, tr *trace.Trace, agents []*agent, atk *
 	}
 	sum.SendValid = sum.SendIntervalP99 <= 15.625+1
 	for _, a := range agents {
-		sum.PerAgent = append(sum.PerAgent, agentSummary{ID: a.id, Snapshots: a.snaps, BadSnaps: a.badSnaps, Acks: a.acks})
+		sum.PerAgent = append(sum.PerAgent, agentSummary{ID: a.id, Snapshots: a.snaps, BadSnaps: a.badSnaps, NoBase: a.noBase, Acks: a.acks})
 	}
 	if atk != nil {
 		sum.Attack = &attackSummary{ID: atk.ID, Mag: atk.Mag, Player: atk.Player}
+		if a := agents[atk.Player]; atk.ID == "A8" && a.snaps > 0 {
+			sum.Attack.ESPKnown = float64(a.espSum) / float64(a.snaps)
+		}
 	}
 	out, err := json.MarshalIndent(sum, "", "  ")
 	if err != nil {

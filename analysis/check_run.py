@@ -96,6 +96,17 @@ def main(run, trace=None, net=False):
         check(a["send_valid"], f"gerador de carga: P99 do período {a['send_interval_p99_ms']:.3f} ms (limite 16,625)")
         bad = sum(x["bad_snapshots"] for x in a["per_agent"] if not atk or x["id"] != atk["player"])
         check(bad == 0, f"snapshots inválidos nos agentes: {bad}")
+        nob = sum(x.get("delta_without_base", 0) for x in a["per_agent"] if not atk or x["id"] != atk["player"])
+        if net:
+            print(f"      deltas com base indisponível (rede emulada): {nob}")
+        else:
+            check(nob == 0, f"deltas com base indisponível nos agentes: {nob}")
+        full = sum(p.get("snapshots_full", 0) for p in s["players"])
+        delta = sum(p.get("snapshots_delta", 0) for p in s["players"])
+        pay = [p.get("snapshot_payload_bytes", 0) / max(1, p.get("snapshots_full", 0) + p.get("snapshots_delta", 0)) for p in legit]
+        if full + delta:
+            print(f"      snapshots: {full} completos, {delta} delta; carga média {sum(pay) / len(pay):.1f} B por snapshot"
+                  f" ({(sum(pay) / len(pay) + 28) * 8 * 64 / 1000:.1f} kbps com IP/UDP)")
         lat = []
         for body in frames(os.path.join(run, "agents.log.bin"), 11):
             agent, seq, sent, ack = struct.unpack("<BIqq", body)

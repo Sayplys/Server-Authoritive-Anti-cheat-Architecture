@@ -1,6 +1,6 @@
-# Roteiro de verificação manual (até a Fase 3)
+# Roteiro de verificação manual (até a Fase 4)
 
-Roteiro para conferir à mão o que está pronto: testes, mapa, traços, ensaio com agentes, replay, rejeição de pacotes, oráculo de integridade e controles positivos. Todos os comandos rodam na raiz do repositório. Tempo total: ~15 min (o ensaio completo leva 3).
+Roteiro para conferir à mão o que está pronto: testes, mapa, traços, ensaio com agentes, replay, rejeição de pacotes, oráculo de integridade, controles positivos, FoW e oráculo de confidencialidade. Todos os comandos rodam na raiz do repositório. Tempo total: ~15 min (o ensaio completo leva 3).
 
 Pré-requisitos: Go 1.27, Python 3 e um navegador.
 
@@ -147,9 +147,9 @@ make controls
 cat runs/controls/RESULTADO.md
 ```
 
-Roda as 18 variantes de ataque (A1–A7, A9, A10, em todas as magnitudes) duas vezes: no binário de controle, com a defesa correspondente desativada, e no oficial. O agente 0 é o atacante.
+Roda as 19 variantes de ataque (A1–A10, em todas as magnitudes) duas vezes: no binário de controle, com a defesa correspondente desativada (para A8, o servidor sem `-fow`), e no oficial com FoW. O agente 0 é o atacante.
 
-**Esperado:** em todas as linhas, o controle `detectado` na invariante exigida (Tabela 3.4) e o oficial `passa, FP 0`; no fim, `todos os controles detectados e o oficial passa em todas as variantes`.
+**Esperado:** em todas as linhas, o controle `detectado` na invariante exigida (Tabela 3.4; vazamento para A8) e o oficial `passa, 0 vazamentos, FP 0`; no fim, `todos os controles detectados e o oficial passa em todas as variantes`.
 
 Para ver um ataque funcionando, gere o replay de um controle e o do oficial lado a lado:
 
@@ -172,7 +172,27 @@ python3 -I oracles/integrity.py /tmp/run_a9 maps/arena.json
 
 **Esperado:** o servidor de controle imprime `FPSAC-BINARIO-DE-CONTROLE-VULNERAVEL: defesas desativadas = [limite-angular]`, e o oráculo acusa a invariante 6 para o jogador 0. Repetindo com `bin/server` (sem `-disable`), tudo `ok`.
 
-## 9. Opcional: rede degradada no loopback (precisa de sudo)
+## 9. FoW e oráculo de confidencialidade (Fase 4, ~8 min)
+
+Repita o passo 6 com 16 agentes, duas vezes, com o mesmo traço: uma com `-fow` no servidor e outra sem.
+
+```sh
+bin/server -addr 127.0.0.1:7777 -map maps/arena.json -trace traces/arena/n16_s1.trace -log /tmp/run_fow -fow
+bin/agents -server 127.0.0.1:7777 -trace traces/arena/n16_s1.trace -map maps/arena.json -log /tmp/run_fow
+# depois o mesmo com -log /tmp/run_global e sem -fow
+python3 -I oracles/confidentiality.py /tmp/run_fow maps/arena.json
+python3 -I oracles/confidentiality.py /tmp/run_global maps/arena.json
+```
+
+**Esperado:**
+- `check_run.py` em cada uma: `ok`, com a carga por snapshot menor no FoW (~103 B contra ~148 B) e o P99 do tick ainda bem abaixo de 4,69 ms (~0,4 ms);
+- FoW: `coerência ... 0 divergências`, `vazamentos confirmados: 0`, omissão indevida perto de 0,3% e P95 do atraso de exposição perto de 15 ms;
+- global: milhares de vazamentos (é o controle positivo de A8) e atraso de exposição 0;
+- o oráculo leva ~2 min por execução de 16 agentes (usa todos os núcleos).
+
+Para ver o filtro no replay, compare `tools/replay/replay.py /tmp/run_fow` e `/tmp/run_global`: o replay mostra o estado autoritativo, igual nos dois. O que muda é o que cada cliente recebe; o `confidentiality.json` traz os exemplos e a estratificação por nível.
+
+## 10. Opcional: rede degradada no loopback (precisa de sudo)
 
 Afeta **todo** o tráfego local enquanto estiver ativo.
 

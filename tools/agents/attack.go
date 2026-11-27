@@ -28,6 +28,7 @@ import (
 //	    o replay ainda cabe no buffer de 3 slots
 //	A7  valor inválido a cada 8 ticks, em ciclo: NaN, +∞, −∞, fora do domínio
 //	A9  varredura de yaw (°/s): 1440 = 2·ω_max
+//	A8  ESP por tráfego: lê dos snapshots as posições dos oponentes (passivo)
 //	A10 salto pedido em todo tick (salto aéreo)
 type attack struct {
 	ID       string
@@ -44,13 +45,13 @@ type attack struct {
 }
 
 var defaultMag = map[string]float64{
-	"A1": 2, "A2": 1.5, "A3": 5, "A4": 2, "A5": 0, "A6": 4, "A7": 0, "A9": 1440, "A10": 0,
+	"A1": 2, "A8": 0, "A2": 1.5, "A3": 5, "A4": 2, "A5": 0, "A6": 4, "A7": 0, "A9": 1440, "A10": 0,
 }
 
 func newAttack(id, mag string, player int, tr *trace.Trace, hz int) (*attack, error) {
 	def, ok := defaultMag[id]
 	if !ok {
-		return nil, fmt.Errorf("ataque %q desconhecido (A1–A7, A9, A10; A8 é a Fase 4)", id)
+		return nil, fmt.Errorf("ataque %q desconhecido (A1–A10)", id)
 	}
 	a := &attack{ID: id, Mag: def, Player: player, tr: tr, hz: hz}
 	if mag != "" {
@@ -154,6 +155,8 @@ func (a *attack) packets(tick int, c trace.Cmd) (pkts [][]byte, seqs []uint32) {
 	case "A9":
 		a.sweepYaw = sim.WrapYaw(a.sweepYaw + a.Mag/float64(a.hz))
 		cmd.Yaw = float32(a.sweepYaw)
+		one(cmd, nil)
+	case "A8": // ESP por tráfego: passivo; conta os oponentes com posição recebida
 		one(cmd, nil)
 	case "A10":
 		cmd.Buttons |= proto.ButtonJump

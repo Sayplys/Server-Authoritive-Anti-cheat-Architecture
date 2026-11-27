@@ -2,11 +2,14 @@
 
 Uso: python3 -I tools/controls/run_controls.py <pasta de saída> [-j 4] [--ticks 640] [--so A3,A7]
 
-Para cada uma das 18 variantes da Tabela 3.1 (sem A8, que é da Fase 4):
+Para cada uma das 19 variantes da Tabela 3.1 (as 18 de A1–A7, A9, A10 e A8):
 - controle: bin/server_controle com a defesa correspondente desativada; o
-  oráculo de integridade tem de acusar a invariante exigida;
-- oficial: bin/server sob o mesmo ataque; as 7 invariantes têm de passar e
-  os agentes legítimos não podem ter falso positivo (check_run.py).
+  oráculo de integridade tem de acusar a invariante exigida. Para A8, o
+  controle é o servidor oficial sem -fow (estado global), e quem acusa é o
+  oráculo de confidencialidade (vazamento);
+- oficial: bin/server -fow sob o mesmo ataque (D6); as 7 invariantes têm de
+  passar, sem vazamento, e os agentes legítimos não podem ter falso positivo
+  (check_run.py).
 
 Um traço de 4 agentes (semente 1) e o agente 0 como atacante. Pré-requisito:
 make build controls-bin. Resultado em <saída>/RESULTADO.md e .json.
@@ -34,6 +37,7 @@ VARIANTS = [
     ("A7", [None], "sanitizacao", 1),
     ("A9", [None], "limite-angular", 6),
     ("A10", [None], "apoio-salto", 7),
+    ("A8", [None], None, "vazamento"),
 ]
 
 
@@ -45,10 +49,13 @@ def run_one(out, trace, attack, mag, defense, control, port):
     tag = f"{attack}{'' if mag is None else '_' + format(mag, 'g')}_{'controle' if control else 'oficial'}"
     d = os.path.join(out, tag)
     os.makedirs(d, exist_ok=True)
-    srv = [bin_("server_controle" if control else "server"), "-addr", f"127.0.0.1:{port}",
+    vuln = control and defense is not None
+    srv = [bin_("server_controle" if vuln else "server"), "-addr", f"127.0.0.1:{port}",
            "-map", MAP, "-trace", trace, "-log", d]
-    if control:
+    if vuln:
         srv += ["-disable", defense]
+    if not (control and attack == "A8"):
+        srv += ["-fow"]
     ag = [bin_("agents"), "-server", f"127.0.0.1:{port}", "-trace", trace, "-map", MAP, "-log", d,
           "-attack", attack, "-attacker", "0"]
     if mag is not None:
@@ -63,13 +70,16 @@ def run_one(out, trace, attack, mag, defense, control, port):
     oracle = os.path.join(ROOT, "oracles", "integrity.py")
     subprocess.run([PY, "-I", oracle, d, MAP], stdout=open(os.path.join(d, "integrity.out"), "w"))
     rep = json.load(open(os.path.join(d, "integrity.json")))
+    conf = os.path.join(ROOT, "oracles", "confidentiality.py")
+    subprocess.run([PY, "-I", conf, d, MAP, "-j", "2"], stdout=open(os.path.join(d, "confidentiality.out"), "w"))
+    leaks = json.load(open(os.path.join(d, "confidentiality.json")))["leak"]["confirmed"]
     chk = subprocess.run([PY, "-I", os.path.join(ROOT, "analysis", "check_run.py"), d, trace],
                          capture_output=True, text=True)
     open(os.path.join(d, "check_run.out"), "w").write(chk.stdout + chk.stderr)
     return dict(tag=tag, attack=attack, mag=mag, defense=defense, control=control,
                 violations={int(k): v for k, v in rep["violations"].items()},
                 players={int(k): v for k, v in rep["players"].items()},
-                fp_ok=chk.returncode == 0)
+                leaks=leaks, fp_ok=chk.returncode == 0)
 
 
 def main(argv):
@@ -123,23 +133,29 @@ def main(argv):
                 rows.append((attack, mag, defense, inv, "erro", "erro", c.get("error", "") + o.get("error", "")))
                 all_ok = False
                 continue
-            n = c["violations"][inv]
-            atk_hit = 0 in c["players"][inv]
-            c_ok = n > 0 and atk_hit
-            o_ok = sum(o["violations"].values()) == 0 and o["fp_ok"]
+            if inv == "vazamento":
+                n, c_ok = c["leaks"], c["leaks"] > 0
+                others = ""
+            else:
+                n = c["violations"][inv]
+                c_ok = n > 0 and 0 in c["players"][inv]
+                others = ", ".join(f"{k}: {v}" for k, v in sorted(c["violations"].items()) if v and k != inv)
+            o_ok = sum(o["violations"].values()) == 0 and o["leaks"] == 0 and o["fp_ok"]
             all_ok &= c_ok and o_ok
-            others = ", ".join(f"{k}: {v}" for k, v in sorted(c["violations"].items()) if v and k != inv)
-            ov = ", ".join(f"{k}: {v}" for k, v in sorted(o["violations"].items()) if v)
+            ov = ", ".join([f"{k}: {v}" for k, v in sorted(o["violations"].items()) if v] +
+                           ([f"vazamentos: {o['leaks']}"] if o["leaks"] else []))
             rows.append((attack, mag, defense, inv,
-                         f"{'detectado' if c_ok else 'NÃO DETECTADO'} ({n} violações)" + (f"; outras: {others}" if others else ""),
-                         ("passa, FP 0" if o_ok else f"FALHA ({ov or 'FP'})"), ""))
+                         f"{'detectado' if c_ok else 'NÃO DETECTADO'} ({n} {'vazamentos' if inv == 'vazamento' else 'violações'})"
+                         + (f"; outras: {others}" if others else ""),
+                         ("passa, 0 vazamentos, FP 0" if o_ok else f"FALHA ({ov or 'FP'})"), ""))
 
     lines = ["# Controles positivos e servidor oficial sob ataque", "",
              f"Traço de 4 agentes, semente 1, {ticks} ticks; atacante = agente 0. Gerado por `tools/controls/run_controls.py`.", "",
-             "| Ataque | Magnitude | Defesa desativada no controle | Invariante exigida | Controle | Oficial |",
+             "| Ataque | Magnitude | Defesa desativada no controle | Detecção exigida | Controle | Oficial (FoW) |",
              "|---|---|---|---|---|---|"]
     for a, m, d, inv, cr, orr, err in rows:
-        lines.append(f"| {a} | {'—' if m is None else format(m, 'g')} | `{d}` | {inv} | {cr} | {orr}{' ' + err if err else ''} |")
+        dd = "FoW (`-fow` ausente)" if d is None else f"`{d}`"
+        lines.append(f"| {a} | {'—' if m is None else format(m, 'g')} | {dd} | {inv} | {cr} | {orr}{' ' + err if err else ''} |")
     lines += ["", f"**Resultado:** {'todos os controles detectados e o oficial passa em todas as variantes' if all_ok else 'FALHA'}."]
     open(os.path.join(out, "RESULTADO.md"), "w").write("\n".join(lines) + "\n")
     json.dump({f"{a}|{m}|{'controle' if c else 'oficial'}": r for (a, m, c), r in results.items()},

@@ -26,3 +26,4 @@ Uma decisão só muda com nova entrada datada abaixo da original. Depois da tag 
 |---|---|---|---|---|
 | D10 | 2026-11-27 | Magnitudes de A2 | `‖m‖` = 1,05; 1,5; 2; 10, espelhando as de A1. Provisória até o piloto. | A metodologia deixava as 4 magnitudes de A2 em aberto. |
 | D11 | 2026-11-27 | Pacotes Go compartilhados | Serialização do protocolo em `internal/proto` (raiz do módulo), não em `server/internal/proto`. | Pacotes sob `server/internal/` não podem ser importados por `tools/`; os agentes precisam do mesmo codificador. |
+| D12 | 2026-11-27 | Agendamento do tick | O laço dorme até 1,5 ms antes do início nominal e termina em espera ativa. Mede o atraso de início em cada tick (log tipo 2). | Com só o timer do Go, o início atrasava 260 µs na mediana e 750 µs no P99; com a espera ativa, 0,3 µs e 6 µs. A espera ocupa o núcleo do servidor, já reservado pela D5. |

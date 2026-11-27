@@ -8,7 +8,7 @@ Logs binários gravados pelo servidor a cada execução (decisão D4), lidos pel
 |---|---|
 | `server.log.bin` | Registros autoritativos (tipos 1–4) |
 | `send.log.bin` | Log de envio: cada datagrama enviado, antes do emulador (tipo 5) |
-| `summary.json` | Configuração da execução e contadores finais |
+| `summary.json` | Configuração da execução e contadores finais; no binário de controle, `disabled_defenses` lista as defesas desativadas |
 
 Os dois `.bin` começam com um cabeçalho de 8 B: `"FWLG"` (4 B), versão `u16` = 1, reservado `u16` = 0.
 
@@ -38,6 +38,8 @@ Um por jogador por tick, depois da simulação.
 | 78 | `reserved` | u8 | 0 |
 
 Bits de `flags`: 0 Comando Nulo · 1 lacuna de `seq` · 2 tick anterior foi Nulo · 3 `m` normalizado · 4 yaw limitado · 5 pitch limitado · 6 pitch fora de ±89 · 7 saltou · 8 salto sem apoio · 9 bloqueio em X · 10 bloqueio em Z · 11 pousou · 12 bateu no teto · 13 apoiado depois do passo · 14 truncamento por rede · 15 início de rodada (reposicionado).
+
+No servidor oficial há no máximo um registro por jogador por tick (Invariante 4). O binário de controle com `limite-comandos` desativado (A3) grava um registro por comando aplicado, todos com o mesmo `tick`.
 
 O estado do passo é calculado e gravado em `float64` (D2). **Truncamento por rede** (bit 14) = yaw ou pitch limitado num tick com lacuna ou logo após um Comando Nulo; os demais truncamentos são anomalias.
 
@@ -140,5 +142,7 @@ Um por tick do agendador de envio (todos os agentes enviam no mesmo tick).
 | 0 | `tick` | u32 | Tick do traço enviado |
 | 4 | `scheduled_ns` | i64 | Instante nominal |
 | 12 | `start_ns` | i64 | Instante real do primeiro envio |
+
+Com um ataque injetado (`-attack`), `agents.json` traz `"attack": {"id", "mag", "player"}`; o atacante usa seq próprios (A3 envia vários por tick) e reenvia pacotes sem seq novo (A6).
 
 Controle do gerador de carga: o P99 do intervalo entre `start_ns` consecutivos acima de 15,625 + 1 ms invalida a execução.

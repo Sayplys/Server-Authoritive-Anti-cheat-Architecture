@@ -6,6 +6,7 @@ package game
 
 import (
 	"context"
+	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -20,6 +21,7 @@ import (
 	"fpsac/internal/geom"
 	"fpsac/internal/proto"
 	"fpsac/internal/sim"
+	"fpsac/internal/vuln"
 	"fpsac/server/internal/input"
 	"fpsac/server/internal/telemetry"
 )
@@ -83,6 +85,41 @@ type session struct {
 	pl       sim.Player
 	c        Counters
 	joinTick uint32
+	// ext guarda os campos a mais do u_k^vuln por seq; só o binário de
+	// controle o preenche.
+	ext map[uint32]cmdExt
+}
+
+// cmdExt são os campos que o u_k^vuln acrescenta ao CMD (protocol/SPEC.md,
+// seção 6): dt (A1, 37 B) ou posição (A4, 45 B).
+type cmdExt struct {
+	dt     float64
+	pos    geom.Vec3
+	hasPos bool
+}
+
+// Tamanhos do u_k^vuln.
+const (
+	cmdVulnDT  = proto.CmdSize + 4
+	cmdVulnPos = proto.CmdSize + 12
+)
+
+// decodeCmdVuln aceita o u_k^vuln quando a defesa correspondente está
+// desativada; senão devolve ok = false e o pacote segue a decodificação
+// normal (e é rejeitado por tamanho).
+func decodeCmdVuln(b []byte) (proto.Cmd, cmdExt, bool, error) {
+	f := func(o int) float64 { return float64(math.Float32frombits(binary.LittleEndian.Uint32(b[o:]))) }
+	var e cmdExt
+	switch {
+	case len(b) == cmdVulnDT && vuln.Off(vuln.FixedStep):
+		e.dt = f(proto.CmdSize)
+	case len(b) == cmdVulnPos && vuln.Off(vuln.Position):
+		e.pos, e.hasPos = geom.Vec3{X: f(proto.CmdSize), Y: f(proto.CmdSize + 4), Z: f(proto.CmdSize + 8)}, true
+	default:
+		return proto.Cmd{}, e, false, nil
+	}
+	c, err := proto.DecodeCmd(b[:proto.CmdSize])
+	return c, e, true, err
 }
 
 type packet struct {
@@ -384,7 +421,17 @@ func (s *Server) handle(p packet, blk, sendBlk *telemetry.Block) {
 		}
 		s.hello(p.from, h, sendBlk)
 	case proto.TypeCmd:
-		c, err := proto.DecodeCmd(p.data)
+		var (
+			c   proto.Cmd
+			ext cmdExt
+			vok bool
+		)
+		if vuln.Enabled {
+			c, ext, vok, err = decodeCmdVuln(p.data)
+		}
+		if !vok {
+			c, err = proto.DecodeCmd(p.data)
+		}
 		if err != nil {
 			s.reject(blk, ss, p, err)
 			return
@@ -394,6 +441,12 @@ func (s *Server) handle(p packet, blk, sendBlk *telemetry.Block) {
 			return
 		}
 		r := ss.buf.Push(c)
+		if vuln.Enabled && vok && r == input.Accepted {
+			if ss.ext == nil {
+				ss.ext = make(map[uint32]cmdExt)
+			}
+			ss.ext[c.Seq] = ext
+		}
 		blk.AddPush(s.tick, ss.id, uint8(r), c.Seq, c.Tick, p.recvNs)
 	case proto.TypeBye:
 		if _, err := proto.DecodeBye(p.data, proto.ClientToServer); err != nil {
@@ -437,6 +490,22 @@ func (s *Server) hello(from netip.AddrPort, h proto.Hello, sendBlk *telemetry.Bl
 
 func (s *Server) simulate(ss *session, blk *telemetry.Block, newRound bool) {
 	pop := ss.buf.Pop()
+	s.apply(ss, blk, newRound, pop)
+	// Command banking (A3): todos os comandos do buffer no mesmo tick, só no
+	// binário de controle com o limite de comandos desativado.
+	if vuln.Enabled && vuln.Off(vuln.CmdLimit) && !pop.Null {
+		for {
+			extra, ok := ss.buf.PopExtra()
+			if !ok {
+				break
+			}
+			s.apply(ss, blk, false, extra)
+		}
+	}
+}
+
+// apply executa um passo da simulação com o comando e grava o PlayerTick.
+func (s *Server) apply(ss *session, blk *telemetry.Block, newRound bool, pop input.Popped) {
 	in := sim.Input{Null: pop.Null}
 	if !pop.Null {
 		c := pop.Cmd
@@ -444,6 +513,15 @@ func (s *Server) simulate(ss *session, blk *telemetry.Block, newRound bool) {
 			MX: float64(c.MX), MZ: float64(c.MZ),
 			Yaw: float64(c.Yaw), Pitch: float64(c.Pitch),
 			Jump: c.Buttons&proto.ButtonJump != 0,
+		}
+		if vuln.Enabled {
+			if e, ok := ss.ext[c.Seq]; ok {
+				delete(ss.ext, c.Seq)
+				in.DT = e.dt
+				if e.hasPos {
+					ss.pl.Pos = e.pos // A4: posição do cliente aceita
+				}
+			}
 		}
 	}
 	r := sim.Step(s.cfg.Params, s.cfg.Map, &ss.pl, in)
@@ -561,6 +639,8 @@ type summary struct {
 	ProtocolVer  int               `json:"protocol_version"`
 	InputSlots   int               `json:"input_slots"`
 	InputPrefill int               `json:"input_prefill"`
+	// Defesas desativadas: só no binário de controle (internal/vuln).
+	Disabled []string `json:"disabled_defenses,omitempty"`
 }
 
 func (s *Server) writeSummary(local netip.AddrPort) error {
@@ -575,6 +655,7 @@ func (s *Server) writeSummary(local netip.AddrPort) error {
 		GOMAXPROCS: runtime.GOMAXPROCS(0), Addr: local.String(), MapHash: s.cfg.MapHash,
 		Params: s.cfg.Params, ProtocolVer: int(proto.Version),
 		InputSlots: input.Slots, InputPrefill: input.Prefill,
+		Disabled: vuln.Disabled(),
 	}
 	for _, ss := range s.all {
 		ss.c.Counters = ss.buf.C

@@ -7,6 +7,13 @@
 // Com -trace, o servidor espera todos os agentes do traço entrarem, roda
 // os ticks do traço (mais uma folga para os últimos comandos) e usa as
 // posições de início de cada rodada definidas nele. O FoW entra na Fase 4.
+//
+// Binário de controle (controles positivos, METODOLOGIA.md 3.4.4):
+//
+//	go build -tags vulnerable -o bin/server_controle ./server/cmd/server
+//	bin/server_controle -disable colisao ...
+//
+// O binário oficial não tem a opção -disable (internal/vuln).
 package main
 
 import (
@@ -20,6 +27,7 @@ import (
 	"fpsac/internal/geom"
 	"fpsac/internal/mapdata"
 	"fpsac/internal/trace"
+	"fpsac/internal/vuln"
 	"fpsac/server/internal/game"
 )
 
@@ -37,7 +45,13 @@ func main() {
 	ticks := flag.Uint("ticks", 0, "duração em ticks (0 = a do traço, ou até Ctrl+C)")
 	players := flag.Int("players", cfg.MaxPlayers, "máximo de jogadores (1..32)")
 	wait := flag.Int("wait", 0, "espera este número de jogadores antes do tick 1 (com -trace, o do traço)")
+	if vuln.Enabled {
+		flag.Func("disable", "defesas a desativar, separadas por vírgula (só no binário de controle)", vuln.Disable)
+	}
 	flag.Parse()
+	if vuln.Enabled {
+		fmt.Fprintln(os.Stderr, vuln.Banner())
+	}
 	cfg.Ticks = uint32(*ticks)
 	cfg.MaxPlayers = *players
 	cfg.WaitPlayers = *wait

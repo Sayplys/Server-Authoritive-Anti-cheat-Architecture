@@ -152,3 +152,12 @@ Toda rejeição gera um contador com o código acima; o pacote não altera o est
 ## 5. Vetores de teste
 
 `vectors/manifest.json` lista cada vetor `vectors/*.bin` com o resultado esperado (`ok` ou o código de rejeição) e os campos decodificados. Gerados por `gen_vectors.py` (`python3 protocol/gen_vectors.py`). Toda implementação (Go, C#, Python) deve passar em todos os vetores.
+
+## 6. `u_k^vuln`: comando dos binários de controle
+
+Formato que **só** o binário de controle (`-tags vulnerable`, `internal/vuln`) aceita, e só com a defesa correspondente desativada. O servidor oficial o rejeita com `LEN`, como qualquer pacote de tamanho diferente de 33 B (A1, A4). Os 33 primeiros bytes são um CMD normal (seção 3.3), validado como tal.
+
+| Tamanho | Campo a mais (offset 33) | Defesa desativada | Efeito no controle |
+|---|---|---|---|
+| 37 B | `dt` f32 (s) | `passo-fixo` | O passo usa o `dt` do cliente (A1) |
+| 45 B | `x`, `y`, `z` 3 × f32 (m) | `posicao` | A posição do jogador vira a do cliente antes do passo (A4) |

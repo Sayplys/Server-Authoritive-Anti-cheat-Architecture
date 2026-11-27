@@ -15,6 +15,7 @@ jogo (um a cada 2 ticks), em centímetros.
 """
 
 import json
+import math
 import struct
 import sys
 
@@ -41,6 +42,8 @@ def read_ticks(path):
         yaw = struct.unpack_from("<d", body, 60)[0]
         rnd = struct.unpack_from("<H", body, 76)[0]
         # bits: 1 = disparo, 2 = saltou, 4 = Comando Nulo
+        if not all(math.isfinite(v) for v in (x, y, z, yaw)):
+            continue  # estado não finito (controle de A7): fica fora do quadro
         ev = (1 if buttons & 2 else 0) | (2 if flags & (1 << 7) else 0) | (4 if flags & 1 else 0)
         frames.setdefault(tick, {})[player] = [round(x * 100), round(y * 100), round(z * 100), round(yaw), ev, rnd]
         players.add(player)

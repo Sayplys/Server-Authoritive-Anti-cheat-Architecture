@@ -1,6 +1,6 @@
-# Roteiro de verificação manual (até a Fase 2)
+# Roteiro de verificação manual (até a Fase 3)
 
-Roteiro para conferir à mão o que está pronto: testes, mapa, traços, ensaio com agentes, replay e rejeição de pacotes. Todos os comandos rodam na raiz do repositório. Tempo total: ~15 min (o ensaio completo leva 3).
+Roteiro para conferir à mão o que está pronto: testes, mapa, traços, ensaio com agentes, replay, rejeição de pacotes, oráculo de integridade e controles positivos. Todos os comandos rodam na raiz do repositório. Tempo total: ~15 min (o ensaio completo leva 3).
 
 Pré-requisitos: Go 1.27, Python 3 e um navegador.
 
@@ -10,7 +10,7 @@ Pré-requisitos: Go 1.27, Python 3 e um navegador.
 make check
 ```
 
-**Esperado:** `go vet` sem mensagens e `ok` em todos os pacotes: `internal/geom`, `mapdata`, `nav`, `proto`, `sim`, `tracegen`, `server/internal/game` e `input`. O teste `game` leva ~3 s porque roda um servidor real.
+**Esperado:** `go vet` sem mensagens (nas duas builds, oficial e `vulnerable`) e `ok` em todos os pacotes: `internal/geom`, `mapdata`, `nav`, `proto`, `sim`, `tracegen`, `server/cmd/server`, `server/internal/game` e `input`. O teste `game` leva ~3 s porque roda um servidor real; o de `server/cmd/server` compila o binário oficial e o de controle e verifica que o oficial não contém o modo vulnerável nem aceita `-disable`.
 
 ## 2. Mapa
 
@@ -72,6 +72,14 @@ python3 -I analysis/check_run.py /tmp/run_curto /tmp/curto/n4_s1.trace
 - latência de resposta ≈ 31,2 ms, que são os 2 ticks do pré-enchimento;
 - divergência máxima ≤ 1e-06 m.
 
+E o oráculo de integridade:
+
+```sh
+python3 -I oracles/integrity.py /tmp/run_curto maps/arena.json
+```
+
+**Esperado:** `ok` nas 7 invariantes e `INTEGRIDADE: ok`.
+
 ## 5. Ver os agentes: replay
 
 ```sh
@@ -109,7 +117,8 @@ python3 -I tools/replay/replay.py /tmp/run_32 maps/arena.json
 - 11.508 comandos aplicados por agente: os 12 restantes são os 2 últimos de cada uma das 6 rodadas, descartados na virada;
 - P99 do tick ≈ 0,3 ms no modo global;
 - 0 ticks atrasados;
-- divergência ≤ ~1e-06 m.
+- divergência ≤ ~1e-06 m;
+- `oracles/integrity.py /tmp/run_32 maps/arena.json`: `INTEGRIDADE: ok` em ~369 mil passos.
 
 ## 7. Rejeição de pacotes inválidos
 
@@ -131,7 +140,39 @@ Ao fim, `python3 -I -c "import json; print(json.load(open('/tmp/run_bad/summary.
 
 **Esperado:** `{'LEN': 2, 'MAGIC': 1, 'NONFINITE': 1}`.
 
-## 8. Opcional: rede degradada no loopback (precisa de sudo)
+## 8. Controles positivos e servidor oficial sob ataque (Fase 3, ~2 min)
+
+```sh
+make controls
+cat runs/controls/RESULTADO.md
+```
+
+Roda as 18 variantes de ataque (A1–A7, A9, A10, em todas as magnitudes) duas vezes: no binário de controle, com a defesa correspondente desativada, e no oficial. O agente 0 é o atacante.
+
+**Esperado:** em todas as linhas, o controle `detectado` na invariante exigida (Tabela 3.4) e o oficial `passa, FP 0`; no fim, `todos os controles detectados e o oficial passa em todas as variantes`.
+
+Para ver um ataque funcionando, gere o replay de um controle e o do oficial lado a lado:
+
+```sh
+python3 -I tools/replay/replay.py runs/controls/A5_controle maps/arena.json
+python3 -I tools/replay/replay.py runs/controls/A5_oficial maps/arena.json
+```
+
+No controle de A5 (colisão desativada), o jogador 0 anda reto e atravessa paredes; no oficial, para na primeira parede. Outros bons para ver: `A10_controle` (o jogador 0 sobe no ar, anel azul em todo quadro), `A9_controle` (o traço de direção gira sem parar) e `A4_controle` (saltos de 2 m). Os logs de cada execução ficam em `runs/controls/<variante>/`, com `integrity.out` e `check_run.out`.
+
+Um ataque à mão, para conferir um caso:
+
+```sh
+make controls-bin
+bin/server_controle -addr 127.0.0.1:7777 -map maps/arena.json -trace /tmp/curto/n4_s1.trace -log /tmp/run_a9 -disable limite-angular
+# outro terminal:
+bin/agents -server 127.0.0.1:7777 -trace /tmp/curto/n4_s1.trace -map maps/arena.json -log /tmp/run_a9 -attack A9
+python3 -I oracles/integrity.py /tmp/run_a9 maps/arena.json
+```
+
+**Esperado:** o servidor de controle imprime `FPSAC-BINARIO-DE-CONTROLE-VULNERAVEL: defesas desativadas = [limite-angular]`, e o oráculo acusa a invariante 6 para o jogador 0. Repetindo com `bin/server` (sem `-disable`), tudo `ok`.
+
+## 9. Opcional: rede degradada no loopback (precisa de sudo)
 
 Afeta **todo** o tráfego local enquanto estiver ativo.
 

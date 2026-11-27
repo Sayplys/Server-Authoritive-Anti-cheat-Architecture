@@ -4,7 +4,10 @@
 // pré-enchimento depois de esvaziar. Sem command banking.
 package input
 
-import "fpsac/internal/proto"
+import (
+	"fpsac/internal/proto"
+	"fpsac/internal/vuln"
+)
 
 // Parâmetros de projeto.
 const (
@@ -50,8 +53,7 @@ type Counters struct {
 
 // Buffer é o buffer de um cliente. O valor zero não serve; use New.
 type Buffer struct {
-	slots       [Slots]proto.Cmd
-	n           int
+	slots       []proto.Cmd // ordenado por seq; len ≤ Slots no binário oficial
 	filling     bool
 	lastApplied uint32
 	hasApplied  bool
@@ -61,44 +63,45 @@ type Buffer struct {
 }
 
 // New cria um buffer em pré-enchimento.
-func New() *Buffer { return &Buffer{filling: true} }
+func New() *Buffer { return &Buffer{slots: make([]proto.Cmd, 0, Slots), filling: true} }
 
 // Reset prepara o buffer para uma rodada que começa em roundTick: descarta
 // os comandos com Tick < roundTick (os que já estão no buffer e os que
 // chegarem depois) e mantém os destinados à nova rodada, que podem ter
 // chegado um pouco antes da virada. Volta ao pré-enchimento.
 func (b *Buffer) Reset(roundTick uint32) {
-	kept := 0
-	for i := 0; i < b.n; i++ {
-		if b.slots[i].Tick >= roundTick {
-			b.slots[kept] = b.slots[i]
-			kept++
+	kept := b.slots[:0]
+	for _, c := range b.slots {
+		if c.Tick >= roundTick {
+			kept = append(kept, c)
 		} else {
 			b.C.Round++
 		}
 	}
-	b.n, b.filling, b.prevNull, b.roundTick = kept, true, false, roundTick
+	b.slots, b.filling, b.prevNull, b.roundTick = kept, true, false, roundTick
 }
 
 // LastApplied devolve o último seq aplicado (0 se nenhum).
 func (b *Buffer) LastApplied() uint32 { return b.lastApplied }
 
 // Len devolve o número de comandos no buffer.
-func (b *Buffer) Len() int { return b.n }
+func (b *Buffer) Len() int { return len(b.slots) }
 
 // Push recebe um comando já desserializado.
 func (b *Buffer) Push(c proto.Cmd) PushResult {
+	// Validação de seq (A6); desativável só no binário de controle.
+	seqCheck := !(vuln.Enabled && vuln.Off(vuln.SeqCheck))
 	switch {
 	case c.Tick < b.roundTick:
 		b.C.Round++
 		return DiscardRound
-	case b.hasApplied && c.Seq <= b.lastApplied:
+	case seqCheck && b.hasApplied && c.Seq <= b.lastApplied:
 		b.C.DiscardLate++
 		return DiscardLate
 	}
 	i := 0
-	for ; i < b.n; i++ {
-		if b.slots[i].Seq == c.Seq {
+	for ; i < len(b.slots); i++ {
+		if seqCheck && b.slots[i].Seq == c.Seq {
 			b.C.DiscardDup++
 			return DiscardDup
 		}
@@ -106,23 +109,24 @@ func (b *Buffer) Push(c proto.Cmd) PushResult {
 			break
 		}
 	}
-	if b.n == Slots {
+	// Drop-Tail (A3); sem limite de slots só no binário de controle.
+	if len(b.slots) == Slots && !(vuln.Enabled && vuln.Off(vuln.CmdLimit)) {
 		b.C.DiscardOverflow++
 		return DiscardOverflow
 	}
-	copy(b.slots[i+1:b.n+1], b.slots[i:b.n])
+	b.slots = append(b.slots, proto.Cmd{})
+	copy(b.slots[i+1:], b.slots[i:])
 	b.slots[i] = c
-	b.n++
 	return Accepted
 }
 
 // Pop devolve o comando do tick: o de menor seq, ou Comando Nulo.
 func (b *Buffer) Pop() Popped {
 	p := Popped{AfterNull: b.prevNull}
-	if b.filling && b.n >= Prefill {
+	if b.filling && len(b.slots) >= Prefill {
 		b.filling = false
 	}
-	if b.filling || b.n == 0 {
+	if b.filling || len(b.slots) == 0 {
 		if !b.filling {
 			b.filling = true
 			b.C.Starvations++
@@ -132,9 +136,21 @@ func (b *Buffer) Pop() Popped {
 		b.C.Null++
 		return p
 	}
+	return b.take(p)
+}
+
+// PopExtra devolve mais um comando no mesmo tick, se houver. Só o binário de
+// controle com o limite de comandos desativado (A3) o chama.
+func (b *Buffer) PopExtra() (Popped, bool) {
+	if len(b.slots) == 0 {
+		return Popped{}, false
+	}
+	return b.take(Popped{}), true
+}
+
+func (b *Buffer) take(p Popped) Popped {
 	p.Cmd = b.slots[0]
-	copy(b.slots[:b.n-1], b.slots[1:b.n])
-	b.n--
+	b.slots = append(b.slots[:0], b.slots[1:]...)
 	p.Gap = b.hasApplied && p.Cmd.Seq > b.lastApplied+1
 	b.lastApplied, b.hasApplied = p.Cmd.Seq, true
 	b.prevNull = false

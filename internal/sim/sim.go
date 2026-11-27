@@ -8,6 +8,7 @@ import (
 	"math"
 
 	"fpsac/internal/geom"
+	"fpsac/internal/vuln"
 )
 
 // Params são os parâmetros de projeto da simulação.
@@ -58,6 +59,9 @@ type Input struct {
 	Yaw, Pitch float64
 	Jump       bool
 	Null       bool
+	// DT é o dt enviado pelo cliente no u_k^vuln (A1). Ignorado, salvo no
+	// binário de controle com o passo fixo desativado.
+	DT float64
 }
 
 // Result descreve o que a simulação fez com o comando, para os contadores e o
@@ -112,10 +116,17 @@ func limit(delta, max float64) (float64, bool) {
 func Step(pp Params, m *geom.Map, pl *Player, in Input) Result {
 	var r Result
 	dt := pp.Dt()
+	if vuln.Enabled && vuln.Off(vuln.FixedStep) && in.DT > 0 {
+		dt = in.DT
+	}
+	angLimit := !(vuln.Enabled && vuln.Off(vuln.AngLimit))
 
 	// Rotação, limitada a ω_max·Δt por eixo.
 	if !in.Null {
-		dYaw, lim := limit(AngleDelta(pl.Yaw, WrapYaw(in.Yaw)), pp.MaxTurn())
+		dYaw, lim := AngleDelta(pl.Yaw, WrapYaw(in.Yaw)), false
+		if angLimit {
+			dYaw, lim = limit(dYaw, pp.MaxTurn())
+		}
 		pl.Yaw, r.YawLimited = WrapYaw(pl.Yaw+dYaw), lim
 		target := in.Pitch
 		if target > pp.PitchMax {
@@ -123,7 +134,10 @@ func Step(pp Params, m *geom.Map, pl *Player, in Input) Result {
 		} else if target < -pp.PitchMax {
 			target, r.PitchClamped = -pp.PitchMax, true
 		}
-		dPitch, lim := limit(target-pl.Pitch, pp.MaxTurn())
+		dPitch, lim := target-pl.Pitch, false
+		if angLimit {
+			dPitch, lim = limit(dPitch, pp.MaxTurn())
+		}
 		pl.Pitch, r.PitchLimited = pl.Pitch+dPitch, lim
 	}
 
@@ -132,15 +146,20 @@ func Step(pp Params, m *geom.Map, pl *Player, in Input) Result {
 	if in.Null {
 		mx, mz = 0, 0
 	}
-	if n := math.Hypot(mx, mz); n > 1 {
+	if n := math.Hypot(mx, mz); n > 1 && !(vuln.Enabled && vuln.Off(vuln.Normalize)) {
 		mx, mz, r.Normalized = mx/n, mz/n, true
 	}
 	s, c := math.Sincos(pl.Yaw * math.Pi / 180)
 	// Frente = (sen ψ, cos ψ); direita = (cos ψ, −sen ψ) no plano XZ.
 	vx := (mz*s + mx*c) * pp.VMax
 	vz := (mz*c - mx*s) * pp.VMax
-	pl.Pos.X, r.BlockedX = m.MoveX(pl.Pos, vx*dt, pp.Avatar)
-	pl.Pos.Z, r.BlockedZ = m.MoveZ(pl.Pos, vz*dt, pp.Avatar)
+	if vuln.Enabled && vuln.Off(vuln.Collision) {
+		pl.Pos.X += vx * dt
+		pl.Pos.Z += vz * dt
+	} else {
+		pl.Pos.X, r.BlockedX = m.MoveX(pl.Pos, vx*dt, pp.Avatar)
+		pl.Pos.Z, r.BlockedZ = m.MoveZ(pl.Pos, vz*dt, pp.Avatar)
+	}
 
 	// Apoio depois do deslocamento horizontal: sair de uma borda inicia a queda.
 	if pl.Grounded {
@@ -151,7 +170,7 @@ func Step(pp Params, m *geom.Map, pl *Player, in Input) Result {
 
 	// Salto só com apoio.
 	if in.Jump && !in.Null {
-		if pl.Grounded {
+		if pl.Grounded || (vuln.Enabled && vuln.Off(vuln.JumpSupport)) {
 			pl.VY, pl.Grounded, r.Jumped = pp.VJump, false, true
 		} else {
 			r.JumpIgnored = true

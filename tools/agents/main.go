@@ -6,6 +6,10 @@
 // reproduz os comandos do traço sem reagir aos snapshots (seq = tick do
 // traço), faz a self-prediction a cada snapshot e mede a latência de resposta
 // (C5). Logs em protocol/LOGS.md, "Log dos agentes".
+//
+// Com -attack, o agente -attacker injeta um ataque da Tabela 3.1 (attack.go):
+//
+//	agents ... -attack A3 -mag 5 -attacker 0
 package main
 
 import (
@@ -108,6 +112,7 @@ type runner struct {
 	t0   time.Time
 	log  *logWriter
 	stop atomic.Bool
+	atk  *attack // nil = só agentes legítimos
 }
 
 func (r *runner) now() int64 { return time.Since(r.t0).Nanoseconds() }
@@ -136,7 +141,11 @@ func (r *runner) join(srv *net.UDPAddr, id int) (*agent, error) {
 			return nil, fmt.Errorf("agente %d recebeu o id %d (o servidor já tinha jogadores?)", id, w.PlayerID)
 		}
 		conn.SetReadDeadline(time.Time{})
-		return &agent{id: id, conn: conn, sendNs: make([]atomic.Int64, r.tr.Ticks+1)}, nil
+		maxSeq := r.tr.Ticks
+		if r.atk != nil && r.atk.Player == id {
+			maxSeq = r.atk.maxSeq()
+		}
+		return &agent{id: id, conn: conn, sendNs: make([]atomic.Int64, maxSeq+1)}, nil
 	}
 	conn.Close()
 	return nil, fmt.Errorf("agente %d sem WELCOME", id)
@@ -182,6 +191,9 @@ func (r *runner) read(a *agent, wg *sync.WaitGroup) {
 		}
 		ents = s.Entities
 		a.snaps++
+		if r.atk != nil && r.atk.Player == a.id {
+			r.atk.setAuth(proto.DequantPos(s.Self.X), proto.DequantPos(s.Self.Y), proto.DequantPos(s.Self.Z))
+		}
 		pl := r.predict(a, &s)
 		body := make([]byte, 0, 83)
 		body = append(body, uint8(a.id))
@@ -248,6 +260,17 @@ func (r *runner) send(ctx context.Context, agents []*agent) error {
 		start := r.now()
 		for _, a := range agents {
 			c := r.tr.Cmd(tick, a.id)
+			if r.atk != nil && r.atk.Player == a.id {
+				pkts, seqs := r.atk.packets(tick, c)
+				for i, p := range pkts {
+					if seq := seqs[i]; seq != 0 && int(seq) < len(a.sendNs) {
+						a.sendNs[seq].Store(r.now())
+						a.sentMax.Store(seq)
+					}
+					a.conn.Write(p)
+				}
+				continue
+			}
 			pkt = proto.AppendCmd(pkt[:0], proto.Cmd{
 				Seq: uint32(tick), Tick: uint32(tick), AckSnapshot: a.lastAckSnapshot(),
 				MX: c.MX, MZ: c.MZ, Yaw: c.Yaw, Pitch: c.Pitch, Buttons: c.Buttons,
@@ -284,6 +307,13 @@ type summary struct {
 	SendIntervalMax float64        `json:"send_interval_max_ms"`
 	SendValid       bool           `json:"send_valid"`
 	PerAgent        []agentSummary `json:"per_agent"`
+	Attack          *attackSummary `json:"attack,omitempty"`
+}
+
+type attackSummary struct {
+	ID     string  `json:"id"`
+	Mag    float64 `json:"mag"`
+	Player int     `json:"player"`
 }
 
 func main() {
@@ -291,6 +321,9 @@ func main() {
 	traceFile := flag.String("trace", "", "traço")
 	mapFile := flag.String("map", "maps/arena.json", "mapa (para a self-prediction)")
 	logDir := flag.String("log", "run", "pasta dos logs")
+	atkID := flag.String("attack", "", "ataque injetado no atacante: A1–A7, A9, A10 (vazio = nenhum)")
+	atkMag := flag.String("mag", "", "magnitude do ataque (vazio = padrão, ver attack.go)")
+	atkPlayer := flag.Int("attacker", 0, "id do agente atacante")
 	flag.Parse()
 
 	fail := func(err error) {
@@ -316,6 +349,11 @@ func main() {
 		fail(err)
 	}
 	r := &runner{tr: tr, m: md.Geom(), pp: sim.Default(), t0: time.Now()}
+	if *atkID != "" {
+		if r.atk, err = newAttack(*atkID, *atkMag, *atkPlayer, tr, r.pp.TickHz); err != nil {
+			fail(err)
+		}
+	}
 	if r.log, err = newLog(filepath.Join(*logDir, "agents.log.bin")); err != nil {
 		fail(err)
 	}
@@ -348,13 +386,13 @@ func main() {
 	if sendErr != nil && !errors.Is(sendErr, context.Canceled) {
 		fail(sendErr)
 	}
-	if err := writeSummary(*logDir, *traceFile, tr, agents); err != nil {
+	if err := writeSummary(*logDir, *traceFile, tr, agents, r.atk); err != nil {
 		fail(err)
 	}
 }
 
 // writeSummary relê os SendTick do log para o controle do gerador de carga.
-func writeSummary(dir, traceFile string, tr *trace.Trace, agents []*agent) error {
+func writeSummary(dir, traceFile string, tr *trace.Trace, agents []*agent, atk *attack) error {
 	b, err := os.ReadFile(filepath.Join(dir, "agents.log.bin"))
 	if err != nil {
 		return err
@@ -380,6 +418,9 @@ func writeSummary(dir, traceFile string, tr *trace.Trace, agents []*agent) error
 	sum.SendValid = sum.SendIntervalP99 <= 15.625+1
 	for _, a := range agents {
 		sum.PerAgent = append(sum.PerAgent, agentSummary{ID: a.id, Snapshots: a.snaps, BadSnaps: a.badSnaps, Acks: a.acks})
+	}
+	if atk != nil {
+		sum.Attack = &attackSummary{ID: atk.ID, Mag: atk.Mag, Player: atk.Player}
 	}
 	out, err := json.MarshalIndent(sum, "", "  ")
 	if err != nil {

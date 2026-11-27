@@ -51,17 +51,19 @@ def pct(v, p):
     return v[int(p * (len(v) - 1))] if v else float("nan")
 
 
-def main(trace_path, run_dir):
+def main(trace_path, run_dir, skip=()):
     agents, ticks, expected = read_trace(trace_path)
     div = {a: [] for a in range(agents)}
     for tick, player, flags, seq, pos in player_ticks(run_dir + "/server.log.bin"):
-        if seq == 0 or seq > ticks or player >= agents:
+        if seq == 0 or seq > ticks or player >= agents or player in skip:
             continue
         e = expected(seq, player)
         div[player].append(math.dist(pos, e))
     out = {}
     print(f"{'agente':>6} {'aplicados':>9} {'mediana':>10} {'P95':>10} {'máx':>10} {'> 1 cm':>8}")
     for a, v in div.items():
+        if a in skip:
+            continue
         far = sum(1 for d in v if d > 0.01) / len(v) if v else float("nan")
         out[a] = {"applied": len(v), "median": pct(v, 0.5), "p95": pct(v, 0.95), "max": max(v, default=float("nan")), "frac_gt_1cm": far}
         print(f"{a:>6} {len(v):>9} {pct(v, .5):>10.2e} {pct(v, .95):>10.2e} {max(v, default=float('nan')):>10.2e} {far:>8.1%}")

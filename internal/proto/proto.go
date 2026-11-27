@@ -8,6 +8,7 @@ package proto
 import (
 	"encoding/binary"
 	"fmt"
+	"fpsac/internal/vuln"
 	"math"
 )
 
@@ -300,11 +301,14 @@ func DecodeCmd(b []byte) (Cmd, error) {
 		Pitch:       math.Float32frombits(le.Uint32(b[28:])),
 		Buttons:     b[32],
 	}
-	if !finite(c.MX) || !finite(c.MZ) || !finite(c.Yaw) || !finite(c.Pitch) {
-		return Cmd{}, reject(RejNonFinite, "valor não finito")
-	}
-	if !within(c.MX, MaxAxis) || !within(c.MZ, MaxAxis) || !within(c.Yaw, MaxYaw) || !within(c.Pitch, MaxPitch) {
-		return Cmd{}, reject(RejDomain, "fora do domínio")
+	// Sanitização numérica (A7); desativável só no binário de controle.
+	if !(vuln.Enabled && vuln.Off(vuln.Sanitize)) {
+		if !finite(c.MX) || !finite(c.MZ) || !finite(c.Yaw) || !finite(c.Pitch) {
+			return Cmd{}, reject(RejNonFinite, "valor não finito")
+		}
+		if !within(c.MX, MaxAxis) || !within(c.MZ, MaxAxis) || !within(c.Yaw, MaxYaw) || !within(c.Pitch, MaxPitch) {
+			return Cmd{}, reject(RejDomain, "fora do domínio")
+		}
 	}
 	if c.Buttons&buttonsReserved != 0 {
 		return Cmd{}, reject(RejReserved, "botões 0x%02x", c.Buttons)

@@ -1,10 +1,11 @@
-.PHONY: build vet test vectors check traces
+.PHONY: build vet test vectors check traces controls-bin controls
 
 build:
 	go build -o bin/ ./...
 
 vet:
 	go vet ./...
+	go vet -tags vulnerable ./...
 
 test:
 	go test ./...
@@ -19,3 +20,11 @@ traces: build
 	bin/tracegen -map maps/arena.json -agents 2,4,8,16,32 -seeds 1-10 -out traces/arena
 	bin/tracegen -map maps/arena_flat.json -agents 16 -seeds 1-10 -out traces/arena_flat
 	bin/tracegen -map maps/arena.json -agents 16,32 -seeds 1001-1003 -out traces/pilot
+
+# Binário de controle (controles positivos, Tabela 3.4): nunca usado na coleta.
+controls-bin:
+	go build -tags vulnerable -o bin/server_controle ./server/cmd/server
+
+# Controles positivos e servidor oficial sob os 18 ataques (~5 min).
+controls: build controls-bin
+	python3 -I tools/controls/run_controls.py runs/controls

@@ -14,6 +14,11 @@ truncado fora de efeitos de rede. Com agentes legítimos, contam: rejeições na
 desserialização, truncamentos anômalos (fora de lacuna ou Comando Nulo) e
 descartes por overflow (inundação). Descartes tardios e de rodada anterior
 são efeitos de rede e de virada de rodada, relatados à parte.
+
+Com um atacante (agents.json, campo "attack"), o FP conta só os agentes
+legítimos; os contadores do atacante são relatados à parte, e a divergência
+também o exclui. Rejeições sem sessão (jogador 255) entram no FP só sem
+atacante.
 """
 
 import json
@@ -40,6 +45,9 @@ def pct(v, p):
 
 def main(run, trace=None, net=False):
     s = json.load(open(os.path.join(run, "summary.json")))
+    ap = os.path.join(run, "agents.json")
+    a = json.load(open(ap)) if os.path.exists(ap) else None
+    atk = a.get("attack") if a else None
     ok = True
 
     def check(cond, msg):
@@ -47,20 +55,32 @@ def main(run, trace=None, net=False):
         print(("ok    " if cond else "FALHA ") + msg)
         ok &= cond
 
-    rejects = sum(s["rejects"].values())
-    anomaly = sum(p["trunc_anomaly"] for p in s["players"])
-    overflow = sum(p["discard_overflow"] for p in s["players"])
+    legit = [p for p in s["players"] if not atk or p["id"] != atk["player"]]
+    if atk:
+        rejects = sum(p["rejects"] for p in legit)
+    else:
+        rejects = sum(s["rejects"].values())
+    anomaly = sum(p["trunc_anomaly"] for p in legit)
+    overflow = sum(p["discard_overflow"] for p in legit)
     applied = sum(p["applied"] for p in s["players"])
     print(f"execução: {len(s['players'])} jogadores, {s['ticks']} ticks, modo {s['mode']}, {applied} comandos aplicados")
+    if s.get("disabled_defenses"):
+        print(f"      BINÁRIO DE CONTROLE: defesas desativadas {s['disabled_defenses']}")
+    if atk:
+        p = next((p for p in s["players"] if p["id"] == atk["player"]), None)
+        print(f"      atacante: jogador {atk['player']}, {atk['id']} magnitude {atk['mag']:g}; FP só dos {len(legit)} legítimos")
+        if p:
+            keys = ["applied", "rejects", "discard_late", "discard_dup", "discard_overflow", "trunc_anomaly", "normalized", "jump_ignored"]
+            print("      atacante no servidor: " + ", ".join(f"{k} {p[k]}" for k in keys) + f"; rejeições por código {s['rejects']}")
     check(rejects == 0, f"rejeições na desserialização: {rejects}")
     check(anomaly == 0, f"truncamentos anômalos: {anomaly}")
     if net:
         print(f"      descartes por overflow (rede emulada, efeito de rede): {overflow}")
     else:
         check(overflow == 0, f"descartes por overflow: {overflow}")
-    late = sum(p["discard_late"] + p["discard_dup"] for p in s["players"])
-    rnd = sum(p["discard_round"] for p in s["players"])
-    tnet = sum(p["trunc_net"] for p in s["players"])
+    late = sum(p["discard_late"] + p["discard_dup"] for p in legit)
+    rnd = sum(p["discard_round"] for p in legit)
+    tnet = sum(p["trunc_net"] for p in legit)
     print(f"      efeitos de rede: {late} tardios/duplicados, {tnet} truncamentos por rede; {rnd} descartes na virada de rodada")
     check(s["log_blocks_dropped"] + s["send_log_blocks_dropped"] + s["rx_dropped"] == 0, "logs e recepção sem descarte")
 
@@ -72,15 +92,15 @@ def main(run, trace=None, net=False):
     check(s["late_ticks"] == 0, f"ticks atrasados: {s['late_ticks']} de {s['ticks']}")
     print(f"      tick: P99 {pct(dur, .99):.3f} ms, máx {max(dur):.3f} ms (C1: ≤ 4,69 ms); atraso de início P99 {pct(lag, .99):.1f} µs")
 
-    ap = os.path.join(run, "agents.json")
-    if os.path.exists(ap):
-        a = json.load(open(ap))
+    if a:
         check(a["send_valid"], f"gerador de carga: P99 do período {a['send_interval_p99_ms']:.3f} ms (limite 16,625)")
-        bad = sum(x["bad_snapshots"] for x in a["per_agent"])
+        bad = sum(x["bad_snapshots"] for x in a["per_agent"] if not atk or x["id"] != atk["player"])
         check(bad == 0, f"snapshots inválidos nos agentes: {bad}")
         lat = []
         for body in frames(os.path.join(run, "agents.log.bin"), 11):
             agent, seq, sent, ack = struct.unpack("<BIqq", body)
+            if atk and agent == atk["player"]:
+                continue
             lat.append((ack - sent) / 1e6)
         cond = "com rede emulada" if net else "sem rede emulada"
         print(f"      latência de resposta (C5, {cond}): mediana {pct(lat, .5):.2f} ms, P95 {pct(lat, .95):.2f} ms, {len(lat)} comandos")
@@ -88,7 +108,7 @@ def main(run, trace=None, net=False):
     if trace:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import divergence
-        divergence.main(trace, run)
+        divergence.main(trace, run, skip={atk["player"]} if atk else ())
     print("RESULTADO:", "ok" if ok else "FALHA")
     return 0 if ok else 1
 

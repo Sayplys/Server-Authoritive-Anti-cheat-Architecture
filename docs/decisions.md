@@ -19,3 +19,10 @@ Uma decisão só muda com nova entrada datada abaixo da original. Depois da tag 
 ## Ajustes ao plano
 
 - **D9:** o plano previa `go mod init` dentro de `server/`. Com o módulo dentro de `server/`, os pacotes `server/internal/...` não poderiam ser importados pelos agentes em `tools/`. O módulo fica na raiz; a regra de independência dos oráculos não muda.
+
+## Decisões posteriores
+
+| # | Data | Tema | Decisão | Motivo |
+|---|---|---|---|---|
+| D10 | 2026-11-27 | Magnitudes de A2 | `‖m‖` = 1,05; 1,5; 2; 10, espelhando as de A1. Provisória até o piloto. | A metodologia deixava as 4 magnitudes de A2 em aberto. |
+| D11 | 2026-11-27 | Pacotes Go compartilhados | Serialização do protocolo em `internal/proto` (raiz do módulo), não em `server/internal/proto`. | Pacotes sob `server/internal/` não podem ser importados por `tools/`; os agentes precisam do mesmo codificador. |

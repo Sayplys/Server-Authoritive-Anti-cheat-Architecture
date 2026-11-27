@@ -1,0 +1,89 @@
+"""Verifica uma execução: falsos positivos, tempo de tick, carga e logs.
+
+Uso: python3 -I analysis/check_run.py <pasta da execução> [traço]
+
+Lê summary.json (servidor), agents.json e os logs binários pelos formatos de
+protocol/LOGS.md. Com o traço, inclui a Divergência de Trajetória.
+
+Falso positivo (FPR, METODOLOGIA.md 3.4.2) = comando legítimo rejeitado ou
+truncado fora de efeitos de rede. Com agentes legítimos, contam: rejeições na
+desserialização, truncamentos anômalos (fora de lacuna ou Comando Nulo) e
+descartes por overflow (inundação). Descartes tardios e de rodada anterior
+são efeitos de rede e de virada de rodada, relatados à parte.
+"""
+
+import json
+import os
+import struct
+import sys
+
+
+def frames(path, kind):
+    b = open(path, "rb").read()
+    assert b[:4] == b"FWLG", path
+    off = 8
+    while off + 3 <= len(b):
+        k, n = b[off], struct.unpack_from("<H", b, off + 1)[0]
+        if k == kind:
+            yield b[off + 3: off + 3 + n]
+        off += 3 + n
+
+
+def pct(v, p):
+    v = sorted(v)
+    return v[int(p * (len(v) - 1))] if v else float("nan")
+
+
+def main(run, trace=None):
+    s = json.load(open(os.path.join(run, "summary.json")))
+    ok = True
+
+    def check(cond, msg):
+        nonlocal ok
+        print(("ok    " if cond else "FALHA ") + msg)
+        ok &= cond
+
+    rejects = sum(s["rejects"].values())
+    anomaly = sum(p["trunc_anomaly"] for p in s["players"])
+    overflow = sum(p["discard_overflow"] for p in s["players"])
+    applied = sum(p["applied"] for p in s["players"])
+    print(f"execução: {len(s['players'])} jogadores, {s['ticks']} ticks, modo {s['mode']}, {applied} comandos aplicados")
+    check(rejects == 0, f"rejeições na desserialização: {rejects}")
+    check(anomaly == 0, f"truncamentos anômalos: {anomaly}")
+    check(overflow == 0, f"descartes por overflow: {overflow}")
+    late = sum(p["discard_late"] + p["discard_dup"] for p in s["players"])
+    rnd = sum(p["discard_round"] for p in s["players"])
+    net = sum(p["trunc_net"] for p in s["players"])
+    print(f"      efeitos de rede: {late} tardios/duplicados, {net} truncamentos por rede; {rnd} descartes na virada de rodada")
+    check(s["log_blocks_dropped"] + s["send_log_blocks_dropped"] + s["rx_dropped"] == 0, "logs e recepção sem descarte")
+
+    dur, lag = [], []
+    for body in frames(os.path.join(run, "server.log.bin"), 2):
+        tick, sched, start, r, si, f, se, flags = struct.unpack("<IqqIIIII", body)
+        dur.append((r + si + f + se) / 1e6)
+        lag.append((start - sched) / 1e3)
+    check(s["late_ticks"] == 0, f"ticks atrasados: {s['late_ticks']} de {s['ticks']}")
+    print(f"      tick: P99 {pct(dur, .99):.3f} ms, máx {max(dur):.3f} ms (C1: ≤ 4,69 ms); atraso de início P99 {pct(lag, .99):.1f} µs")
+
+    ap = os.path.join(run, "agents.json")
+    if os.path.exists(ap):
+        a = json.load(open(ap))
+        check(a["send_valid"], f"gerador de carga: P99 do período {a['send_interval_p99_ms']:.3f} ms (limite 16,625)")
+        bad = sum(x["bad_snapshots"] for x in a["per_agent"])
+        check(bad == 0, f"snapshots inválidos nos agentes: {bad}")
+        lat = []
+        for body in frames(os.path.join(run, "agents.log.bin"), 11):
+            agent, seq, sent, ack = struct.unpack("<BIqq", body)
+            lat.append((ack - sent) / 1e6)
+        print(f"      latência de resposta (C5, sem rede emulada): mediana {pct(lat, .5):.2f} ms, P95 {pct(lat, .95):.2f} ms, {len(lat)} comandos")
+
+    if trace:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import divergence
+        divergence.main(trace, run)
+    print("RESULTADO:", "ok" if ok else "FALHA")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(*sys.argv[1:3]))

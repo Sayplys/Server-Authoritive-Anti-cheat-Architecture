@@ -1,0 +1,101 @@
+# Monorepo: Unity em client/, Go em server/ e tools/, Python em oracles/ e analysis/.
+
+# ---------------------------------------------------------------------------
+# Unity (client/) — base: github/gitignore Unity.gitignore, ancorada em client/
+# ---------------------------------------------------------------------------
+/client/.utmp/
+/client/[Ll]ibrary/
+/client/[Tt]emp/
+/client/[Oo]bj/
+/client/[Bb]uild/
+/client/[Bb]uilds/
+/client/[Bb]uild*/
+/client/[Ll]ogs/
+/client/[Uu]ser[Ss]ettings/
+/client/[Mm]emoryCaptures/
+/client/[Rr]ecordings/
+/client/[Aa]ssets/Plugins/Editor/JetBrains*
+/client/[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
+/client/[Aa]ssets/[Ss]ceneDependencyCache*
+/client/[Aa]ssets/StreamingAssets/aa*
+/client/[Aa]ssets/AddressableAssetsData/link.xml*
+/client/[Aa]ssets/Addressables_Temp*
+/client/[Aa]ssets/AddressableAssetsData/*/*.bin*
+/client/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Flow/UnitOptions.db
+/client/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Flow/UnitOptions.db.meta
+/client/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Core/Property Providers
+/client/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Core/Property Providers.meta
+/client/ServerData
+/client/UIElementsSchema/
+*.blend1
+*.blend1.meta
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+mono_crash.*
+crashlytics-build.properties
+*.apk
+*.aab
+*.unitypackage
+*.unitypackage.meta
+*.app
+
+# IDEs e soluções geradas pelo Unity
+.vs/
+.vscode/
+.idea/
+.gradle/
+.consulo/
+ExportedObj/
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.DotSettings.user
+
+# ---------------------------------------------------------------------------
+# Go
+# ---------------------------------------------------------------------------
+/bin/
+*.exe
+*.test
+*.out
+coverage.*
+
+# ---------------------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# ---------------------------------------------------------------------------
+# Dados de experimento (brutos ficam fora do git; manifestos e configs entram)
+# ---------------------------------------------------------------------------
+/experiments/**/raw/
+*.pcap
+*.pcapng
+*.parquet
+*.binlog
+
+# ---------------------------------------------------------------------------
+# Sistema
+# ---------------------------------------------------------------------------
+*.log
+.DS_Store
+Thumbs.db

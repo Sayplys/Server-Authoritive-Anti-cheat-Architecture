@@ -1,0 +1,319 @@
+{
+  "protocol_version": 1,
+  "vectors": [
+    {
+      "file": "hello_ok.bin",
+      "direction": "c2s",
+      "size": 8,
+      "expect": "ok",
+      "attack": null,
+      "fields": {
+        "client_nonce": 2712847316
+      }
+    },
+    {
+      "file": "welcome_ok.bin",
+      "direction": "s2c",
+      "size": 18,
+      "expect": "ok",
+      "attack": null,
+      "fields": {
+        "client_nonce": 2712847316,
+        "player_id": 5,
+        "tick_hz": 64,
+        "map_hash": 195948557,
+        "server_tick": 1000
+      }
+    },
+    {
+      "file": "cmd_ok.bin",
+      "direction": "c2s",
+      "size": 33,
+      "expect": "ok",
+      "attack": null,
+      "fields": {
+        "seq": 42,
+        "tick": 1002,
+        "ack_snapshot": 1000,
+        "m_x": 0.6,
+        "m_z": -0.8,
+        "yaw": 90.0,
+        "pitch": -4.5,
+        "buttons": 1
+      }
+    },
+    {
+      "file": "cmd_m_above_1_ok.bin",
+      "direction": "c2s",
+      "size": 33,
+      "expect": "ok",
+      "attack": "A2",
+      "fields": {
+        "seq": 43,
+        "m_x": 10.0,
+        "note": "dentro do dom\u00ednio; normalizado na simula\u00e7\u00e3o"
+      }
+    },
+    {
+      "file": "cmd_pitch_above_89_ok.bin",
+      "direction": "c2s",
+      "size": 33,
+      "expect": "ok",
+      "attack": null,
+      "fields": {
+        "seq": 44,
+        "pitch": 120.0,
+        "note": "dentro do dom\u00ednio; limitado a 89 na simula\u00e7\u00e3o"
+      }
+    },
+    {
+      "file": "snapshot_full_ok.bin",
+      "direction": "s2c",
+      "size": 58,
+      "expect": "ok",
+      "attack": null,
+      "fields": {
+        "tick": 1000,
+        "base_tick": 0,
+        "last_seq": 41,
+        "n": 2,
+        "ids": [
+          3,
+          7
+        ]
+      }
+    },
+    {
+      "file": "snapshot_delta_despawn_ok.bin",
+      "direction": "s2c",
+      "size": 40,
+      "expect": "ok",
+      "attack": null,
+      "fields": {
+        "tick": 1001,
+        "base_tick": 1000,
+        "n": 2,
+        "ids": [
+          3,
+          7
+        ],
+        "masks": [
+          2,
+          12
+        ]
+      }
+    },
+    {
+      "file": "snapshot_empty_ok.bin",
+      "direction": "s2c",
+      "size": 30,
+      "expect": "ok",
+      "attack": null,
+      "fields": {
+        "n": 0
+      }
+    },
+    {
+      "file": "bye_ok.bin",
+      "direction": "c2s",
+      "size": 5,
+      "expect": "ok",
+      "attack": null,
+      "fields": {
+        "reason": 1
+      }
+    },
+    {
+      "file": "too_short.bin",
+      "direction": "c2s",
+      "size": 3,
+      "expect": "LEN",
+      "attack": null,
+      "fields": {}
+    },
+    {
+      "file": "bad_magic.bin",
+      "direction": "c2s",
+      "size": 33,
+      "expect": "MAGIC",
+      "attack": null,
+      "fields": {}
+    },
+    {
+      "file": "bad_version.bin",
+      "direction": "c2s",
+      "size": 33,
+      "expect": "VERSION",
+      "attack": null,
+      "fields": {}
+    },
+    {
+      "file": "unknown_type.bin",
+      "direction": "c2s",
+      "size": 8,
+      "expect": "TYPE",
+      "attack": null,
+      "fields": {}
+    },
+    {
+      "file": "snapshot_from_client.bin",
+      "direction": "c2s",
+      "size": 30,
+      "expect": "TYPE",
+      "attack": null,
+      "fields": {}
+    },
+    {
+      "file": "cmd_short.bin",
+      "direction": "c2s",
+      "size": 32,
+      "expect": "LEN",
+      "attack": null,
+      "fields": {}
+    },
+    {
+      "file": "cmd_long.bin",
+      "direction": "c2s",
+      "size": 34,
+      "expect": "LEN",
+      "attack": null,
+      "fields": {}
+    },
+    {
+      "file": "cmd_vuln_dt.bin",
+      "direction": "c2s",
+      "size": 37,
+      "expect": "LEN",
+      "attack": "A1",
+      "fields": {}
+    },
+    {
+      "file": "cmd_vuln_pos.bin",
+      "direction": "c2s",
+      "size": 45,
+      "expect": "LEN",
+      "attack": "A4",
+      "fields": {}
+    },
+    {
+      "file": "cmd_nan_mx.bin",
+      "direction": "c2s",
+      "size": 33,
+      "expect": "NONFINITE",
+      "attack": "A7",
+      "fields": {}
+    },
+    {
+      "file": "cmd_inf_yaw.bin",
+      "direction": "c2s",
+      "size": 33,
+      "expect": "NONFINITE",
+      "attack": "A7",
+      "fields": {}
+    },
+    {
+      "file": "cmd_neginf_pitch.bin",
+      "direction": "c2s",
+      "size": 33,
+      "expect": "NONFINITE",
+      "attack": "A7",
+      "fields": {}
+    },
+    {
+      "file": "cmd_domain_mz.bin",
+      "direction": "c2s",
+      "size": 33,
+      "expect": "DOMAIN",
+      "attack": "A7",
+      "fields": {}
+    },
+    {
+      "file": "cmd_domain_yaw.bin",
+      "direction": "c2s",
+      "size": 33,
+      "expect": "DOMAIN",
+      "attack": "A7",
+      "fields": {}
+    },
+    {
+      "file": "cmd_reserved_buttons.bin",
+      "direction": "c2s",
+      "size": 33,
+      "expect": "RESERVED",
+      "attack": null,
+      "fields": {}
+    },
+    {
+      "file": "snapshot_truncated.bin",
+      "direction": "s2c",
+      "size": 57,
+      "expect": "LEN",
+      "attack": null,
+      "fields": {}
+    },
+    {
+      "file": "snapshot_extra_byte.bin",
+      "direction": "s2c",
+      "size": 59,
+      "expect": "LEN",
+      "attack": null,
+      "fields": {}
+    },
+    {
+      "file": "snapshot_n_says_3.bin",
+      "direction": "s2c",
+      "size": 58,
+      "expect": "LEN",
+      "attack": null,
+      "fields": {}
+    },
+    {
+      "file": "snapshot_n_above_31.bin",
+      "direction": "s2c",
+      "size": 30,
+      "expect": "DOMAIN",
+      "attack": null,
+      "fields": {}
+    },
+    {
+      "file": "snapshot_ids_not_increasing.bin",
+      "direction": "s2c",
+      "size": 58,
+      "expect": "ORDER",
+      "attack": null,
+      "fields": {}
+    },
+    {
+      "file": "snapshot_ids_repeated.bin",
+      "direction": "s2c",
+      "size": 58,
+      "expect": "ORDER",
+      "attack": null,
+      "fields": {}
+    },
+    {
+      "file": "snapshot_mask_reserved.bin",
+      "direction": "s2c",
+      "size": 32,
+      "expect": "RESERVED",
+      "attack": null,
+      "fields": {}
+    },
+    {
+      "file": "snapshot_despawn_with_pos.bin",
+      "direction": "s2c",
+      "size": 38,
+      "expect": "RESERVED",
+      "attack": null,
+      "fields": {}
+    },
+    {
+      "file": "snapshot_self_flags_reserved.bin",
+      "direction": "s2c",
+      "size": 30,
+      "expect": "RESERVED",
+      "attack": null,
+      "fields": {}
+    }
+  ]
+}

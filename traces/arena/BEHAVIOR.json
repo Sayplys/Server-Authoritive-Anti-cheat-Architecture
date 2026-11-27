@@ -1,0 +1,702 @@
+{
+  "n16_s1.trace": {
+    "Ticks": [
+      88324,
+      60684,
+      33372,
+      1940
+    ],
+    "Goals": 290,
+    "GoalsElevated": 97,
+    "Reached": 186,
+    "ReachedElevated": 44,
+    "Replans": 0,
+    "Stuck": 10
+  },
+  "n16_s10.trace": {
+    "Ticks": [
+      83489,
+      60716,
+      37919,
+      2196
+    ],
+    "Goals": 267,
+    "GoalsElevated": 107,
+    "Reached": 167,
+    "ReachedElevated": 52,
+    "Replans": 0,
+    "Stuck": 7
+  },
+  "n16_s2.trace": {
+    "Ticks": [
+      87252,
+      61176,
+      34148,
+      1744
+    ],
+    "Goals": 285,
+    "GoalsElevated": 108,
+    "Reached": 180,
+    "ReachedElevated": 59,
+    "Replans": 0,
+    "Stuck": 11
+  },
+  "n16_s3.trace": {
+    "Ticks": [
+      86791,
+      60264,
+      35345,
+      1920
+    ],
+    "Goals": 290,
+    "GoalsElevated": 111,
+    "Reached": 189,
+    "ReachedElevated": 57,
+    "Replans": 0,
+    "Stuck": 6
+  },
+  "n16_s4.trace": {
+    "Ticks": [
+      88681,
+      60804,
+      32939,
+      1896
+    ],
+    "Goals": 302,
+    "GoalsElevated": 122,
+    "Reached": 200,
+    "ReachedElevated": 72,
+    "Replans": 0,
+    "Stuck": 8
+  },
+  "n16_s5.trace": {
+    "Ticks": [
+      87860,
+      59740,
+      34788,
+      1932
+    ],
+    "Goals": 304,
+    "GoalsElevated": 118,
+    "Reached": 199,
+    "ReachedElevated": 64,
+    "Replans": 0,
+    "Stuck": 10
+  },
+  "n16_s6.trace": {
+    "Ticks": [
+      88904,
+      61428,
+      32056,
+      1932
+    ],
+    "Goals": 293,
+    "GoalsElevated": 108,
+    "Reached": 194,
+    "ReachedElevated": 58,
+    "Replans": 0,
+    "Stuck": 3
+  },
+  "n16_s7.trace": {
+    "Ticks": [
+      86879,
+      61920,
+      33577,
+      1944
+    ],
+    "Goals": 287,
+    "GoalsElevated": 106,
+    "Reached": 185,
+    "ReachedElevated": 53,
+    "Replans": 0,
+    "Stuck": 10
+  },
+  "n16_s8.trace": {
+    "Ticks": [
+      85792,
+      58012,
+      38252,
+      2264
+    ],
+    "Goals": 286,
+    "GoalsElevated": 111,
+    "Reached": 177,
+    "ReachedElevated": 58,
+    "Replans": 0,
+    "Stuck": 14
+  },
+  "n16_s9.trace": {
+    "Ticks": [
+      89477,
+      61532,
+      31699,
+      1612
+    ],
+    "Goals": 283,
+    "GoalsElevated": 115,
+    "Reached": 181,
+    "ReachedElevated": 58,
+    "Replans": 0,
+    "Stuck": 9
+  },
+  "n2_s1.trace": {
+    "Ticks": [
+      16804,
+      4864,
+      1312,
+      60
+    ],
+    "Goals": 66,
+    "GoalsElevated": 30,
+    "Reached": 50,
+    "ReachedElevated": 20,
+    "Replans": 0,
+    "Stuck": 4
+  },
+  "n2_s10.trace": {
+    "Ticks": [
+      18080,
+      4228,
+      708,
+      24
+    ],
+    "Goals": 75,
+    "GoalsElevated": 32,
+    "Reached": 49,
+    "ReachedElevated": 21,
+    "Replans": 0,
+    "Stuck": 14
+  },
+  "n2_s2.trace": {
+    "Ticks": [
+      17704,
+      3760,
+      1468,
+      108
+    ],
+    "Goals": 63,
+    "GoalsElevated": 28,
+    "Reached": 45,
+    "ReachedElevated": 20,
+    "Replans": 0,
+    "Stuck": 7
+  },
+  "n2_s3.trace": {
+    "Ticks": [
+      16724,
+      4392,
+      1804,
+      120
+    ],
+    "Goals": 59,
+    "GoalsElevated": 22,
+    "Reached": 44,
+    "ReachedElevated": 13,
+    "Replans": 0,
+    "Stuck": 3
+  },
+  "n2_s4.trace": {
+    "Ticks": [
+      15952,
+      5548,
+      1492,
+      48
+    ],
+    "Goals": 66,
+    "GoalsElevated": 26,
+    "Reached": 48,
+    "ReachedElevated": 15,
+    "Replans": 0,
+    "Stuck": 6
+  },
+  "n2_s5.trace": {
+    "Ticks": [
+      16268,
+      4480,
+      2160,
+      132
+    ],
+    "Goals": 58,
+    "GoalsElevated": 26,
+    "Reached": 40,
+    "ReachedElevated": 19,
+    "Replans": 0,
+    "Stuck": 6
+  },
+  "n2_s6.trace": {
+    "Ticks": [
+      18632,
+      3524,
+      848,
+      36
+    ],
+    "Goals": 66,
+    "GoalsElevated": 28,
+    "Reached": 50,
+    "ReachedElevated": 21,
+    "Replans": 0,
+    "Stuck": 4
+  },
+  "n2_s7.trace": {
+    "Ticks": [
+      15304,
+      6012,
+      1640,
+      84
+    ],
+    "Goals": 51,
+    "GoalsElevated": 19,
+    "Reached": 37,
+    "ReachedElevated": 12,
+    "Replans": 0,
+    "Stuck": 2
+  },
+  "n2_s8.trace": {
+    "Ticks": [
+      18496,
+      4272,
+      260,
+      12
+    ],
+    "Goals": 66,
+    "GoalsElevated": 21,
+    "Reached": 50,
+    "ReachedElevated": 13,
+    "Replans": 0,
+    "Stuck": 4
+  },
+  "n2_s9.trace": {
+    "Ticks": [
+      18184,
+      3808,
+      988,
+      60
+    ],
+    "Goals": 65,
+    "GoalsElevated": 18,
+    "Reached": 51,
+    "ReachedElevated": 13,
+    "Replans": 0,
+    "Stuck": 2
+  },
+  "n32_s1.trace": {
+    "Ticks": [
+      173536,
+      122940,
+      68704,
+      3460
+    ],
+    "Goals": 567,
+    "GoalsElevated": 199,
+    "Reached": 363,
+    "ReachedElevated": 107,
+    "Replans": 0,
+    "Stuck": 12
+  },
+  "n32_s10.trace": {
+    "Ticks": [
+      172734,
+      122140,
+      70110,
+      3656
+    ],
+    "Goals": 553,
+    "GoalsElevated": 223,
+    "Reached": 342,
+    "ReachedElevated": 99,
+    "Replans": 0,
+    "Stuck": 22
+  },
+  "n32_s2.trace": {
+    "Ticks": [
+      167340,
+      122484,
+      74536,
+      4280
+    ],
+    "Goals": 539,
+    "GoalsElevated": 222,
+    "Reached": 330,
+    "ReachedElevated": 108,
+    "Replans": 0,
+    "Stuck": 20
+  },
+  "n32_s3.trace": {
+    "Ticks": [
+      170798,
+      122288,
+      71466,
+      4088
+    ],
+    "Goals": 552,
+    "GoalsElevated": 196,
+    "Reached": 346,
+    "ReachedElevated": 96,
+    "Replans": 0,
+    "Stuck": 16
+  },
+  "n32_s4.trace": {
+    "Ticks": [
+      171836,
+      120616,
+      72308,
+      3880
+    ],
+    "Goals": 571,
+    "GoalsElevated": 215,
+    "Reached": 375,
+    "ReachedElevated": 104,
+    "Replans": 0,
+    "Stuck": 4
+  },
+  "n32_s5.trace": {
+    "Ticks": [
+      169966,
+      119236,
+      75314,
+      4124
+    ],
+    "Goals": 541,
+    "GoalsElevated": 202,
+    "Reached": 337,
+    "ReachedElevated": 95,
+    "Replans": 0,
+    "Stuck": 14
+  },
+  "n32_s6.trace": {
+    "Ticks": [
+      168448,
+      122104,
+      73804,
+      4284
+    ],
+    "Goals": 560,
+    "GoalsElevated": 211,
+    "Reached": 352,
+    "ReachedElevated": 106,
+    "Replans": 0,
+    "Stuck": 18
+  },
+  "n32_s7.trace": {
+    "Ticks": [
+      169741,
+      117140,
+      77483,
+      4276
+    ],
+    "Goals": 564,
+    "GoalsElevated": 189,
+    "Reached": 361,
+    "ReachedElevated": 93,
+    "Replans": 0,
+    "Stuck": 12
+  },
+  "n32_s8.trace": {
+    "Ticks": [
+      173080,
+      119776,
+      71752,
+      4032
+    ],
+    "Goals": 578,
+    "GoalsElevated": 203,
+    "Reached": 363,
+    "ReachedElevated": 109,
+    "Replans": 0,
+    "Stuck": 27
+  },
+  "n32_s9.trace": {
+    "Ticks": [
+      171536,
+      120208,
+      72960,
+      3936
+    ],
+    "Goals": 562,
+    "GoalsElevated": 210,
+    "Reached": 357,
+    "ReachedElevated": 106,
+    "Replans": 0,
+    "Stuck": 15
+  },
+  "n4_s1.trace": {
+    "Ticks": [
+      25978,
+      13540,
+      6202,
+      360
+    ],
+    "Goals": 88,
+    "GoalsElevated": 37,
+    "Reached": 63,
+    "ReachedElevated": 21,
+    "Replans": 0,
+    "Stuck": 3
+  },
+  "n4_s10.trace": {
+    "Ticks": [
+      25324,
+      14236,
+      6124,
+      396
+    ],
+    "Goals": 82,
+    "GoalsElevated": 36,
+    "Reached": 56,
+    "ReachedElevated": 19,
+    "Replans": 0,
+    "Stuck": 2
+  },
+  "n4_s2.trace": {
+    "Ticks": [
+      25608,
+      14864,
+      5308,
+      300
+    ],
+    "Goals": 84,
+    "GoalsElevated": 36,
+    "Reached": 59,
+    "ReachedElevated": 21,
+    "Replans": 0,
+    "Stuck": 1
+  },
+  "n4_s3.trace": {
+    "Ticks": [
+      25543,
+      12176,
+      7837,
+      524
+    ],
+    "Goals": 95,
+    "GoalsElevated": 47,
+    "Reached": 59,
+    "ReachedElevated": 21,
+    "Replans": 0,
+    "Stuck": 13
+  },
+  "n4_s4.trace": {
+    "Ticks": [
+      26324,
+      14152,
+      5268,
+      336
+    ],
+    "Goals": 90,
+    "GoalsElevated": 34,
+    "Reached": 63,
+    "ReachedElevated": 22,
+    "Replans": 0,
+    "Stuck": 3
+  },
+  "n4_s5.trace": {
+    "Ticks": [
+      27894,
+      12044,
+      5818,
+      324
+    ],
+    "Goals": 117,
+    "GoalsElevated": 50,
+    "Reached": 66,
+    "ReachedElevated": 20,
+    "Replans": 0,
+    "Stuck": 28
+  },
+  "n4_s6.trace": {
+    "Ticks": [
+      25064,
+      15428,
+      5288,
+      300
+    ],
+    "Goals": 81,
+    "GoalsElevated": 35,
+    "Reached": 57,
+    "ReachedElevated": 21,
+    "Replans": 0,
+    "Stuck": 0
+  },
+  "n4_s7.trace": {
+    "Ticks": [
+      26008,
+      11916,
+      7628,
+      528
+    ],
+    "Goals": 95,
+    "GoalsElevated": 37,
+    "Reached": 68,
+    "ReachedElevated": 19,
+    "Replans": 0,
+    "Stuck": 3
+  },
+  "n4_s8.trace": {
+    "Ticks": [
+      28044,
+      13956,
+      3912,
+      168
+    ],
+    "Goals": 99,
+    "GoalsElevated": 40,
+    "Reached": 72,
+    "ReachedElevated": 24,
+    "Replans": 0,
+    "Stuck": 3
+  },
+  "n4_s9.trace": {
+    "Ticks": [
+      30732,
+      12608,
+      2612,
+      128
+    ],
+    "Goals": 110,
+    "GoalsElevated": 40,
+    "Reached": 83,
+    "ReachedElevated": 27,
+    "Replans": 0,
+    "Stuck": 3
+  },
+  "n8_s1.trace": {
+    "Ticks": [
+      49476,
+      30788,
+      11384,
+      512
+    ],
+    "Goals": 165,
+    "GoalsElevated": 63,
+    "Reached": 113,
+    "ReachedElevated": 31,
+    "Replans": 0,
+    "Stuck": 4
+  },
+  "n8_s10.trace": {
+    "Ticks": [
+      46880,
+      28672,
+      15612,
+      996
+    ],
+    "Goals": 164,
+    "GoalsElevated": 69,
+    "Reached": 111,
+    "ReachedElevated": 39,
+    "Replans": 0,
+    "Stuck": 5
+  },
+  "n8_s2.trace": {
+    "Ticks": [
+      46784,
+      28472,
+      16004,
+      900
+    ],
+    "Goals": 164,
+    "GoalsElevated": 65,
+    "Reached": 108,
+    "ReachedElevated": 37,
+    "Replans": 0,
+    "Stuck": 9
+  },
+  "n8_s3.trace": {
+    "Ticks": [
+      45440,
+      30732,
+      15088,
+      900
+    ],
+    "Goals": 153,
+    "GoalsElevated": 60,
+    "Reached": 102,
+    "ReachedElevated": 31,
+    "Replans": 0,
+    "Stuck": 3
+  },
+  "n8_s4.trace": {
+    "Ticks": [
+      49852,
+      29392,
+      12280,
+      636
+    ],
+    "Goals": 183,
+    "GoalsElevated": 81,
+    "Reached": 110,
+    "ReachedElevated": 43,
+    "Replans": 0,
+    "Stuck": 25
+  },
+  "n8_s5.trace": {
+    "Ticks": [
+      46923,
+      29176,
+      15053,
+      1008
+    ],
+    "Goals": 156,
+    "GoalsElevated": 61,
+    "Reached": 106,
+    "ReachedElevated": 35,
+    "Replans": 0,
+    "Stuck": 3
+  },
+  "n8_s6.trace": {
+    "Ticks": [
+      48208,
+      29392,
+      13768,
+      792
+    ],
+    "Goals": 160,
+    "GoalsElevated": 58,
+    "Reached": 104,
+    "ReachedElevated": 26,
+    "Replans": 0,
+    "Stuck": 8
+  },
+  "n8_s7.trace": {
+    "Ticks": [
+      48187,
+      30500,
+      12753,
+      720
+    ],
+    "Goals": 163,
+    "GoalsElevated": 55,
+    "Reached": 113,
+    "ReachedElevated": 33,
+    "Replans": 0,
+    "Stuck": 3
+  },
+  "n8_s8.trace": {
+    "Ticks": [
+      47054,
+      28772,
+      15362,
+      972
+    ],
+    "Goals": 156,
+    "GoalsElevated": 44,
+    "Reached": 107,
+    "ReachedElevated": 22,
+    "Replans": 0,
+    "Stuck": 2
+  },
+  "n8_s9.trace": {
+    "Ticks": [
+      45645,
+      29588,
+      16071,
+      856
+    ],
+    "Goals": 155,
+    "GoalsElevated": 64,
+    "Reached": 100,
+    "ReachedElevated": 38,
+    "Replans": 0,
+    "Stuck": 9
+  }
+}

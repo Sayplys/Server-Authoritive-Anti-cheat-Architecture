@@ -63,10 +63,21 @@ type Buffer struct {
 // New cria um buffer em pré-enchimento.
 func New() *Buffer { return &Buffer{filling: true} }
 
-// Reset esvazia o buffer no início de uma rodada que começa em roundTick:
-// comandos com Tick < roundTick passam a ser descartados.
+// Reset prepara o buffer para uma rodada que começa em roundTick: descarta
+// os comandos com Tick < roundTick (os que já estão no buffer e os que
+// chegarem depois) e mantém os destinados à nova rodada, que podem ter
+// chegado um pouco antes da virada. Volta ao pré-enchimento.
 func (b *Buffer) Reset(roundTick uint32) {
-	b.n, b.filling, b.prevNull, b.roundTick = 0, true, false, roundTick
+	kept := 0
+	for i := 0; i < b.n; i++ {
+		if b.slots[i].Tick >= roundTick {
+			b.slots[kept] = b.slots[i]
+			kept++
+		} else {
+			b.C.Round++
+		}
+	}
+	b.n, b.filling, b.prevNull, b.roundTick = kept, true, false, roundTick
 }
 
 // LastApplied devolve o último seq aplicado (0 se nenhum).

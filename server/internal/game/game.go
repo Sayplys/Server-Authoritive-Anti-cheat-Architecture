@@ -17,10 +17,10 @@ import (
 	"runtime"
 	"time"
 
-	"fpsac/internal/proto"
 	"fpsac/internal/geom"
-	"fpsac/server/internal/input"
+	"fpsac/internal/proto"
 	"fpsac/internal/sim"
+	"fpsac/server/internal/input"
 	"fpsac/server/internal/telemetry"
 )
 
@@ -36,6 +36,12 @@ type Config struct {
 	Spawns     []Spawn
 	Params     sim.Params
 	LogDir     string
+	// WaitPlayers > 0: o tick 1 só começa quando esse número de jogadores
+	// tiver entrado (o tick do traço é o tick do servidor).
+	WaitPlayers int
+	// RoundSpawns, se não for nil, dá a posição de início do jogador id na
+	// rodada (0-based); senão usa Spawns[id].
+	RoundSpawns func(round, id int) Spawn
 	// Ready, se não for nil, recebe o endereço local depois do bind.
 	Ready chan<- netip.AddrPort
 }
@@ -107,6 +113,7 @@ type Server struct {
 	rxDrop   uint64
 	period   time.Duration
 	lastTick uint32
+	tickBase int64 // instante (ns desde t0) do tick 0
 }
 
 // New valida a configuração.
@@ -172,7 +179,9 @@ func (s *Server) Run(ctx context.Context) (err error) {
 	readerDone := make(chan struct{})
 	go s.reader(readerDone)
 
-	err = s.loop(ctx)
+	if err = s.lobby(ctx); err == nil {
+		err = s.loop(ctx)
+	}
 
 	s.conn.Close()
 	<-readerDone
@@ -229,10 +238,37 @@ func (s *Server) waitUntil(ctx context.Context, ns int64) error {
 	}
 }
 
+// lobby atende HELLOs até WaitPlayers jogadores entrarem, antes do tick 1.
+func (s *Server) lobby(ctx context.Context) error {
+	periodNs := s.period.Nanoseconds()
+	if s.cfg.WaitPlayers <= 0 {
+		return nil
+	}
+	blk, sendBlk := s.log.Block(), s.sendLog.Block()
+	for len(s.sessions) < s.cfg.WaitPlayers {
+		select {
+		case <-ctx.Done():
+			s.log.Submit(blk)
+			s.sendLog.Submit(sendBlk)
+			return nil
+		case p := <-s.rx:
+			s.handle(p, blk, sendBlk)
+		}
+	}
+	s.log.Submit(blk)
+	s.sendLog.Submit(sendBlk)
+	// O tick 1 começa agora.
+	s.tickBase = s.now() - periodNs
+	return nil
+}
+
 func (s *Server) loop(ctx context.Context) error {
 	periodNs := s.period.Nanoseconds()
+	if s.cfg.WaitPlayers > 0 && len(s.sessions) < s.cfg.WaitPlayers {
+		return nil // cancelado no lobby
+	}
 	for s.tick = 1; s.cfg.Ticks == 0 || s.tick <= s.cfg.Ticks; s.tick++ {
-		scheduled := int64(s.tick) * periodNs
+		scheduled := s.tickBase + int64(s.tick)*periodNs
 		if err := s.waitUntil(ctx, scheduled); err != nil {
 			s.lastTick = s.tick - 1
 			return nil
@@ -295,6 +331,13 @@ func (s *Server) step(scheduled int64) {
 
 func (s *Server) respawn(ss *session) {
 	sp := s.cfg.Spawns[int(ss.id)%len(s.cfg.Spawns)]
+	if s.cfg.RoundSpawns != nil {
+		round := 0
+		if s.round > 0 {
+			round = int(s.round) - 1
+		}
+		sp = s.cfg.RoundSpawns(round, int(ss.id))
+	}
 	ss.pl = sim.Player{Pos: sp.Pos, Yaw: sp.Yaw, Grounded: true}
 	ss.buf.Reset(s.tick)
 }

@@ -96,3 +96,49 @@ Um por datagrama enviado, gravado no momento da chamada de envio.
 | 13 | `datagram` | `len − 13` B | Bytes exatos enviados (cabeçalho do protocolo incluído; sem IP/UDP) |
 
 A banda do C3 é `Σ (len − 13 + 28) · 8` por cliente e por segundo.
+
+---
+
+# Log dos agentes — v1
+
+Gravado por `tools/agents` em `agents.log.bin` (mesmo cabeçalho `"FWLG"` e mesmo enquadramento `kind u8, len u16, corpo`). Tempos em nanossegundos de relógio monotônico desde o início do processo de agentes (relógio próprio, sem relação com o do servidor).
+
+## Tipo 10 — Arrival (83 B)
+
+Um por snapshot recebido.
+
+| Offset | Campo | Tipo | Descrição |
+|---|---|---|---|
+| 0 | `agent` | u8 | Id do jogador |
+| 1 | `recv_ns` | i64 | Instante de chegada |
+| 9 | `tick` | u32 | Tick do snapshot |
+| 13 | `last_seq` | u32 | Último `seq` do agente aplicado pelo servidor |
+| 17 | `size` | u16 | Tamanho do datagrama |
+| 19 | `pred_x`, `pred_y`, `pred_z` | 3 × f64 | Pose prevista (self-prediction) na chegada: estado do snapshot mais os comandos não confirmados |
+| 43 | `pred_yaw`, `pred_pitch` | 2 × f64 | Graus |
+| 59 | `auth_x`, `auth_y`, `auth_z` | 3 × f64 | Estado próprio do snapshot (desquantizado) |
+
+A pose prevista é a "pose exibida" do cliente headless (`METODOLOGIA.md`, 3.4.1), usada pelo oráculo de confidencialidade para a omissão e o atraso de exposição.
+
+## Tipo 11 — Ack (21 B)
+
+Um por comando confirmado: a latência de resposta (C5) é `ack_ns − send_ns`.
+
+| Offset | Campo | Tipo | Descrição |
+|---|---|---|---|
+| 0 | `agent` | u8 | |
+| 1 | `seq` | u32 | |
+| 5 | `send_ns` | i64 | Envio do comando |
+| 13 | `ack_ns` | i64 | Chegada do primeiro snapshot com `last_seq ≥ seq` |
+
+## Tipo 12 — SendTick (20 B)
+
+Um por tick do agendador de envio (todos os agentes enviam no mesmo tick).
+
+| Offset | Campo | Tipo | Descrição |
+|---|---|---|---|
+| 0 | `tick` | u32 | Tick do traço enviado |
+| 4 | `scheduled_ns` | i64 | Instante nominal |
+| 12 | `start_ns` | i64 | Instante real do primeiro envio |
+
+Controle do gerador de carga: o P99 do intervalo entre `start_ns` consecutivos acima de 15,625 + 1 ms invalida a execução.

@@ -130,14 +130,15 @@ func TestRoundReset(t *testing.T) {
 	b := New()
 	b.Push(cmd(1))
 	b.Push(cmd(2))
+	b.Push(proto.Cmd{Seq: 3, Tick: 2020}) // já é da rodada nova
 	b.Reset(2020)
-	if b.Len() != 0 {
-		t.Fatal("Reset deveria esvaziar")
+	if b.Len() != 1 || b.C.Round != 2 {
+		t.Fatalf("Reset deveria manter só o comando da rodada nova: len %d, descartados %d", b.Len(), b.C.Round)
 	}
-	if r := b.Push(proto.Cmd{Seq: 3, Tick: 2019}); r != DiscardRound {
+	if r := b.Push(proto.Cmd{Seq: 4, Tick: 2019}); r != DiscardRound {
 		t.Fatalf("comando da rodada anterior: %v", r)
 	}
-	if r := b.Push(proto.Cmd{Seq: 4, Tick: 2020}); r != Accepted {
+	if r := b.Push(proto.Cmd{Seq: 5, Tick: 2020}); r != Accepted {
 		t.Fatalf("comando da rodada nova: %v", r)
 	}
 }

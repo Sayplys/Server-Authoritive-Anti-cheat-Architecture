@@ -1,0 +1,142 @@
+{
+  "n16_s1.trace": {
+    "Ticks": [
+      94104,
+      62280,
+      26136,
+      1800
+    ],
+    "Goals": 346,
+    "GoalsElevated": 0,
+    "Reached": 244,
+    "ReachedElevated": 0,
+    "Replans": 0,
+    "Stuck": 6
+  },
+  "n16_s10.trace": {
+    "Ticks": [
+      91774,
+      59540,
+      30818,
+      2188
+    ],
+    "Goals": 351,
+    "GoalsElevated": 0,
+    "Reached": 255,
+    "ReachedElevated": 0,
+    "Replans": 0,
+    "Stuck": 4
+  },
+  "n16_s2.trace": {
+    "Ticks": [
+      94187,
+      58824,
+      29357,
+      1952
+    ],
+    "Goals": 339,
+    "GoalsElevated": 0,
+    "Reached": 242,
+    "ReachedElevated": 0,
+    "Replans": 0,
+    "Stuck": 3
+  },
+  "n16_s3.trace": {
+    "Ticks": [
+      94440,
+      59428,
+      28640,
+      1812
+    ],
+    "Goals": 355,
+    "GoalsElevated": 0,
+    "Reached": 258,
+    "ReachedElevated": 0,
+    "Replans": 0,
+    "Stuck": 3
+  },
+  "n16_s4.trace": {
+    "Ticks": [
+      95182,
+      58740,
+      28426,
+      1972
+    ],
+    "Goals": 364,
+    "GoalsElevated": 0,
+    "Reached": 267,
+    "ReachedElevated": 0,
+    "Replans": 0,
+    "Stuck": 5
+  },
+  "n16_s5.trace": {
+    "Ticks": [
+      93746,
+      61176,
+      27538,
+      1860
+    ],
+    "Goals": 342,
+    "GoalsElevated": 0,
+    "Reached": 245,
+    "ReachedElevated": 0,
+    "Replans": 0,
+    "Stuck": 2
+  },
+  "n16_s6.trace": {
+    "Ticks": [
+      96960,
+      59604,
+      26124,
+      1632
+    ],
+    "Goals": 365,
+    "GoalsElevated": 0,
+    "Reached": 268,
+    "ReachedElevated": 0,
+    "Replans": 0,
+    "Stuck": 1
+  },
+  "n16_s7.trace": {
+    "Ticks": [
+      91788,
+      61652,
+      28988,
+      1892
+    ],
+    "Goals": 341,
+    "GoalsElevated": 0,
+    "Reached": 243,
+    "ReachedElevated": 0,
+    "Replans": 0,
+    "Stuck": 3
+  },
+  "n16_s8.trace": {
+    "Ticks": [
+      92220,
+      57464,
+      32356,
+      2280
+    ],
+    "Goals": 337,
+    "GoalsElevated": 0,
+    "Reached": 240,
+    "ReachedElevated": 0,
+    "Replans": 0,
+    "Stuck": 3
+  },
+  "n16_s9.trace": {
+    "Ticks": [
+      95008,
+      62368,
+      25408,
+      1536
+    ],
+    "Goals": 356,
+    "GoalsElevated": 0,
+    "Reached": 260,
+    "ReachedElevated": 0,
+    "Replans": 0,
+    "Stuck": 0
+  }
+}

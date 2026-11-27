@@ -1,7 +1,12 @@
 // Command server é o servidor autoritativo do experimento.
 //
-// Fase 1: modo global, mapa vazio (chão plano) e reposicionamento em círculo.
-// O mapa de arena e os traços entram na Fase 2; o FoW, na Fase 4.
+// Uma execução de ensaio:
+//
+//	server -map maps/arena.json -trace traces/arena/n16_s1.trace -log runs/x
+//
+// Com -trace, o servidor espera todos os agentes do traço entrarem, roda
+// os ticks do traço (mais uma folga para os últimos comandos) e usa as
+// posições de início de cada rodada definidas nele. O FoW entra na Fase 4.
 package main
 
 import (
@@ -12,28 +17,75 @@ import (
 	"os/signal"
 	"syscall"
 
+	"fpsac/internal/geom"
+	"fpsac/internal/mapdata"
+	"fpsac/internal/trace"
 	"fpsac/server/internal/game"
 )
+
+// tailTicks é a folga depois do último tick do traço, para o servidor aplicar
+// os comandos ainda no buffer (pré-enchimento de 2 mais a rede).
+const tailTicks = 16
 
 func main() {
 	cfg := game.DefaultConfig()
 	flag.StringVar(&cfg.Addr, "addr", cfg.Addr, "endereço UDP de escuta")
 	flag.BoolVar(&cfg.FoW, "fow", false, "liga o filtro de visibilidade (FoW); desligado = estado global")
 	flag.StringVar(&cfg.LogDir, "log", "run", "pasta dos logs da execução")
-	ticks := flag.Uint("ticks", 0, "duração em ticks (0 = até Ctrl+C)")
+	mapFile := flag.String("map", "", "mapa JSON (vazio = chão plano sem caixas)")
+	traceFile := flag.String("trace", "", "traço: espera os agentes, usa as posições de início e a duração dele")
+	ticks := flag.Uint("ticks", 0, "duração em ticks (0 = a do traço, ou até Ctrl+C)")
 	players := flag.Int("players", cfg.MaxPlayers, "máximo de jogadores (1..32)")
+	wait := flag.Int("wait", 0, "espera este número de jogadores antes do tick 1 (com -trace, o do traço)")
 	flag.Parse()
 	cfg.Ticks = uint32(*ticks)
 	cfg.MaxPlayers = *players
+	cfg.WaitPlayers = *wait
 
-	if cfg.FoW {
-		fmt.Fprintln(os.Stderr, "server: FoW ainda não implementado (Fase 4)")
+	fail := func(err error) {
+		fmt.Fprintln(os.Stderr, "server:", err)
 		os.Exit(2)
+	}
+	if cfg.FoW {
+		fail(fmt.Errorf("FoW ainda não implementado (Fase 4)"))
+	}
+	if *mapFile != "" {
+		md, err := mapdata.Load(*mapFile)
+		if err != nil {
+			fail(err)
+		}
+		cfg.Map, cfg.MapHash = md.Geom(), md.Hash
+		cfg.Spawns = make([]game.Spawn, len(md.Spawns))
+		for i, s := range md.Spawns {
+			cfg.Spawns[i] = game.Spawn{Pos: s.Vec(), Yaw: s.Yaw}
+		}
+	}
+	if *traceFile != "" {
+		tr, err := trace.Load(*traceFile)
+		if err != nil {
+			fail(err)
+		}
+		if tr.MapHash != cfg.MapHash {
+			fail(fmt.Errorf("traço do mapa %08x, servidor com o mapa %08x", tr.MapHash, cfg.MapHash))
+		}
+		if uint32(tr.RoundTicks) != cfg.RoundTicks {
+			fail(fmt.Errorf("traço com rodadas de %d ticks, servidor com %d", tr.RoundTicks, cfg.RoundTicks))
+		}
+		cfg.WaitPlayers = tr.Agents
+		if cfg.Ticks == 0 {
+			cfg.Ticks = uint32(tr.Ticks + tailTicks)
+		}
+		cfg.RoundSpawns = func(round, id int) game.Spawn {
+			if round >= tr.Rounds() || id >= tr.Agents {
+				return cfg.Spawns[id%len(cfg.Spawns)]
+			}
+			sp := tr.Spawn(round, id)
+			return game.Spawn{Pos: geom.Vec3{X: sp.X, Y: sp.Y, Z: sp.Z}, Yaw: sp.Yaw}
+		}
 	}
 	s, err := game.New(cfg)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "server:", err)
-		os.Exit(2)
+		fail(err)
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()

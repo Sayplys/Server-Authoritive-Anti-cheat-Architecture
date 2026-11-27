@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"fpsac/internal/proto"
 	"fpsac/internal/geom"
+	"fpsac/internal/proto"
 	"fpsac/server/internal/telemetry"
 )
 

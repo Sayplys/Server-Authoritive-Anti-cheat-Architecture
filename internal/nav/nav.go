@@ -54,8 +54,8 @@ type Graph struct {
 
 // Stats resume a construção.
 type Stats struct {
-	Nodes, Walk, Jump, Drop   int
-	JumpTried, DropTried      int
+	Nodes, Walk, Jump, Drop    int
+	JumpTried, DropTried       int
 	JumpRejected, DropRejected int
 }
 
@@ -319,16 +319,21 @@ type Follower struct {
 	path     Path
 	i        int
 	jumpLeft int
+	approach bool // ainda indo até path[0]
 }
 
-// NewFollower começa a percorrer path, a partir de path[0].
-func NewFollower(g *Graph, path Path) *Follower { return &Follower{g: g, path: path} }
+// NewFollower começa a percorrer path: primeiro vai em linha reta até
+// path[0] (o nó mais próximo de onde o agente está), depois segue o caminho.
+func NewFollower(g *Graph, path Path) *Follower { return &Follower{g: g, path: path, approach: true} }
 
 // Done indica se o caminho terminou.
-func (f *Follower) Done() bool { return f.i >= len(f.path)-1 }
+func (f *Follower) Done() bool { return !f.approach && f.i >= len(f.path)-1 }
 
 // Target devolve o próximo nó do caminho.
 func (f *Follower) Target() geom.Vec3 {
+	if f.approach {
+		return f.g.Nodes[f.path[0]].Pos
+	}
 	if f.Done() {
 		return f.g.Nodes[f.path[len(f.path)-1]].Pos
 	}
@@ -341,6 +346,13 @@ func at(pl *sim.Player, p geom.Vec3) bool {
 
 // Input devolve o movimento e o botão de salto do próximo tick.
 func (f *Follower) Input(pp sim.Params, pl *sim.Player) (mx, mz float64, jump bool) {
+	if f.approach && at(pl, f.g.Nodes[f.path[0]].Pos) {
+		f.approach = false
+	}
+	if f.approach {
+		mx, mz = Steer(pp, pl.Pos, f.Target(), pl.Yaw)
+		return mx, mz, false
+	}
 	for !f.Done() && at(pl, f.g.Nodes[f.path[f.i+1]].Pos) {
 		f.i++
 		f.jumpLeft = 0
@@ -358,4 +370,25 @@ func (f *Follower) Input(pp sim.Params, pl *sim.Player) (mx, mz float64, jump bo
 	}
 	mx, mz = Steer(pp, pl.Pos, f.Target(), pl.Yaw)
 	return mx, mz, jump
+}
+
+// NearestReachable devolve o nó mais próximo de p no plano XZ, no nível de p
+// (±0,8 m), cujo trecho reto até p não é bloqueado segundo blocked. Procura
+// até 4 m; −1 se não houver.
+func (g *Graph) NearestReachable(p geom.Vec3, blocked func(a, b geom.Vec3) bool) int32 {
+	ids := g.near(p, 4)
+	sort.SliceStable(ids, func(i, j int) bool {
+		a, b := g.Nodes[ids[i]].Pos, g.Nodes[ids[j]].Pos
+		return math.Hypot(a.X-p.X, a.Z-p.Z) < math.Hypot(b.X-p.X, b.Z-p.Z)
+	})
+	for _, id := range ids {
+		q := g.Nodes[id].Pos
+		if math.Abs(q.Y-p.Y) > 0.8 {
+			continue
+		}
+		if !blocked(p, q) {
+			return id
+		}
+	}
+	return -1
 }

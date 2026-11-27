@@ -1,6 +1,10 @@
 """Verifica uma execução: falsos positivos, tempo de tick, carga e logs.
 
-Uso: python3 -I analysis/check_run.py <pasta da execução> [traço]
+Uso: python3 -I analysis/check_run.py <pasta da execução> [traço] [--rede]
+
+--rede: a execução teve rede emulada (netem). Descartes por overflow de
+agentes legítimos passam a contar como efeito de rede (rajadas que enchem o
+buffer), não como falso positivo.
 
 Lê summary.json (servidor), agents.json e os logs binários pelos formatos de
 protocol/LOGS.md. Com o traço, inclui a Divergência de Trajetória.
@@ -34,7 +38,7 @@ def pct(v, p):
     return v[int(p * (len(v) - 1))] if v else float("nan")
 
 
-def main(run, trace=None):
+def main(run, trace=None, net=False):
     s = json.load(open(os.path.join(run, "summary.json")))
     ok = True
 
@@ -50,11 +54,14 @@ def main(run, trace=None):
     print(f"execução: {len(s['players'])} jogadores, {s['ticks']} ticks, modo {s['mode']}, {applied} comandos aplicados")
     check(rejects == 0, f"rejeições na desserialização: {rejects}")
     check(anomaly == 0, f"truncamentos anômalos: {anomaly}")
-    check(overflow == 0, f"descartes por overflow: {overflow}")
+    if net:
+        print(f"      descartes por overflow (rede emulada, efeito de rede): {overflow}")
+    else:
+        check(overflow == 0, f"descartes por overflow: {overflow}")
     late = sum(p["discard_late"] + p["discard_dup"] for p in s["players"])
     rnd = sum(p["discard_round"] for p in s["players"])
-    net = sum(p["trunc_net"] for p in s["players"])
-    print(f"      efeitos de rede: {late} tardios/duplicados, {net} truncamentos por rede; {rnd} descartes na virada de rodada")
+    tnet = sum(p["trunc_net"] for p in s["players"])
+    print(f"      efeitos de rede: {late} tardios/duplicados, {tnet} truncamentos por rede; {rnd} descartes na virada de rodada")
     check(s["log_blocks_dropped"] + s["send_log_blocks_dropped"] + s["rx_dropped"] == 0, "logs e recepção sem descarte")
 
     dur, lag = [], []
@@ -75,7 +82,8 @@ def main(run, trace=None):
         for body in frames(os.path.join(run, "agents.log.bin"), 11):
             agent, seq, sent, ack = struct.unpack("<BIqq", body)
             lat.append((ack - sent) / 1e6)
-        print(f"      latência de resposta (C5, sem rede emulada): mediana {pct(lat, .5):.2f} ms, P95 {pct(lat, .95):.2f} ms, {len(lat)} comandos")
+        cond = "com rede emulada" if net else "sem rede emulada"
+        print(f"      latência de resposta (C5, {cond}): mediana {pct(lat, .5):.2f} ms, P95 {pct(lat, .95):.2f} ms, {len(lat)} comandos")
 
     if trace:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -86,4 +94,5 @@ def main(run, trace=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main(*sys.argv[1:3]))
+    args = [a for a in sys.argv[1:] if a != "--rede"]
+    sys.exit(main(*args[:2], net="--rede" in sys.argv))

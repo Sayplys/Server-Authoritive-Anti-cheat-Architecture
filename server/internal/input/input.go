@@ -39,9 +39,13 @@ type Popped struct {
 
 // Counters acumula os eventos do buffer.
 type Counters struct {
-	Applied, Null                                   uint64
-	DiscardLate, DiscardDup, DiscardOverflow, Round uint64
-	Starvations                                     uint64 // vezes que o buffer esvaziou
+	Applied         uint64 `json:"applied"`
+	Null            uint64 `json:"null"`
+	DiscardLate     uint64 `json:"discard_late"`
+	DiscardDup      uint64 `json:"discard_dup"`
+	DiscardOverflow uint64 `json:"discard_overflow"`
+	Round           uint64 `json:"discard_round"`
+	Starvations     uint64 `json:"starvations"` // vezes que o buffer esvaziou
 }
 
 // Buffer é o buffer de um cliente. O valor zero não serve; use New.
@@ -64,6 +68,9 @@ func New() *Buffer { return &Buffer{filling: true} }
 func (b *Buffer) Reset(roundTick uint32) {
 	b.n, b.filling, b.prevNull, b.roundTick = 0, true, false, roundTick
 }
+
+// LastApplied devolve o último seq aplicado (0 se nenhum).
+func (b *Buffer) LastApplied() uint32 { return b.lastApplied }
 
 // Len devolve o número de comandos no buffer.
 func (b *Buffer) Len() int { return b.n }

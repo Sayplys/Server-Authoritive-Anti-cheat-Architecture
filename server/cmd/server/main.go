@@ -1,28 +1,45 @@
 // Command server é o servidor autoritativo do experimento.
 //
-// Fase 0: apenas o ponto de entrada e os parâmetros de inicialização.
-// O laço de 64 Hz, o protocolo (protocol/SPEC.md) e o FoW entram nas Fases 1 e 4.
+// Fase 1: modo global, mapa vazio (chão plano) e reposicionamento em círculo.
+// O mapa de arena e os traços entram na Fase 2; o FoW, na Fase 4.
 package main
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"os"
+	"os/signal"
+	"syscall"
+
+	"fpsac/server/internal/game"
 )
 
-// protocolVersion acompanha protocol/SPEC.md.
-const protocolVersion = 1
-
 func main() {
-	addr := flag.String("addr", ":7777", "endereço UDP de escuta")
-	fow := flag.Bool("fow", false, "liga o filtro de visibilidade (FoW); desligado = estado global")
+	cfg := game.DefaultConfig()
+	flag.StringVar(&cfg.Addr, "addr", cfg.Addr, "endereço UDP de escuta")
+	flag.BoolVar(&cfg.FoW, "fow", false, "liga o filtro de visibilidade (FoW); desligado = estado global")
+	flag.StringVar(&cfg.LogDir, "log", "run", "pasta dos logs da execução")
+	ticks := flag.Uint("ticks", 0, "duração em ticks (0 = até Ctrl+C)")
+	players := flag.Int("players", cfg.MaxPlayers, "máximo de jogadores (1..32)")
 	flag.Parse()
+	cfg.Ticks = uint32(*ticks)
+	cfg.MaxPlayers = *players
 
-	mode := "global"
-	if *fow {
-		mode = "fow"
+	if cfg.FoW {
+		fmt.Fprintln(os.Stderr, "server: FoW ainda não implementado (Fase 4)")
+		os.Exit(2)
 	}
-	fmt.Fprintf(os.Stderr, "server: protocolo v%d, modo %s, escuta em %s (não implementado: Fase 1)\n",
-		protocolVersion, mode, *addr)
-	os.Exit(2)
+	s, err := game.New(cfg)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "server:", err)
+		os.Exit(2)
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	fmt.Fprintf(os.Stderr, "server: escutando em %s, logs em %s\n", cfg.Addr, cfg.LogDir)
+	if err := s.Run(ctx); err != nil {
+		fmt.Fprintln(os.Stderr, "server:", err)
+		os.Exit(1)
+	}
 }

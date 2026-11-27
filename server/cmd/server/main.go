@@ -23,6 +23,8 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
+	"strconv"
+	"strings"
 	"syscall"
 
 	"fpsac/internal/geom"
@@ -50,6 +52,7 @@ func main() {
 	ticks := flag.Uint("ticks", 0, "duração em ticks (0 = a do traço, ou até Ctrl+C)")
 	players := flag.Int("players", cfg.MaxPlayers, "máximo de jogadores (1..32)")
 	wait := flag.Int("wait", 0, "espera este número de jogadores antes do tick 1 (com -trace, o do traço)")
+	sentinel := flag.String("sentinel", "", "ids com sentinela de 64 bits no lugar da posição enviada (ensaio de varredura de memória), ex.: 1,3")
 	if vuln.Enabled {
 		flag.Func("disable", "defesas a desativar, separadas por vírgula (só no binário de controle)", vuln.Disable)
 	}
@@ -58,6 +61,17 @@ func main() {
 		fmt.Fprintln(os.Stderr, vuln.Banner())
 	}
 	cfg.FoWParams.Tau = *tauMs / 1000
+	if *sentinel != "" {
+		cfg.Sentinels = map[uint8]bool{}
+		for _, f := range strings.Split(*sentinel, ",") {
+			id, err := strconv.Atoi(strings.TrimSpace(f))
+			if err != nil || id < 0 || id > 31 {
+				fmt.Fprintln(os.Stderr, "server: -sentinel inválido:", f)
+				os.Exit(2)
+			}
+			cfg.Sentinels[uint8(id)] = true
+		}
+	}
 	cfg.Ticks = uint32(*ticks)
 	cfg.MaxPlayers = *players
 	cfg.WaitPlayers = *wait

@@ -1,0 +1,4 @@
+bin/
+obj/
+# Projetos de teste do cliente (o .gitignore da raiz ignora os *.csproj gerados pelo Unity).
+!*.csproj

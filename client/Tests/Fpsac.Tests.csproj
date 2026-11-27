@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Testes do código C# do cliente fora do Unity, com o SDK .NET embutido no
+       Editor (Editor/Data/DotNetSdk). Compila os mesmos arquivos de
+       Assets/Scripts/Shared e Assets/Scripts/Client/Core, com a versão de C#
+       do Unity 6 (9.0). Uso: client/Tests/run.sh -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>fpsac-tests</AssemblyName>
+    <RootNamespace>Fpsac.Tests</RootNamespace>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Assets/Scripts/Shared/*.cs" />
+    <Compile Include="../Assets/Scripts/Client/Core/*.cs" />
+    <Compile Remove="UnityCheck/**" />
+  </ItemGroup>
+</Project>

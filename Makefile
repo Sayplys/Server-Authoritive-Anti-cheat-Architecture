@@ -1,4 +1,4 @@
-.PHONY: build vet test vectors check traces controls-bin controls
+.PHONY: build vet test vectors check traces controls-bin controls client-test client-check
 
 build:
 	go build -o bin/ ./...
@@ -29,3 +29,11 @@ controls-bin:
 # Controles positivos (19 variantes, A8 incluído) e servidor oficial com FoW sob os mesmos ataques (~2 min).
 controls: build controls-bin
 	python3 -I tools/controls/run_controls.py runs/controls
+
+# Cliente Unity: testes do código C# fora do Unity (vetores, mapa, simulação
+# × traço) e compilação dos scripts contra as DLLs do Editor instalado.
+client-test:
+	client/Tests/run.sh test $(CURDIR)
+
+client-check:
+	client/Tests/unitycheck.sh

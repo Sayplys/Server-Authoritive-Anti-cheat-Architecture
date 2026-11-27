@@ -8,7 +8,7 @@ Logs binários gravados pelo servidor a cada execução (decisão D4), lidos pel
 |---|---|
 | `server.log.bin` | Registros autoritativos (tipos 1–4; tipo 6 no modo FoW) |
 | `send.log.bin` | Log de envio: cada datagrama enviado, antes do emulador (tipo 5) |
-| `summary.json` | Configuração da execução e contadores finais; no binário de controle, `disabled_defenses` lista as defesas desativadas; no modo FoW, `fow` traz FOV, θ_m, τ, pontos, raios lançados e pares por estado; por jogador, snapshots completos e delta e bytes de carga |
+| `summary.json` | Configuração da execução e contadores finais; no binário de controle, `disabled_defenses` lista as defesas desativadas; no modo FoW, `fow` traz FOV, θ_m, τ, pontos, raios lançados e pares por estado; com `-sentinel`, `sentinel_ids`; por jogador, snapshots completos e delta e bytes de carga |
 
 Os dois `.bin` começam com um cabeçalho de 8 B: `"FWLG"` (4 B), versão `u16` = 1, reservado `u16` = 0.
 
@@ -159,3 +159,12 @@ Um por tick do agendador de envio (todos os agentes enviam no mesmo tick).
 `agents.json` traz, por agente, `delta_without_base` (deltas cuja base o agente não tinha; sem rede emulada, deve ser 0). Com um ataque injetado (`-attack`), traz `"attack": {"id", "mag", "player"}` (A8: também `esp_known_enemies_mean`, a média de oponentes com posição recebida por snapshot); o atacante usa seq próprios (A3 envia vários por tick) e reenvia pacotes sem seq novo (A6).
 
 Controle do gerador de carga: o P99 do intervalo entre `start_ns` consecutivos acima de 15,625 + 1 ms invalida a execução.
+
+---
+
+# Logs do cliente Unity — v1
+
+Gravados em `-fpsac-log` (ou no campo `logDir` do Inspector).
+
+- `unity.log.bin`: mesmo cabeçalho e mesmos tipos 10, 11 e 12 do log dos agentes, com o id do jogador do Unity. A análise dos agentes serve para ele sem mudança (`analysis/unity_run.py` resume).
+- `unity_latency.csv`: uma linha por comando, `seq, t_input_s, t_display_s, latency_ms, frame`, depois de uma linha de comentário com o modo (replay ou ao vivo), a taxa de quadros alvo e a versão do Unity. `t_input_s` é a amostragem da entrada (em replay, o envio do comando, convertido para o relógio do Unity); `t_display_s` é o fim do primeiro quadro cuja pose prevista inclui o comando. Os dois em `Time.realtimeSinceStartupAsDouble`. Latência descritiva (METODOLOGIA.md, 3.5.5).

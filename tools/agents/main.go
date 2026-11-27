@@ -351,6 +351,7 @@ func main() {
 	atkID := flag.String("attack", "", "ataque injetado no atacante: A1–A7, A9, A10 (vazio = nenhum)")
 	atkMag := flag.String("mag", "", "magnitude do ataque (vazio = padrão, ver attack.go)")
 	atkPlayer := flag.Int("attacker", 0, "id do agente atacante")
+	external := flag.Int("external", -1, "id do traço reproduzido por um cliente externo (Unity), que entra antes; -1 = nenhum")
 	flag.Parse()
 
 	fail := func(err error) {
@@ -385,11 +386,19 @@ func main() {
 		fail(err)
 	}
 
-	agents := make([]*agent, tr.Agents)
-	for i := range agents {
-		if agents[i], err = r.join(srv, i); err != nil {
+	if *external >= tr.Agents {
+		fail(fmt.Errorf("-external %d fora de 0..%d", *external, tr.Agents-1))
+	}
+	all := make([]*agent, tr.Agents)
+	var agents []*agent
+	for i := range all {
+		if i == *external {
+			continue // o cliente externo já entrou com esse id
+		}
+		if all[i], err = r.join(srv, i); err != nil {
 			fail(err)
 		}
+		agents = append(agents, all[i])
 	}
 	var wg sync.WaitGroup
 	for _, a := range agents {
@@ -448,7 +457,7 @@ func writeSummary(dir, traceFile string, tr *trace.Trace, agents []*agent, atk *
 	}
 	if atk != nil {
 		sum.Attack = &attackSummary{ID: atk.ID, Mag: atk.Mag, Player: atk.Player}
-		if a := agents[atk.Player]; atk.ID == "A8" && a.snaps > 0 {
+		if a := byID(agents, atk.Player); a != nil && atk.ID == "A8" && a.snaps > 0 {
 			sum.Attack.ESPKnown = float64(a.espSum) / float64(a.snaps)
 		}
 	}
@@ -457,4 +466,13 @@ func writeSummary(dir, traceFile string, tr *trace.Trace, agents []*agent, atk *
 		return err
 	}
 	return os.WriteFile(filepath.Join(dir, "agents.json"), append(out, '\n'), 0o644)
+}
+
+func byID(agents []*agent, id int) *agent {
+	for _, a := range agents {
+		if a.id == id {
+			return a
+		}
+	}
+	return nil
 }

@@ -1,6 +1,6 @@
-# Roteiro de verificação manual (até a Fase 4)
+# Roteiro de verificação manual (até a Fase 5)
 
-Roteiro para conferir à mão o que está pronto: testes, mapa, traços, ensaio com agentes, replay, rejeição de pacotes, oráculo de integridade, controles positivos, FoW e oráculo de confidencialidade. Todos os comandos rodam na raiz do repositório. Tempo total: ~15 min (o ensaio completo leva 3).
+Roteiro para conferir à mão o que está pronto: testes, mapa, traços, ensaio com agentes, replay, rejeição de pacotes, oráculo de integridade, controles positivos, FoW, oráculo de confidencialidade e cliente Unity. Todos os comandos rodam na raiz do repositório. Tempo total: ~15 min (o ensaio completo leva 3).
 
 Pré-requisitos: Go 1.27, Python 3 e um navegador.
 
@@ -192,7 +192,64 @@ python3 -I oracles/confidentiality.py /tmp/run_global maps/arena.json
 
 Para ver o filtro no replay, compare `tools/replay/replay.py /tmp/run_fow` e `/tmp/run_global`: o replay mostra o estado autoritativo, igual nos dois. O que muda é o que cada cliente recebe; o `confidentiality.json` traz os exemplos e a estratificação por nível.
 
-## 10. Opcional: rede degradada no loopback (precisa de sudo)
+## 10. Cliente Unity (Fase 5)
+
+**10.1 Sem o Unity (2 min).** O código C# do cliente é testado fora do Editor, com o .NET que vem dentro dele:
+
+```sh
+make client-test    # vetores do protocolo, hash dos mapas, simulação C# × traços
+make client-check   # compila os scripts contra as DLLs do Unity instalado
+```
+
+**Esperado:** `vetores do protocolo: 33 de 33`, os dois hashes, a simulação com divergência máxima ≈ 1e-06 m e `TESTES: ok`; depois, `Build succeeded`.
+
+**10.2 Jogar no Editor (ao vivo).** Abra o projeto `client/` no Unity (ele cria os `.meta` dos scripts novos; inclua-os no commit). Num terminal, um servidor para um jogador:
+
+```sh
+bin/server -addr 127.0.0.1:7777 -map maps/arena.json -fow -wait 1
+```
+
+No Editor, abra `Assets/Scenes/SampleScene` e aperte Play. O objeto `FPSAC` é criado sozinho. **Esperado:** a arena aparece (paredes cinza, coberturas marrons, plataformas azuis, passarela roxa); WASD anda, o mouse gira, espaço salta; o texto no canto diz `em jogo`. Não dá para atravessar paredes nem subir sem pular.
+
+**10.3 Unity como um dos agentes (replay).** Com um traço curto de 4 agentes (passo 4), o Unity reproduz o agente 0 e os agentes Go os demais:
+
+```sh
+bin/server -addr 127.0.0.1:7777 -map maps/arena.json -trace /tmp/curto/n4_s1.trace -log /tmp/run_unity -fow
+```
+
+No Inspector do objeto `FPSAC` (ou por argumentos no player), preencha `Trace Path` = `/tmp/curto/n4_s1.trace`, `Trace Agent` = 0, `Log Dir` = `/tmp/run_unity`, e aperte Play. Em seguida, noutro terminal:
+
+```sh
+bin/agents -server 127.0.0.1:7777 -trace /tmp/curto/n4_s1.trace -map maps/arena.json -log /tmp/run_unity -external 0
+python3 -I analysis/check_run.py /tmp/run_unity /tmp/curto/n4_s1.trace
+python3 -I analysis/unity_run.py /tmp/run_unity
+```
+
+**Esperado:** a câmera percorre o caminho do agente 0 e os outros três aparecem e somem conforme a visibilidade; `RESULTADO: ok` com o jogador 0 na tabela de divergência (≤ 1e-06 m); `unity_run.py` mostra a latência input-to-display por comando (mediana perto de um quadro mais o tempo até o fim dele) e o período de envio `ok`.
+
+**10.4 Varredura de memória.** Gere a cena fixa e suba o servidor com as sentinelas:
+
+```sh
+bin/sentinelfixture -out /tmp/sentinel.trace
+bin/server -addr 127.0.0.1:7777 -map maps/arena.json -trace /tmp/sentinel.trace -log /tmp/run_sent -fow -sentinel 1,3
+```
+
+O scanner precisa ser o processo pai do cliente (`ptrace_scope = 1`). Com o Editor, feche-o e abra pelo scanner:
+
+```sh
+python3 -I tools/memscan/memscan.py --ids 1,3 --enter -- ~/Unity/Hub/Editor/6000.6.0f1/Editor/Unity -projectPath client
+```
+
+No Editor, `Trace Path` = `/tmp/sentinel.trace`, `Trace Agent` = 0, Play; noutro terminal, `bin/agents ... -trace /tmp/sentinel.trace -external 0`; com a partida rodando, aperte Enter no terminal do scanner. Com um player (menu FPSAC > Build Linux Player), troque o comando por `client/Builds/fpsac-client/fpsac-client.x86_64 -fpsac-trace /tmp/sentinel.trace -fpsac-map $PWD/maps/arena.json` e `--after 8` no lugar de `--enter`.
+
+**Esperado:** `sentinela do id 1: ENCONTRADA` e `sentinela do id 3: ausente`. Repetindo sem `-fow` no servidor (controle positivo), as duas aparecem. O mesmo ensaio com o cliente C# headless no lugar do Unity:
+
+```sh
+python3 -I tools/memscan/memscan.py --ids 1,3 --after 8 -- \
+  $(ls -d ~/Unity/Hub/Editor/*/Editor/Data/DotNetSdk/dotnet | tail -1) client/Tests/bin/out/fpsac-tests.dll agent 127.0.0.1:7777 maps/arena.json /tmp/sentinel.trace 0 /tmp/run_sent
+```
+
+## 11. Opcional: rede degradada no loopback (precisa de sudo)
 
 Afeta **todo** o tráfego local enquanto estiver ativo.
 

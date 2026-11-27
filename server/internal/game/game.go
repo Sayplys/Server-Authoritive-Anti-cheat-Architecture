@@ -18,6 +18,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"time"
 
 	"fpsac/internal/geom"
@@ -49,6 +50,10 @@ type Config struct {
 	// RoundSpawns, se não for nil, dá a posição de início do jogador id na
 	// rodada (0-based); senão usa Spawns[id].
 	RoundSpawns func(round, id int) Spawn
+	// Sentinels marca ids cujos atributos espaciais, quando enviados, são
+	// trocados por um padrão de 64 bits (SentinelPattern), para a varredura
+	// de memória do cliente (METODOLOGIA.md, 3.4.3 d). Só para esse ensaio.
+	Sentinels map[uint8]bool
 	// Ready, se não for nil, recebe o endereço local depois do bind.
 	Ready chan<- netip.AddrPort
 }
@@ -629,6 +634,12 @@ func selfState(pl *sim.Player) proto.SelfState {
 	return st
 }
 
+// SentinelPattern devolve os campos x, y, z e yaw que formam a sentinela do
+// id: em little-endian, os 8 bytes 57 7E 2B 1A 4D 3C <id> 5E.
+func SentinelPattern(id uint8) (x, y, z int16, yaw uint16) {
+	return 0x7E57, 0x1A2B, 0x3C4D, 0x5E00 | uint16(id)
+}
+
 // visibility classifica cada par observador–alvo e grava o log tipo 6.
 func (s *Server) visibility(blk *telemetry.Block) {
 	var states [snapview.MaxIDs]uint8
@@ -677,6 +688,9 @@ func (s *Server) sendSnapshots(blk *telemetry.Block) {
 				e.Spatial = true
 				e.X, e.Y, e.Z = proto.QuantPos(o.pl.Pos.X), proto.QuantPos(o.pl.Pos.Y), proto.QuantPos(o.pl.Pos.Z)
 				e.Yaw, e.Pitch = proto.QuantYaw(o.pl.Yaw), proto.QuantPitch(o.pl.Pitch)
+				if s.cfg.Sentinels[o.id] {
+					e.X, e.Y, e.Z, e.Yaw = SentinelPattern(o.id)
+				}
 			}
 		}
 		var base *snapview.View
@@ -732,6 +746,8 @@ type summary struct {
 	InputPrefill int               `json:"input_prefill"`
 	// Defesas desativadas: só no binário de controle (internal/vuln).
 	Disabled []string `json:"disabled_defenses,omitempty"`
+	// Ids com sentinela (ensaio de varredura de memória).
+	Sentinels []uint8 `json:"sentinel_ids,omitempty"`
 	// Modo FoW: parâmetros, raios lançados e contagem de pares por estado.
 	FoW *fowSummary `json:"fow,omitempty"`
 }
@@ -759,6 +775,10 @@ func (s *Server) writeSummary(local netip.AddrPort) error {
 		InputSlots: input.Slots, InputPrefill: input.Prefill,
 		Disabled: vuln.Disabled(),
 	}
+	for id := range s.cfg.Sentinels {
+		sum.Sentinels = append(sum.Sentinels, id)
+	}
+	slices.Sort(sum.Sentinels)
 	if s.filter != nil {
 		p := s.filter.P
 		sum.FoW = &fowSummary{FOV: p.FOV, Margin: p.Margin, Tau: p.Tau, Points: p.Points, Rays: s.filter.Rays, States: map[string]uint64{}}

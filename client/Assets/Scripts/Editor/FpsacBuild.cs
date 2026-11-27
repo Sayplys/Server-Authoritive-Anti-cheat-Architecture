@@ -6,6 +6,23 @@ using UnityEngine;
 
 public static class FpsacBuild
 {
+    /// <summary>Põe o cliente na cena aberta, para configurar os campos no
+    /// Inspector antes do Play (sem ele, o objeto só é criado no Play, com os
+    /// valores padrão do modo ao vivo).</summary>
+    [MenuItem("FPSAC/Adicionar cliente à cena")]
+    public static void AddClient()
+    {
+        var c = Object.FindAnyObjectByType<FpsacClient>();
+        if (c == null)
+        {
+            var go = new GameObject("FPSAC");
+            c = go.AddComponent<FpsacClient>();
+            UnityEditor.Undo.RegisterCreatedObjectUndo(go, "Adicionar cliente FPSAC");
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(go.scene);
+        }
+        Selection.activeGameObject = c.gameObject;
+    }
+
     [MenuItem("FPSAC/Build Linux Player")]
     public static void BuildLinux()
     {

@@ -211,21 +211,32 @@ bin/server -addr 127.0.0.1:7777 -map maps/arena.json -fow -wait 1
 
 No Editor, abra `Assets/Scenes/SampleScene` e aperte Play. O objeto `FPSAC` é criado sozinho. **Esperado:** a arena aparece (paredes cinza, coberturas marrons, plataformas azuis, passarela roxa); WASD anda, o mouse gira, espaço salta; o texto no canto diz `em jogo`. Não dá para atravessar paredes nem subir sem pular.
 
-**10.3 Unity como um dos agentes (replay).** Com um traço curto de 4 agentes (passo 4), o Unity reproduz o agente 0 e os agentes Go os demais:
+**10.3 Unity como um dos agentes (replay).** O Unity reproduz o agente 0 de um traço e os agentes Go reproduzem os demais. A ordem importa: o servidor dá os ids na ordem de entrada, então o Unity precisa entrar primeiro, para ficar com o id 0.
+
+1. **Uma vez só, no Editor:** menu **FPSAC > Adicionar cliente à cena** e salve a cena (Ctrl+S). Isso cria o objeto `FPSAC` na cena, para que os campos possam ser preenchidos antes do Play.
+2. **Traço** (se ainda não existe): `bin/tracegen -agents 4 -seeds 1 -ticks 640 -out /tmp/curto`.
+3. **No Inspector do objeto `FPSAC`**, com o Play desligado: `Trace Path` = `/tmp/curto/n4_s1.trace`, `Trace Agent` = `0`, `Log Dir` = `/tmp/run_unity`. Deixe `Server` = `127.0.0.1:7777` e `Map Path` = `maps/arena.json`. Para voltar ao modo ao vivo, apague o `Trace Path`.
+4. **Terminal 1, o servidor** (espera os 4 jogadores do traço):
 
 ```sh
 bin/server -addr 127.0.0.1:7777 -map maps/arena.json -trace /tmp/curto/n4_s1.trace -log /tmp/run_unity -fow
 ```
 
-No Inspector do objeto `FPSAC` (ou por argumentos no player), preencha `Trace Path` = `/tmp/curto/n4_s1.trace`, `Trace Agent` = 0, `Log Dir` = `/tmp/run_unity`, e aperte Play. Em seguida, noutro terminal:
+5. **No Editor, aperte Play.** O texto no canto passa a `id 0; esperando o início`. O servidor precisa estar rodando antes: o cliente desiste depois de 5 s sem resposta.
+6. **Terminal 2, os agentes Go**, com `-external 0` (o id 0 já é do Unity):
 
 ```sh
 bin/agents -server 127.0.0.1:7777 -trace /tmp/curto/n4_s1.trace -map maps/arena.json -log /tmp/run_unity -external 0
+```
+
+A partida começa quando o último agente entra e dura ~10 s: o texto muda para `em jogo`, a câmera percorre o caminho do agente 0 e os outros três aparecem e somem conforme a visibilidade. Depois, pare o Play e rode:
+
+```sh
 python3 -I analysis/check_run.py /tmp/run_unity /tmp/curto/n4_s1.trace
 python3 -I analysis/unity_run.py /tmp/run_unity
 ```
 
-**Esperado:** a câmera percorre o caminho do agente 0 e os outros três aparecem e somem conforme a visibilidade; `RESULTADO: ok` com o jogador 0 na tabela de divergência (≤ 1e-06 m); `unity_run.py` mostra a latência input-to-display por comando (mediana perto de um quadro mais o tempo até o fim dele) e o período de envio `ok`.
+**Esperado:** `RESULTADO: ok`, com o jogador 0 na tabela de divergência (≤ 1e-06 m: o Unity enviou exatamente os comandos do traço); `unity_run.py` mostra a latência input-to-display por comando e o período de envio `ok`. Para repetir, reinicie o servidor (ele encerra no fim do traço) e volte ao item 4.
 
 **10.4 Varredura de memória.** Gere a cena fixa e suba o servidor com as sentinelas:
 
@@ -240,7 +251,7 @@ O scanner precisa ser o processo pai do cliente (`ptrace_scope = 1`). Com o Edit
 python3 -I tools/memscan/memscan.py --ids 1,3 --enter -- ~/Unity/Hub/Editor/6000.6.0f1/Editor/Unity -projectPath client
 ```
 
-No Editor, `Trace Path` = `/tmp/sentinel.trace`, `Trace Agent` = 0, Play; noutro terminal, `bin/agents ... -trace /tmp/sentinel.trace -external 0`; com a partida rodando, aperte Enter no terminal do scanner. Com um player (menu FPSAC > Build Linux Player), troque o comando por `client/Builds/fpsac-client/fpsac-client.x86_64 -fpsac-trace /tmp/sentinel.trace -fpsac-map $PWD/maps/arena.json` e `--after 8` no lugar de `--enter`.
+No Editor (com o objeto `FPSAC` na cena, item 10.3), `Trace Path` = `/tmp/sentinel.trace`, `Trace Agent` = 0, Play; noutro terminal, `bin/agents ... -trace /tmp/sentinel.trace -external 0`; com a partida rodando, aperte Enter no terminal do scanner. Com um player (menu FPSAC > Build Linux Player), troque o comando por `client/Builds/fpsac-client/fpsac-client.x86_64 -fpsac-trace /tmp/sentinel.trace -fpsac-map $PWD/maps/arena.json` e `--after 8` no lugar de `--enter`.
 
 **Esperado:** `sentinela do id 1: ENCONTRADA` e `sentinela do id 3: ausente`. Repetindo sem `-fow` no servidor (controle positivo), as duas aparecem. O mesmo ensaio com o cliente C# headless no lugar do Unity:
 

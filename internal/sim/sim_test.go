@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"fpsac/server/internal/geom"
+	"fpsac/internal/geom"
 )
 
 const tol = 1e-9

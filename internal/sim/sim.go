@@ -7,7 +7,7 @@ package sim
 import (
 	"math"
 
-	"fpsac/server/internal/geom"
+	"fpsac/internal/geom"
 )
 
 // Params são os parâmetros de projeto da simulação.

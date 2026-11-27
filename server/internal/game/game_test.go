@@ -14,7 +14,7 @@ import (
 	"time"
 
 	"fpsac/internal/proto"
-	"fpsac/server/internal/geom"
+	"fpsac/internal/geom"
 	"fpsac/server/internal/telemetry"
 )
 

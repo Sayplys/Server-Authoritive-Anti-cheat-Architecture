@@ -1,0 +1,14 @@
+{
+  "name": "mini",
+  "_doc": "Mini-campanha da Fase 6: cobre todos os fatores (tratamento, carga, perfil de rede, ataque) com sementes de piloto, 30 s por execução, na bancada sem root (servidor local fixado nas CPUs 2,3 e emulação em espaço de usuário). Não é coleta.",
+  "duration_s": 30,
+  "warmup_s": 10,
+  "master_seed": 42,
+  "server": "local",
+  "network": "emu",
+  "max_attempts": 2,
+  "cells": [
+    {"treatment": ["fow", "global"], "agents": [4, 16], "profile": ["P1", "P3"], "seeds": [1001, 1002]},
+    {"treatment": ["fow"], "agents": [4], "profile": ["P1", "P3"], "seeds": [1001], "attack": "A9"}
+  ]
+}

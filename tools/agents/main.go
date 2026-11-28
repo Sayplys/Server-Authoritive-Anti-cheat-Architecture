@@ -190,6 +190,9 @@ func (r *runner) read(a *agent, wg *sync.WaitGroup) {
 		if err != nil {
 			return
 		}
+		if t, err := proto.PeekType(buf[:n], proto.ServerToClient); err == nil && t == proto.TypeWelcome {
+			continue // WELCOME atrasado de um HELLO repetido (rede com RTT > 50 ms)
+		}
 		s, err := proto.DecodeSnapshot(buf[:n], ents)
 		if err != nil {
 			a.badSnaps++

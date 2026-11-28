@@ -1,4 +1,4 @@
-# Roteiro de verificação manual (até a Fase 5)
+# Roteiro de verificação manual (até a Fase 6)
 
 Roteiro para conferir à mão o que está pronto: testes, mapa, traços, ensaio com agentes, replay, rejeição de pacotes, oráculo de integridade, controles positivos, FoW, oráculo de confidencialidade e cliente Unity. Todos os comandos rodam na raiz do repositório. Tempo total: ~15 min (o ensaio completo leva 3).
 
@@ -269,7 +269,27 @@ python3 -I tools/memscan/memscan.py --ids 1,3 --after 8 -- \
   $(ls -d ~/Unity/Hub/Editor/*/Editor/Data/DotNetSdk/dotnet | tail -1) client/Tests/bin/out/fpsac-tests.dll agent 127.0.0.1:7777 maps/arena.json /tmp/sentinel.trace 0 /tmp/run_sent
 ```
 
-## 11. Opcional: rede degradada no loopback (precisa de sudo)
+## 11. Bancada e mini-campanha (Fase 6)
+
+**11.1 Emulação e sonda (sem root, 2 min).**
+
+```sh
+make calibrate-emu
+```
+
+**Esperado:** atraso de base de alguns centésimos de ms; para P1, P2a, P2b e P3, atraso médio de cada sentido a ±10% do nominal (10, 25, 25, 75 ms), σ perto de 20% do atraso e perda perto da nominal; `CALIBRAÇÃO: ok`.
+
+**11.2 Mini-campanha (sem root, ~12 min).**
+
+```sh
+make minicampaign
+```
+
+**Esperado:** 18 execuções `ok`, sem exclusões; `runs/mini/report.md` com a sonda por perfil, a tabela de critérios por hipótese e carga, a tabela por célula e quatro boxplots em `runs/mini/figs/`. O relatório avisa que o ambiente está fora da D5 (sem isolamento, governador e boost): os tempos não valem como coleta. Para testar a retomada, interrompa com Ctrl+C no meio e rode de novo: as execuções concluídas não são refeitas.
+
+**11.3 Bancada oficial (com root).** Siga `docs/BANCADA.md`: isolamento de CPU no boot, Docker, tcpdump, módulos `ifb` e `sch_netem`, regra do sudo para `bench/netem.sh` e `bench/capture.sh`, calibração com `--n 3000`. Para conferir os parâmetros do netem sem root: `bench/netem.sh args P3`.
+
+## 12. Opcional: rede degradada no loopback (precisa de sudo)
 
 Afeta **todo** o tráfego local enquanto estiver ativo.
 

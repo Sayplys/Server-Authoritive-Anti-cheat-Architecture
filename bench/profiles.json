@@ -1,0 +1,34 @@
+{
+  "_doc": "Perfis de rede da Tabela 3.5 (METODOLOGIA.md, 3.5.3), por sentido. owd_ms = atraso de ida; sigma_ms = 20% do OWD; loss_pct = perda Bernoulli. RTT nominal = 2·OWD. tau_ms = horizonte do envelope do FoW, ponto de partida da fórmula τ = RTT nominal + D·Δt (D = 2: 31,25 ms), a calibrar no piloto (3.3.7 c).",
+  "P0": {
+    "owd_ms": 0,
+    "sigma_ms": 0,
+    "loss_pct": 0,
+    "_doc": "sem emulação: mede o atraso de base da bancada",
+    "tau_ms": 31.25
+  },
+  "P1": {
+    "owd_ms": 10,
+    "sigma_ms": 2,
+    "loss_pct": 0,
+    "tau_ms": 51.25
+  },
+  "P2a": {
+    "owd_ms": 25,
+    "sigma_ms": 5,
+    "loss_pct": 1,
+    "tau_ms": 81.25
+  },
+  "P2b": {
+    "owd_ms": 25,
+    "sigma_ms": 5,
+    "loss_pct": 3,
+    "tau_ms": 81.25
+  },
+  "P3": {
+    "owd_ms": 75,
+    "sigma_ms": 15,
+    "loss_pct": 5,
+    "tau_ms": 181.25
+  }
+}

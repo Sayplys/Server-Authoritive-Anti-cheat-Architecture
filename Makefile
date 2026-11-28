@@ -1,4 +1,4 @@
-.PHONY: build vet test vectors check traces controls-bin controls client-test client-check
+.PHONY: build vet test vectors check traces controls-bin controls client-test client-check minicampaign calibrate-emu
 
 build:
 	go build -o bin/ ./...
@@ -37,3 +37,13 @@ client-test:
 
 client-check:
 	client/Tests/unitycheck.sh
+
+# Fase 6: mini-campanha (todos os fatores, sementes de piloto, 30 s por
+# execução) na bancada sem root, do plano ao relatório, num único comando.
+minicampaign: build
+	python3 -I tools/orchestrator/orchestrate.py run tools/orchestrator/campaigns/mini.json runs/mini
+	python3 -I analysis/report.py runs/mini
+
+# Calibração da emulação em espaço de usuário (a oficial usa o netem: ver docs/BANCADA.md).
+calibrate-emu: build
+	python3 -I tools/orchestrator/orchestrate.py calibrate tools/orchestrator/campaigns/mini.json runs/calibracao-emu --n 3000

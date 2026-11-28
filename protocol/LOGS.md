@@ -41,7 +41,7 @@ Bits de `flags`: 0 Comando Nulo · 1 lacuna de `seq` · 2 tick anterior foi Nulo
 
 No servidor oficial há no máximo um registro por jogador por tick (Invariante 4). O binário de controle com `limite-comandos` desativado (A3) grava um registro por comando aplicado, todos com o mesmo `tick`.
 
-O estado do passo é calculado e gravado em `float64` (D2). **Truncamento por rede** (bit 14) = yaw ou pitch limitado num tick com lacuna ou logo após um Comando Nulo; os demais truncamentos são anomalias.
+O estado do passo é calculado e gravado em `float64` (D2). **Truncamento por rede** (bit 14) = yaw ou pitch limitado num tick com lacuna ou logo após um Comando Nulo, ou em ticks seguidos a um truncamento por rede enquanto o ângulo ainda não alcançou o pedido (cascata da mesma perda); os demais truncamentos são anomalias.
 
 ## Tipo 2 — TickTiming (40 B)
 

@@ -100,12 +100,13 @@ type session struct {
 	// controle o preenche.
 	ext map[uint32]cmdExt
 
-	ack     uint32 // último snapshot confirmado (ack_snapshot)
-	views   snapview.Ring
-	prevPos geom.Vec3
-	vel     geom.Vec3 // m/s, do último passo (envelope do FoW)
-	snaps   [2]uint64 // snapshots completos e delta
-	bytes   uint64    // bytes de carga enviados em snapshots
+	ack      uint32 // último snapshot confirmado (ack_snapshot)
+	truncNet bool   // o tick anterior foi truncamento por rede (cascata)
+	views    snapview.Ring
+	prevPos  geom.Vec3
+	vel      geom.Vec3 // m/s, do último passo (envelope do FoW)
+	snaps    [2]uint64 // snapshots completos e delta
+	bytes    uint64    // bytes de carga enviados em snapshots
 }
 
 // cmdExt são os campos que o u_k^vuln acrescenta ao CMD (protocol/SPEC.md,
@@ -597,13 +598,19 @@ func (s *Server) apply(ss *session, blk *telemetry.Block, newRound bool, pop inp
 	set(ss.pl.Grounded, telemetry.FGrounded)
 	set(newRound, telemetry.FRoundStart)
 
+	// Truncamento por rede: no tick com lacuna ou depois de um Comando Nulo e,
+	// em cascata, nos ticks seguintes em que o ângulo ainda está alcançando o
+	// pedido (o servidor ficou para trás pela própria truncagem anterior).
 	if r.YawLimited || r.PitchLimited {
-		if pop.Gap || pop.AfterNull {
+		if pop.Gap || pop.AfterNull || ss.truncNet {
 			f |= telemetry.FTruncNet
 			ss.c.TruncNet++
+			ss.truncNet = true
 		} else {
 			ss.c.TruncAnomaly++
 		}
+	} else {
+		ss.truncNet = false
 	}
 	if r.Normalized {
 		ss.c.Normalized++

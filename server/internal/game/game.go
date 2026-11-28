@@ -766,6 +766,8 @@ type summary struct {
 	InputSlots   int               `json:"input_slots"`
 	InputPrefill int               `json:"input_prefill"`
 	Telemetry    string            `json:"telemetry"`
+	// CPU, heap e GC do processo (Tabela 3.10, descritivas), lidos depois do último tick.
+	Runtime runtimeStats `json:"runtime"`
 	// Defesas desativadas: só no binário de controle (internal/vuln).
 	Disabled []string `json:"disabled_defenses,omitempty"`
 	// Ids com sentinela (ensaio de varredura de memória).
@@ -789,6 +791,7 @@ func (s *Server) writeSummary(local netip.AddrPort) error {
 		mode = "fow"
 	}
 	sum := summary{
+		Runtime: readRuntimeStats(),
 		Version: 1, Mode: mode, TickHz: s.cfg.Params.TickHz, RoundTicks: s.cfg.RoundTicks,
 		Ticks: s.lastTick, LateTicks: s.late, Rejects: s.rejects, Unknown: s.unknown,
 		RxDropped: s.rxDrop, LogDropped: s.log.Dropped.Load(), SendLogDrop: s.sendLog.Dropped.Load(),

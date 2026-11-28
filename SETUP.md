@@ -171,7 +171,7 @@ Exige root e uma máquina dedicada. Os passos são genéricos. Os números da su
    docker build -f bench/server.Dockerfile -t fpsac-server .
    ```
 
-   Recrie a imagem sempre que o servidor ou a sonda mudarem: o contêiner roda os binários da imagem, não os de `bin/`.
+   Rode o `docker build` na raiz do repositório: o `.` final é o contexto do build e precisa conter `go.mod`. Recrie a imagem sempre que o servidor ou a sonda mudarem: o contêiner roda os binários da imagem, não os de `bin/`.
 
 4. **Sudo sem senha para os dois scripts.** O orquestrador chama `bench/netem.sh` e `bench/capture.sh` com `sudo -n`. Sem essa regra, a aplicação do netem falha com "a password is required". Crie com `sudo visudo -f /etc/sudoers.d/fpsac`:
 
@@ -314,5 +314,6 @@ Para jogar no Unity do Windows contra um servidor no WSL2, inicie o servidor com
 | `servidor com o mapa X, cliente com Y` | Cliente e servidor com mapas diferentes. Use o mesmo `maps/*.json` nos dois |
 | `bind: address already in use` | Outro servidor (ou eco) na mesma porta. Encerre-o ou use `-addr` |
 | `não é um traço FWTR` / traço não encontrado | Rode `make traces` (ou os comandos `tracegen` da seção de Windows) |
+| `COPY failed: ... stat go.mod: file does not exist` no `docker build` | O comando rodou fora da raiz do repositório. Entre na raiz (onde está o `go.mod`) e repita |
 | `dotnet do Unity não encontrado` | Defina `DOTNET` ou `UNITY_EDITOR` com o caminho do Editor |
 | `env.json` com `git_dirty: true` | Há mudanças não commitadas. Não vale para a coleta oficial |

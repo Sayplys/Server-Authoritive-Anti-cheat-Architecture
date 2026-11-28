@@ -459,10 +459,16 @@ def main(argv):
     ticks = list(range(1, T + 1, stride))
     chunks = [ticks[k::jobs * 4] for k in range(jobs * 4)]
     arr_chunks = [list(enumerate(arrivals))[k::jobs * 4] for k in range(jobs * 4)]
-    ctx = mp.get_context("fork")
-    with ctx.Pool(jobs) as pool:
-        leak_parts = pool.map(work_leaks, chunks)
-        vis_parts = pool.map(work_arrivals, arr_chunks)
+    # Os trabalhadores leem G_STATE herdado pelo fork. Sem fork (Windows), os
+    # mesmos blocos rodam em série neste processo: mesmo resultado, mais lento.
+    # FPSAC_SERIAL=1 força o caminho em série (para conferir que coincidem).
+    if jobs > 1 and "fork" in mp.get_all_start_methods() and not os.environ.get("FPSAC_SERIAL"):
+        with mp.get_context("fork").Pool(jobs) as pool:
+            leak_parts = pool.map(work_leaks, chunks)
+            vis_parts = pool.map(work_arrivals, arr_chunks)
+    else:
+        leak_parts = [work_leaks(c) for c in chunks]
+        vis_parts = [work_arrivals(c) for c in arr_chunks]
 
     L = dict(trios=0, leaks=0, boundary=0, margin=0, envelope=0, visible=0)
     strata, exp_strata, examples = defaultdict(int), defaultdict(int), []

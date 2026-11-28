@@ -51,13 +51,20 @@ def pct(v, p):
     return v[int(p * (len(v) - 1))] if v else float("nan")
 
 
+def variant_name(run):
+    """Variante do FoW do piloto (θ_m e τ), vazia nas campanhas oficiais."""
+    v = run.get("fow") or {}
+    return " ".join(f"{k}={v[k]:g}" for k in ("margin", "tau_ms") if k in v)
+
+
 def run_metrics(rundir, run, warm_ticks, jobs):
     s = json.load(open(os.path.join(rundir, "summary.json")))
     a = json.load(open(os.path.join(rundir, "agents.json")))
     atk = a.get("attack")
     attacker = atk["player"] if atk else None
     m = {"id": run["id"], "treatment": run["treatment"], "agents": run["agents"], "profile": run["profile"],
-         "seed": run["seed"], "map": run["map"], "attack": run["attack"] or "", "attack_mag": run.get("attack_mag") or ""}
+         "seed": run["seed"], "map": run["map"], "attack": run["attack"] or "", "attack_mag": run.get("attack_mag") or "",
+         "variant": variant_name(run)}
     # C1, C4 e fatia do filtro.
     dur, late, fow = [], 0, []
     for _, body in frames(os.path.join(rundir, "server.log.bin"), {2}):
@@ -206,12 +213,15 @@ def main(argv):
         w.writerows(rows)
 
     # Pares FoW × global.
-    idx = {(r["treatment"], r["agents"], r["profile"], r["seed"], r["map"], r["attack"]): r for r in rows}
+    # Cada FoW (e cada variante do piloto) é pareado com o global da mesma condição.
+    cond = lambda r: (r["agents"], r["profile"], r["seed"], r["map"], r["attack"])
+    glob = {cond(r): r for r in rows if r["treatment"] == "global"}
     pairs = []
-    for (t, a, p, s, mp, att), r in idx.items():
-        g = idx.get(("global", a, p, s, mp, att))
-        if t == "fow" and not att and g:
-            pairs.append({"agents": a, "profile": p, "seed": s, "map": mp,
+    for r in rows:
+        a, p, s, mp, att = cond(r)
+        g = glob.get(cond(r))
+        if r["treatment"] == "fow" and not att and g:
+            pairs.append({"agents": a, "profile": p, "seed": s, "map": mp, "variant": r["variant"],
                           "c3_diff_kbps": r["c3_kbps"] - g["c3_kbps"], "c4_fow": r["c4_late"], "c4_global": g["c4_late"],
                           "c5_diff_ms": r["c5_p95_ms"] - g["c5_p95_ms"],
                           "exposure_diff_ms": r["exposure_p95_ms"] - g["exposure_p95_ms"]})

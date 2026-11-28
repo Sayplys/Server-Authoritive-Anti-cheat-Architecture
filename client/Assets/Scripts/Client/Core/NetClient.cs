@@ -354,6 +354,13 @@ namespace Fpsac.Client
     /// <summary>Log binário no formato dos agentes (protocol/LOGS.md).</summary>
     public sealed class BinLog : IDisposable
     {
+        // Tipos e tamanhos dos registros (protocol/LOGS.md, tipos 10 a 12;
+        // os mesmos de tools/agents). O tamanho é a soma dos campos gravados.
+        const byte KindArrival = 10, KindAck = 11, KindSendTick = 12;
+        const ushort ArrivalSize = 1 + 8 + 4 + 4 + 2 + 5 * 8 + 3 * 8; // 83 B: id, recv, tick, seq, tamanho, pose, alvo
+        const ushort AckSize = 1 + 4 + 8 + 8;                          // 21 B
+        const ushort SendTickSize = 4 + 8 + 8;                         // 20 B
+
         readonly BinaryWriter w;
         readonly object mu = new object();
 
@@ -373,7 +380,7 @@ namespace Fpsac.Client
         {
             lock (mu)
             {
-                Frame(10, 83);
+                Frame(KindArrival, ArrivalSize);
                 w.Write(agent); w.Write(recvNs); w.Write(tick); w.Write(lastSeq); w.Write(size);
                 w.Write(p.Pos.X); w.Write(p.Pos.Y); w.Write(p.Pos.Z); w.Write(p.Yaw); w.Write(p.Pitch);
                 w.Write(ax); w.Write(ay); w.Write(az);
@@ -382,12 +389,12 @@ namespace Fpsac.Client
 
         public void Ack(byte agent, uint seq, long sendNs, long ackNs)
         {
-            lock (mu) { Frame(11, 21); w.Write(agent); w.Write(seq); w.Write(sendNs); w.Write(ackNs); }
+            lock (mu) { Frame(KindAck, AckSize); w.Write(agent); w.Write(seq); w.Write(sendNs); w.Write(ackNs); }
         }
 
         public void SendTick(uint tick, long sched, long start)
         {
-            lock (mu) { Frame(12, 20); w.Write(tick); w.Write(sched); w.Write(start); }
+            lock (mu) { Frame(KindSendTick, SendTickSize); w.Write(tick); w.Write(sched); w.Write(start); }
         }
 
         public void Flush() { lock (mu) w.Flush(); }

@@ -19,7 +19,7 @@ O experimento compara a **mesma base de código** com o filtro ligado (FoW) e de
 | H3 | O custo de CPU cabe no tick? | P99 do tick com FoW ≤ 4,69 ms; FoW não perde mais ticks que o global |
 | H4 | O custo de rede é aceitável? | Banda por cliente com FoW ≤ global; latência de resposta com no máximo 1 tick a mais |
 
-A hipótese geral só se sustenta se todas valerem juntas na carga nominal (16 agentes, 64 Hz). A justificativa de cada limite está na metodologia do TCC, e as decisões de projeto estão em [`docs/decisions.md`](docs/decisions.md).
+A hipótese geral só se sustenta se todas valerem juntas na carga nominal (16 agentes, 64 Hz). A justificativa de cada limite e as decisões de projeto (D1, D2, …, citadas nos comentários do código) ficam na documentação do TCC, fora deste repositório.
 
 ## Componentes
 
@@ -66,7 +66,6 @@ cliente Unity (C#)   ──UDP──▶                                         
 | `maps/` | Arena com três níveis e a variante plana |
 | `traces/` | Manifestos SHA-256 dos traços; os traços são regerados pela semente |
 | `client/` | Projeto Unity e testes do C# fora do Editor |
-| `docs/decisions.md` | Registro das decisões de projeto (D1–D20) |
 
 Saídas locais (`bin/`, `runs/`, `*.trace`, `*.pcap`) ficam fora do git. A configuração da máquina da bancada oficial (CPUs, memória) também fica fora do repositório (decisão D20) e é passada ao orquestrador por `--machine` ou `FPSAC_MACHINE`.
 

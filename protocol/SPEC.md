@@ -1,6 +1,6 @@
 # Protocolo de rede — v1
 
-Especificação única do protocolo UDP entre servidor (Go), agentes headless (Go) e cliente Unity (C#). Os oráculos (Python) leem os mesmos pacotes a partir do log de envio e dos PCAPs **só por esta especificação e pelos vetores de teste** de `vectors/`, sem código compartilhado com o servidor (`docs/decisions.md`, D9).
+Especificação única do protocolo UDP entre servidor (Go), agentes headless (Go) e cliente Unity (C#). Os oráculos (Python) leem os mesmos pacotes a partir do log de envio e dos PCAPs **só por esta especificação e pelos vetores de teste** de `vectors/`, sem código compartilhado com o servidor (decisão de projeto D9).
 
 Decisões de origem: D1 (UDP próprio), D2 (`float64` na simulação), D3 (binário little-endian, tamanho exato, posição quantizada). Metodologia: `METODOLOGIA.md`, 3.3.2–3.3.5 e 3.3.7.
 

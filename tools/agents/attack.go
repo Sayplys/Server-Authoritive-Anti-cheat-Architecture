@@ -16,7 +16,7 @@ import (
 // (o atacante). Os demais agentes seguem o traço sem mudança, e o atacante
 // também parte do comando do traço em cada tick.
 //
-// Magnitudes padrão (docs/decisions.md, D10 e D14):
+// Magnitudes padrão (decisões de projeto D10 e D14):
 //
 //	A1  fator do dt enviado (×Δt): 1,05; 1,5; 2; 10
 //	A2  ‖m‖ enviado: 1,05; 1,5; 2; 10

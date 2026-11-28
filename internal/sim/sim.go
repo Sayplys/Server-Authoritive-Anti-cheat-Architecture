@@ -1,7 +1,7 @@
 // Package sim é a simulação autoritativa: um passo fixo de 1/64 s por
 // jogador, a partir de um comando já aceito pelo buffer de entrada.
 //
-// Parâmetros e regras: METODOLOGIA.md, 3.3.2; decisões em docs/decisions.md.
+// Parâmetros e regras: METODOLOGIA.md, 3.3.2 (decisões de projeto na documentação do TCC).
 package sim
 
 import (

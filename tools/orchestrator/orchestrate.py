@@ -222,7 +222,9 @@ class Server:
                 "-addr", f"0.0.0.0:{addr_port}", "-map", rel(mapfile), "-trace", rel(trace), "-log", "/run-out"] + flags)
         if r.returncode:
             raise RuntimeError("docker run: " + r.stderr.strip())
-        ip = sh(["docker", "inspect", "-f", "{{.NetworkSettings.IPAddress}}", self.name]).stdout.strip()
+        ip = sh(["docker", "inspect", "-f", "{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}", self.name]).stdout.strip()
+        if not ip:
+            raise RuntimeError("docker inspect: contêiner sem IP")
         return f"{ip}:{addr_port}"
 
     def wait(self, timeout):
@@ -315,7 +317,9 @@ def probe_profile(spec, net, profile, n, outdir, seed=1):
         sh(["docker", "run", "-d", "--name", "fpsac-probe", "--entrypoint", "/usr/local/bin/probe", "fpsac-server",
             "-echo", "0.0.0.0:7790"])
         try:
-            ip = sh(["docker", "inspect", "-f", "{{.NetworkSettings.IPAddress}}", "fpsac-probe"]).stdout.strip()
+            ip = sh(["docker", "inspect", "-f", "{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}", "fpsac-probe"]).stdout.strip()
+            if not ip:
+                raise RuntimeError("docker inspect: contêiner da sonda sem IP")
             ok, msg = Network("netem", "fpsac-probe").apply(profile, seed, None, None, d)
             if not ok:
                 raise RuntimeError(msg)

@@ -250,13 +250,22 @@ class Server:
 def expand(spec):
     runs = []
     for ci, cell in enumerate(spec["cells"]):
+        # Piloto: variantes do FoW ({"margin": graus, "tau_ms": ms}, só para fow)
+        # e telemetria mínima (perturbação da instrumentação).
+        variants = cell.get("fow_variants") or [None]
+        telem = cell.get("telemetry", "full")
         for t, a, p, s in itertools.product(cell["treatment"], cell["agents"], cell["profile"], cell["seeds"]):
             att = cell.get("attack")
             mp = cell.get("map", "arena")
             mag = cell.get("attack_mag")
-            rid = f"{t}_n{a}_{p}_s{s}_{mp}" + (f"_{att}" if att else "") + (f"x{mag:g}" if mag is not None else "")
-            runs.append({"id": rid, "treatment": t, "agents": a, "profile": p, "seed": s, "map": mp,
-                         "attack": att, "attack_mag": cell.get("attack_mag")})
+            for v in (variants if t == "fow" else [None]):
+                rid = f"{t}_n{a}_{p}_s{s}_{mp}" + (f"_{att}" if att else "") + (f"x{mag:g}" if mag is not None else "")
+                if v:
+                    rid += "".join(f"_{k[0]}{v[k]:g}" for k in ("margin", "tau_ms") if k in v)
+                if telem != "full":
+                    rid += "_tmin"
+                runs.append({"id": rid, "treatment": t, "agents": a, "profile": p, "seed": s, "map": mp,
+                             "attack": att, "attack_mag": cell.get("attack_mag"), "fow": v, "telemetry": telem})
     ids = [r["id"] for r in runs]
     if len(set(ids)) != len(ids):
         raise SystemExit("execuções repetidas na especificação")
@@ -384,7 +393,12 @@ def run_one(spec, outdir, run, net, server):
     # 1. Servidor com o tratamento; τ do envelope conforme o perfil (3.3.7 c).
     extra = []
     if run["treatment"] == "fow":
-        extra = ["-tau-ms", str(PROFILES[run["profile"]]["tau_ms"])]
+        v = run.get("fow") or {}
+        extra = ["-tau-ms", str(v.get("tau_ms", PROFILES[run["profile"]]["tau_ms"]))]
+        if "margin" in v:
+            extra += ["-margin", str(v["margin"])]
+    if run.get("telemetry", "full") != "full":
+        extra += ["-telemetry", run["telemetry"]]
     addr = server.start(rundir, trace, mapfile, run["treatment"], port, extra)
     time.sleep(0.3)
     # 2. Rede do perfil (semente da perda = semente do traço: pares FoW × global veem a mesma perda).

@@ -96,9 +96,13 @@ func Parse(b []byte) (*Trace, error) {
 func Load(path string) (*Trace, error) {
 	b, err := os.ReadFile(path)
 	if err != nil {
-		return nil, err
+		return nil, err // o erro de os.ReadFile já traz o caminho
 	}
-	return Parse(b)
+	t, err := Parse(b)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	return t, nil
 }
 
 // Bytes devolve o arquivo.

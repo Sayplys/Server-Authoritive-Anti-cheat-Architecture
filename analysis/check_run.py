@@ -94,6 +94,8 @@ def main(run, trace=None, net=False):
 
     if a:
         check(a["send_valid"], f"gerador de carga: P99 do período {a['send_interval_p99_ms']:.3f} ms (limite 16,625)")
+        serr = sum(x.get("send_errors", 0) for x in a["per_agent"])
+        check(serr == 0, f"datagramas dos agentes recusados pelo sistema: {serr}")
         bad = sum(x["bad_snapshots"] for x in a["per_agent"] if not atk or x["id"] != atk["player"])
         check(bad == 0, f"snapshots inválidos nos agentes: {bad}")
         nob = sum(x.get("delta_without_base", 0) for x in a["per_agent"] if not atk or x["id"] != atk["player"])

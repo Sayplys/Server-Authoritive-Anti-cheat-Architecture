@@ -366,6 +366,9 @@ def verify(rundir, run, ticks_expected):
         return False, f"{s['ticks']} ticks, esperado ≥ {ticks_expected}"
     if not a.get("send_valid"):
         return False, f"gerador de carga saturado (P99 do período {a.get('send_interval_p99_ms')} ms)"
+    serr = sum(x.get("send_errors", 0) for x in a.get("per_agent", []))
+    if serr:
+        return False, f"{serr} datagramas dos agentes recusados pelo sistema"
     return True, "ok"
 
 

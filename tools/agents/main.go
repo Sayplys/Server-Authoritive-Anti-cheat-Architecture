@@ -98,6 +98,7 @@ type agent struct {
 	conn    *net.UDPConn
 	sendNs  []atomic.Int64 // instante de envio por seq (índice = seq)
 	sentMax atomic.Uint32  // maior seq enviado
+	sendErr uint64         // datagramas recusados pelo sistema (só a goroutine de envio escreve)
 
 	ackSnap atomic.Uint32 // último snapshot reconstruído (vai no ack_snapshot)
 
@@ -128,12 +129,19 @@ func (r *runner) join(srv *net.UDPAddr, id int) (*agent, error) {
 	if err != nil {
 		return nil, err
 	}
-	conn.SetReadBuffer(1 << 20)
+	if err := conn.SetReadBuffer(1 << 20); err != nil {
+		conn.Close()
+		return nil, fmt.Errorf("agente %d: buffer de recepção: %w", id, err)
+	}
 	nonce := uint32(0xA6E00000) | uint32(id)
 	buf := make([]byte, 2048)
 	for try := 0; try < 100; try++ {
-		conn.Write(proto.AppendHello(nil, proto.Hello{ClientNonce: nonce}))
-		conn.SetReadDeadline(time.Now().Add(50 * time.Millisecond))
+		// HELLO perdido ou recusado (servidor ainda subindo) é repetido pelo laço.
+		_, _ = conn.Write(proto.AppendHello(nil, proto.Hello{ClientNonce: nonce}))
+		if err := conn.SetReadDeadline(time.Now().Add(50 * time.Millisecond)); err != nil {
+			conn.Close()
+			return nil, fmt.Errorf("agente %d: %w", id, err)
+		}
 		n, err := conn.Read(buf)
 		if err != nil {
 			continue
@@ -146,7 +154,10 @@ func (r *runner) join(srv *net.UDPAddr, id int) (*agent, error) {
 			conn.Close()
 			return nil, fmt.Errorf("agente %d recebeu o id %d (o servidor já tinha jogadores?)", id, w.PlayerID)
 		}
-		conn.SetReadDeadline(time.Time{})
+		if err := conn.SetReadDeadline(time.Time{}); err != nil {
+			conn.Close()
+			return nil, fmt.Errorf("agente %d: %w", id, err)
+		}
 		maxSeq := r.tr.Ticks
 		if r.atk != nil && r.atk.Player == id {
 			maxSeq = r.atk.maxSeq()
@@ -295,7 +306,7 @@ func (r *runner) send(ctx context.Context, agents []*agent) error {
 						a.sendNs[seq].Store(r.now())
 						a.sentMax.Store(seq)
 					}
-					a.conn.Write(p)
+					a.write(p)
 				}
 				continue
 			}
@@ -305,7 +316,7 @@ func (r *runner) send(ctx context.Context, agents []*agent) error {
 			})
 			a.sendNs[tick].Store(r.now())
 			a.sentMax.Store(uint32(tick))
-			a.conn.Write(pkt)
+			a.write(pkt)
 		}
 		body := make([]byte, 0, 20)
 		body = le.AppendUint32(body, uint32(tick))
@@ -314,6 +325,13 @@ func (r *runner) send(ctx context.Context, agents []*agent) error {
 		r.log.put(kindSendTick, body)
 	}
 	return nil
+}
+
+// write envia um datagrama e conta a recusa do sistema, que não é perda de rede.
+func (a *agent) write(p []byte) {
+	if _, err := a.conn.Write(p); err != nil {
+		a.sendErr++
+	}
 }
 
 // lastAckSnapshot é o último snapshot reconstruído: a base do próximo delta.
@@ -325,6 +343,7 @@ type agentSummary struct {
 	BadSnaps  uint64 `json:"bad_snapshots"`
 	NoBase    uint64 `json:"delta_without_base"`
 	Acks      uint64 `json:"acks"`
+	SendErrs  uint64 `json:"send_errors"`
 }
 
 type summary struct {
@@ -415,8 +434,8 @@ func main() {
 	// Espera os últimos snapshots e encerra.
 	time.Sleep(500 * time.Millisecond)
 	for _, a := range agents {
-		a.conn.Write(proto.AppendBye(nil, proto.Bye{Reason: 1}))
-		a.conn.Close()
+		_, _ = a.conn.Write(proto.AppendBye(nil, proto.Bye{Reason: 1})) // o servidor encerra sozinho sem o BYE
+		_ = a.conn.Close()
 	}
 	wg.Wait()
 	if err := r.log.close(); err != nil {
@@ -456,7 +475,7 @@ func writeSummary(dir, traceFile string, tr *trace.Trace, agents []*agent, atk *
 	}
 	sum.SendValid = sum.SendIntervalP99 <= 15.625+1
 	for _, a := range agents {
-		sum.PerAgent = append(sum.PerAgent, agentSummary{ID: a.id, Snapshots: a.snaps, BadSnaps: a.badSnaps, NoBase: a.noBase, Acks: a.acks})
+		sum.PerAgent = append(sum.PerAgent, agentSummary{ID: a.id, Snapshots: a.snaps, BadSnaps: a.badSnaps, NoBase: a.noBase, Acks: a.acks, SendErrs: a.sendErr})
 	}
 	if atk != nil {
 		sum.Attack = &attackSummary{ID: atk.ID, Mag: atk.Mag, Player: atk.Player}

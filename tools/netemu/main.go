@@ -32,6 +32,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"time"
 )
@@ -163,9 +164,11 @@ func (l *Link) Run(stop <-chan struct{}) {
 
 // pcapWriter grava pacotes IPv4/UDP em LINKTYPE_RAW (101).
 type pcapWriter struct {
-	mu sync.Mutex
-	f  *os.File
-	b  []byte
+	mu   sync.Mutex
+	f    *os.File
+	b    []byte
+	err  error // primeiro erro de escrita; depois dele o arquivo está truncado
+	path string
 }
 
 func newPcap(path string) (*pcapWriter, error) {
@@ -179,8 +182,11 @@ func newPcap(path string) (*pcapWriter, error) {
 	binary.LittleEndian.PutUint16(h[6:], 4)
 	binary.LittleEndian.PutUint32(h[16:], 65535)
 	binary.LittleEndian.PutUint32(h[20:], 101)
-	_, err = f.Write(h)
-	return &pcapWriter{f: f}, err
+	if _, err = f.Write(h); err != nil {
+		f.Close()
+		return nil, fmt.Errorf("cabeçalho de %s: %w", path, err)
+	}
+	return &pcapWriter{f: f, path: path}, nil
 }
 
 func (w *pcapWriter) Write(t time.Time, src, dst netip.AddrPort, payload []byte) {
@@ -189,6 +195,9 @@ func (w *pcapWriter) Write(t time.Time, src, dst netip.AddrPort, payload []byte)
 	}
 	w.mu.Lock()
 	defer w.mu.Unlock()
+	if w.err != nil {
+		return
+	}
 	n := 28 + len(payload)
 	b := w.b[:0]
 	ns := t.UnixNano()
@@ -207,13 +216,30 @@ func (w *pcapWriter) Write(t time.Time, src, dst netip.AddrPort, payload []byte)
 	b = append(b, 0, 0)
 	b = append(b, payload...)
 	w.b = b
-	w.f.Write(b)
+	if _, err := w.f.Write(b); err != nil {
+		w.err = err
+	}
 }
 
-func (w *pcapWriter) Close() {
-	if w != nil {
-		w.f.Close()
+// Close fecha o arquivo. Se alguma escrita falhou, renomeia-o para
+// .incompleto, para que a análise não leia um PCAP truncado como completo.
+func (w *pcapWriter) Close() error {
+	if w == nil {
+		return nil
 	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	err := w.err
+	if cerr := w.f.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
+		if rerr := os.Rename(w.path, w.path+".incompleto"); rerr != nil {
+			return fmt.Errorf("%s: %w (e ao renomear: %v)", w.path, err, rerr)
+		}
+		return fmt.Errorf("%s: %w; renomeado para .incompleto", w.path, err)
+	}
+	return nil
 }
 
 func main() {
@@ -245,11 +271,17 @@ func main() {
 	if err != nil {
 		fail(err)
 	}
-	front.SetReadBuffer(8 << 20)
-	front.SetWriteBuffer(8 << 20)
+	if err := front.SetReadBuffer(8 << 20); err != nil {
+		fail(err)
+	}
+	if err := front.SetWriteBuffer(8 << 20); err != nil {
+		fail(err)
+	}
 	var cp, sp *pcapWriter
 	if *pcapDir != "" {
-		os.MkdirAll(*pcapDir, 0o755)
+		if err := os.MkdirAll(*pcapDir, 0o755); err != nil {
+			fail(err)
+		}
 		if cp, err = newPcap(*pcapDir + "/client.pcap"); err != nil {
 			fail(err)
 		}
@@ -264,6 +296,9 @@ func main() {
 
 	frontAddr := front.LocalAddr().(*net.UDPAddr).AddrPort()
 	srvAddr := srv.AddrPort()
+	// fwdErr conta datagramas que o netemu não conseguiu repassar: somem
+	// fora do modelo de canal, então são relatados à parte da perda emulada.
+	var fwdErr atomic.Uint64
 	var mu sync.Mutex
 	back := map[netip.AddrPort]*net.UDPConn{}
 	// backFor abre, para cada cliente, um socket próprio até o servidor,
@@ -278,7 +313,10 @@ func main() {
 		if err != nil {
 			return nil
 		}
-		c.SetReadBuffer(1 << 20)
+		if err := c.SetReadBuffer(1 << 20); err != nil {
+			c.Close()
+			return nil
+		}
 		back[client] = c
 		mine := c.LocalAddr().(*net.UDPAddr).AddrPort()
 		go func() {
@@ -293,7 +331,9 @@ func main() {
 				sp.Write(now, srvAddr, mine, data)
 				downL.Submit(now, data, func(b []byte) {
 					cp.Write(time.Now(), frontAddr, client, b)
-					front.WriteToUDPAddrPort(b, client)
+					if _, err := front.WriteToUDPAddrPort(b, client); err != nil {
+						fwdErr.Add(1)
+					}
 				})
 			}
 		}()
@@ -312,12 +352,15 @@ func main() {
 			cp.Write(now, from, frontAddr, data)
 			c := backFor(from)
 			if c == nil {
+				fwdErr.Add(1)
 				continue
 			}
 			mine := c.LocalAddr().(*net.UDPAddr).AddrPort()
 			upL.Submit(now, data, func(b []byte) {
 				sp.Write(time.Now(), mine, srvAddr, b)
-				c.Write(b)
+				if _, err := c.Write(b); err != nil {
+					fwdErr.Add(1)
+				}
 			})
 		}
 	}()
@@ -329,10 +372,18 @@ func main() {
 	<-sig
 	close(stop)
 	front.Close()
-	cp.Close()
-	sp.Close()
-	fmt.Fprintf(os.Stderr, "netemu: subida %d entregues, %d perdidos (%.2f%%); descida %d entregues, %d perdidos (%.2f%%)\n",
-		upL.Sent, upL.Lost, pctOf(upL.Lost, upL.Sent+upL.Lost), downL.Sent, downL.Lost, pctOf(downL.Lost, downL.Sent+downL.Lost))
+	fmt.Fprintf(os.Stderr, "netemu: subida %d entregues, %d perdidos (%.2f%%); descida %d entregues, %d perdidos (%.2f%%); %d falhas de repasse\n",
+		upL.Sent, upL.Lost, pctOf(upL.Lost, upL.Sent+upL.Lost), downL.Sent, downL.Lost, pctOf(downL.Lost, downL.Sent+downL.Lost), fwdErr.Load())
+	bad := fwdErr.Load() > 0
+	for _, w := range []*pcapWriter{cp, sp} {
+		if err := w.Close(); err != nil {
+			fmt.Fprintln(os.Stderr, "netemu: PCAP:", err)
+			bad = true
+		}
+	}
+	if bad {
+		os.Exit(1)
+	}
 }
 
 func pctOf(a, b uint64) float64 {

@@ -228,15 +228,24 @@ func (s *Server) Run(ctx context.Context) (err error) {
 	if s.log, err = telemetry.Create(filepath.Join(s.cfg.LogDir, "server.log.bin"), 4096); err != nil {
 		return err
 	}
+	// Falha antes do laço: fecha os logs já abertos (e suas goroutines).
+	abort := func(e error) error {
+		for _, w := range []*telemetry.Writer{s.log, s.sendLog} {
+			if w != nil {
+				_ = w.Close() // o erro que importa é e
+			}
+		}
+		return e
+	}
 	if s.sendLog, err = telemetry.Create(filepath.Join(s.cfg.LogDir, "send.log.bin"), 4096); err != nil {
-		return err
+		return abort(err)
 	}
 	laddr, err := net.ResolveUDPAddr("udp", s.cfg.Addr)
 	if err != nil {
-		return err
+		return abort(err)
 	}
 	if s.conn, err = net.ListenUDP("udp", laddr); err != nil {
-		return err
+		return abort(err)
 	}
 	local := s.conn.LocalAddr().(*net.UDPAddr).AddrPort()
 	if s.cfg.Ready != nil {

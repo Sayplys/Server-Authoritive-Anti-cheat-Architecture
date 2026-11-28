@@ -64,7 +64,7 @@ def run_metrics(rundir, run, warm_ticks, jobs):
     attacker = atk["player"] if atk else None
     m = {"id": run["id"], "treatment": run["treatment"], "agents": run["agents"], "profile": run["profile"],
          "seed": run["seed"], "map": run["map"], "attack": run["attack"] or "", "attack_mag": run.get("attack_mag") or "",
-         "variant": variant_name(run)}
+         "variant": variant_name(run), "telemetry": s.get("telemetry", "full")}
     # C1, C4 e fatia do filtro.
     dur, late, fow = [], 0, []
     for _, body in frames(os.path.join(rundir, "server.log.bin"), {2}):
@@ -79,6 +79,12 @@ def run_metrics(rundir, run, warm_ticks, jobs):
     m["tick_max_ms"] = max(dur, default=float("nan"))
     m["fow_share"] = statistics.fmean(fow) if fow else float("nan")
     m["c4_late"] = late
+    if m["telemetry"] != "full":
+        # Telemetria mínima (piloto): só o tempo do tick; sem dados para o resto.
+        for k in ("c3_kbps", "c5_p95_ms", "fp", "fpr", "violations", "leaks", "boundary",
+                  "exposure_p95_ms", "exposure_unserved", "omission"):
+            m[k] = float("nan")
+        return m
     # C3: banda por cliente.
     nbytes, ticks = 0, set()
     for _, body in frames(os.path.join(rundir, "send.log.bin"), {5}):
@@ -211,6 +217,9 @@ def main(argv):
         w = csv.DictWriter(f, keys)
         w.writeheader()
         w.writerows(rows)
+    # Execuções com telemetria mínima ficam só no metrics.csv (perturbação da
+    # instrumentação): fora dos pares e dos critérios.
+    rows = [r for r in rows if r["telemetry"] == "full"]
 
     # Pares FoW × global.
     # Cada FoW (e cada variante do piloto) é pareado com o global da mesma condição.

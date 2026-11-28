@@ -121,6 +121,7 @@ type Result struct {
 	RTTStdMs   float64
 	RTTP95Ms   float64
 	Reordered  int // pongs que chegaram depois de um seq maior
+	SendErrors int // pings que o sistema recusou enviar (não são perda de rede)
 }
 
 func stats(v []float64, sent, recv int) Dir {
@@ -156,7 +157,9 @@ func client(target string, n int, interval time.Duration, wait time.Duration) (R
 		return Result{}, err
 	}
 	defer c.Close()
-	c.SetReadBuffer(4 << 20)
+	if err := c.SetReadBuffer(4 << 20); err != nil {
+		return Result{}, fmt.Errorf("buffer de recepção: %w", err)
+	}
 	type pong struct{ sent, echoRecv, echoSend, back int64 }
 	pongs := make([]*pong, n)
 	var mu sync.Mutex
@@ -192,6 +195,8 @@ func client(target string, n int, interval time.Duration, wait time.Duration) (R
 	}()
 	pkt := make([]byte, pingSize)
 	start := time.Now()
+	sendErrs := 0
+	var firstSendErr error
 	for i := 0; i < n; i++ {
 		for d := time.Until(start.Add(time.Duration(i) * interval)); d > 0; d = time.Until(start.Add(time.Duration(i) * interval)) {
 			if d > time.Millisecond {
@@ -201,7 +206,12 @@ func client(target string, n int, interval time.Duration, wait time.Duration) (R
 		pkt[0] = kindPing
 		le.PutUint32(pkt[4:], uint32(i))
 		le.PutUint64(pkt[8:], uint64(mono()))
-		c.Write(pkt)
+		if _, err := c.Write(pkt); err != nil {
+			sendErrs++
+			if firstSendErr == nil {
+				firstSendErr = err
+			}
+		}
 	}
 	time.Sleep(wait)
 	rep := make([]byte, 8)
@@ -214,15 +224,18 @@ func client(target string, n int, interval time.Duration, wait time.Duration) (R
 		if got {
 			break
 		}
-		c.Write(rep)
+		_, _ = c.Write(rep) // falha aqui é repetida; sem relatório, o erro sai abaixo
 		time.Sleep(wait / 4)
 	}
 	c.Close()
 	<-done
 	mu.Lock()
 	defer mu.Unlock()
+	if sendErrs > 0 {
+		return Result{}, fmt.Errorf("%d de %d pings não foram enviados (primeiro erro: %w); a perda medida não seria só da rede", sendErrs, n, firstSendErr)
+	}
 	if bitmap == nil {
-		return Result{}, fmt.Errorf("o eco não devolveu o relatório (rede perdendo tudo?)")
+		return Result{}, fmt.Errorf("o eco em %s não devolveu o relatório (eco fora do ar ou rede perdendo tudo)", target)
 	}
 	echoed := func(s int) bool { return bitmap[8+s/8]&(1<<(s%8)) != 0 }
 	var up, down, rtt []float64
@@ -239,7 +252,7 @@ func client(target string, n int, interval time.Duration, wait time.Duration) (R
 		}
 	}
 	r := Result{Target: target, Packets: n, IntervalMs: float64(interval) / 1e6,
-		Up: stats(up, n, upRecv), Down: stats(down, upRecv, downRecv), Reordered: reordered}
+		Up: stats(up, n, upRecv), Down: stats(down, upRecv, downRecv), Reordered: reordered, SendErrors: sendErrs}
 	rs := stats(rtt, n, downRecv)
 	r.RTTMeanMs, r.RTTStdMs, r.RTTP95Ms = rs.MeanMs, rs.StdMs, rs.P95Ms
 	return r, nil
@@ -279,7 +292,13 @@ func main() {
 	}
 	fmt.Printf("  RTT médio %.2f ms, σ %.2f ms; %d fora de ordem\n", r.RTTMeanMs, r.RTTStdMs, r.Reordered)
 	if *out != "" {
-		b, _ := json.MarshalIndent(r, "", "  ")
-		os.WriteFile(*out, append(b, '\n'), 0o644)
+		b, err := json.MarshalIndent(r, "", "  ")
+		if err == nil {
+			err = os.WriteFile(*out, append(b, '\n'), 0o644)
+		}
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "probe: gravando", *out+":", err)
+			os.Exit(1)
+		}
 	}
 }

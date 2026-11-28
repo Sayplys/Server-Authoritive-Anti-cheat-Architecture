@@ -60,7 +60,12 @@ var FileHeader = []byte{'F', 'W', 'L', 'G', 1, 0, 0, 0}
 var le = binary.LittleEndian
 
 // Block acumula os registros de um tick.
-type Block struct{ b []byte }
+type Block struct {
+	b []byte
+	// minimal: só o registro tipo 2 (TickTiming) é gravado; os demais Add*
+	// não fazem nada. Serve para medir a perturbação da instrumentação.
+	minimal bool
+}
 
 func (k *Block) frame(kind uint8, n int) []byte {
 	k.b = append(k.b, kind)
@@ -83,6 +88,9 @@ type PlayerTick struct {
 
 // AddPlayerTick acrescenta um registro tipo 1.
 func (k *Block) AddPlayerTick(r PlayerTick) {
+	if k.minimal {
+		return
+	}
 	b := k.frame(KindPlayerTick, PlayerTickSize)
 	b = le.AppendUint32(b, r.Tick)
 	b = append(b, r.Player)
@@ -126,6 +134,9 @@ func (k *Block) AddTickTiming(r TickTiming) {
 
 // AddReject acrescenta um registro tipo 3.
 func (k *Block) AddReject(tick uint32, player, code uint8, size int, ptype uint8) {
+	if k.minimal {
+		return
+	}
 	b := k.frame(KindReject, RejectSize)
 	b = le.AppendUint32(b, tick)
 	b = append(b, player, code)
@@ -135,6 +146,9 @@ func (k *Block) AddReject(tick uint32, player, code uint8, size int, ptype uint8
 
 // AddPush acrescenta um registro tipo 4.
 func (k *Block) AddPush(tick uint32, player, result uint8, seq, cmdTick uint32, recvNs int64) {
+	if k.minimal {
+		return
+	}
 	b := k.frame(KindPush, PushSize)
 	b = le.AppendUint32(b, tick)
 	b = append(b, player, result)
@@ -145,6 +159,9 @@ func (k *Block) AddPush(tick uint32, player, result uint8, seq, cmdTick uint32, 
 
 // AddSend acrescenta um registro tipo 5 com o datagrama enviado.
 func (k *Block) AddSend(tick uint32, player uint8, sendNs int64, datagram []byte) {
+	if k.minimal {
+		return
+	}
 	b := k.frame(KindSend, SendFixedSize+len(datagram))
 	b = le.AppendUint32(b, tick)
 	b = append(b, player)
@@ -155,6 +172,9 @@ func (k *Block) AddSend(tick uint32, player uint8, sendNs int64, datagram []byte
 // AddVisibility acrescenta um registro tipo 6: o estado de visibilidade de
 // cada id (índice) para o observador; 255 = o próprio observador ou sem jogador.
 func (k *Block) AddVisibility(tick uint32, observer uint8, states []uint8) {
+	if k.minimal {
+		return
+	}
 	b := k.frame(KindVisibility, 6+len(states))
 	b = le.AppendUint32(b, tick)
 	b = append(b, observer, uint8(len(states)))
@@ -175,6 +195,8 @@ type Writer struct {
 	pool    sync.Pool
 	done    chan error
 	Dropped atomic.Uint64
+	// Minimal faz os blocos gravarem só o tempo de cada tick (ver Block).
+	Minimal bool
 }
 
 // Create abre o arquivo, grava o cabeçalho e inicia a goroutine de escrita.
@@ -212,7 +234,11 @@ func (w *Writer) loop() {
 }
 
 // Block devolve um bloco vazio para o tick.
-func (w *Writer) Block() *Block { return w.pool.Get().(*Block) }
+func (w *Writer) Block() *Block {
+	blk := w.pool.Get().(*Block)
+	blk.minimal = w.Minimal
+	return blk
+}
 
 // Submit entrega o bloco à goroutine de escrita sem bloquear.
 func (w *Writer) Submit(blk *Block) {

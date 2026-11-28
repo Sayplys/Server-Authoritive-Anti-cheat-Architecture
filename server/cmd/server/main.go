@@ -47,6 +47,7 @@ func main() {
 	tauMs := flag.Float64("tau-ms", cfg.FoWParams.Tau*1000, "FoW: horizonte τ do envelope (ms); 0 = sem envelope")
 	flag.IntVar(&cfg.FoWParams.Points, "fow-points", cfg.FoWParams.Points, "FoW: 10 pontos com envelope, ou 3 (sensibilidade, sem envelope)")
 	flag.StringVar(&cfg.LogDir, "log", "run", "pasta dos logs da execução")
+	telem := flag.String("telemetry", "full", "full = todos os logs; minimal = só o tempo de cada tick (mede a perturbação da instrumentação; sem oráculos)")
 	mapFile := flag.String("map", "", "mapa JSON (vazio = chão plano sem caixas)")
 	traceFile := flag.String("trace", "", "traço: espera os agentes, usa as posições de início e a duração dele")
 	ticks := flag.Uint("ticks", 0, "duração em ticks (0 = a do traço, ou até Ctrl+C)")
@@ -61,6 +62,14 @@ func main() {
 		fmt.Fprintln(os.Stderr, vuln.Banner())
 	}
 	cfg.FoWParams.Tau = *tauMs / 1000
+	switch *telem {
+	case "full":
+	case "minimal":
+		cfg.MinimalTelemetry = true
+	default:
+		fmt.Fprintln(os.Stderr, "server: -telemetry deve ser full ou minimal")
+		os.Exit(2)
+	}
 	if *sentinel != "" {
 		cfg.Sentinels = map[uint8]bool{}
 		for _, f := range strings.Split(*sentinel, ",") {

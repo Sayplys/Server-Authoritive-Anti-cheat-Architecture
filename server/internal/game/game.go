@@ -44,6 +44,9 @@ type Config struct {
 	Spawns     []Spawn
 	Params     sim.Params
 	LogDir     string
+	// MinimalTelemetry grava só o tempo de cada tick (log tipo 2): mede a
+	// perturbação da instrumentação. Não serve para a coleta (sem oráculos).
+	MinimalTelemetry bool
 	// WaitPlayers > 0: o tick 1 só começa quando esse número de jogadores
 	// tiver entrado (o tick do traço é o tick do servidor).
 	WaitPlayers int
@@ -228,6 +231,7 @@ func (s *Server) Run(ctx context.Context) (err error) {
 	if s.log, err = telemetry.Create(filepath.Join(s.cfg.LogDir, "server.log.bin"), 4096); err != nil {
 		return err
 	}
+	s.log.Minimal = s.cfg.MinimalTelemetry
 	// Falha antes do laço: fecha os logs já abertos (e suas goroutines).
 	abort := func(e error) error {
 		for _, w := range []*telemetry.Writer{s.log, s.sendLog} {
@@ -240,6 +244,7 @@ func (s *Server) Run(ctx context.Context) (err error) {
 	if s.sendLog, err = telemetry.Create(filepath.Join(s.cfg.LogDir, "send.log.bin"), 4096); err != nil {
 		return abort(err)
 	}
+	s.sendLog.Minimal = s.cfg.MinimalTelemetry
 	laddr, err := net.ResolveUDPAddr("udp", s.cfg.Addr)
 	if err != nil {
 		return abort(err)
@@ -760,6 +765,7 @@ type summary struct {
 	ProtocolVer  int               `json:"protocol_version"`
 	InputSlots   int               `json:"input_slots"`
 	InputPrefill int               `json:"input_prefill"`
+	Telemetry    string            `json:"telemetry"`
 	// Defesas desativadas: só no binário de controle (internal/vuln).
 	Disabled []string `json:"disabled_defenses,omitempty"`
 	// Ids com sentinela (ensaio de varredura de memória).
@@ -788,7 +794,7 @@ func (s *Server) writeSummary(local netip.AddrPort) error {
 		RxDropped: s.rxDrop, LogDropped: s.log.Dropped.Load(), SendLogDrop: s.sendLog.Dropped.Load(),
 		GOMAXPROCS: runtime.GOMAXPROCS(0), Addr: local.String(), MapHash: s.cfg.MapHash,
 		Params: s.cfg.Params, ProtocolVer: int(proto.Version),
-		InputSlots: input.Slots, InputPrefill: input.Prefill,
+		InputSlots: input.Slots, InputPrefill: input.Prefill, Telemetry: map[bool]string{false: "full", true: "minimal"}[s.cfg.MinimalTelemetry],
 		Disabled: vuln.Disabled(),
 	}
 	for id := range s.cfg.Sentinels {

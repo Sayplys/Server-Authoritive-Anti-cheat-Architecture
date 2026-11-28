@@ -103,3 +103,6 @@ Thumbs.db
 # Traços: reproduzíveis pela semente; versionar só MANIFEST.sha256 e BEHAVIOR.json
 *.trace
 /runs/
+
+# Saídas locais de execuções e configuração da bancada (ficam fora do repositório).
+/run/

@@ -1,6 +1,6 @@
 """Orquestrador das campanhas (METODOLOGIA.md, 3.7; plano, Fase 6).
 
-Uso:
+Uso (a configuração da máquina vem de --machine <json> ou de FPSAC_MACHINE):
     python3 -I tools/orchestrator/orchestrate.py env <saída.json>
     python3 -I tools/orchestrator/orchestrate.py calibrate <spec.json> <pasta> [--n 3000] [--profiles P0,P1,...]
     python3 -I tools/orchestrator/orchestrate.py run <spec.json> <pasta>     (retoma se a pasta já existe)
@@ -16,12 +16,20 @@ A especificação (JSON) define a bancada e as células:
 Tratamentos: "global" (estado global), "fow" (filtro com 10 pontos e envelope)
 e "fow3" (sensibilidade: 3 pontos, sem envelope).
 
+Configuração da máquina (fora do repositório, porque é de cada bancada):
+
+    {"name": "...", "server_cpus": "2,3", "server_smt_siblings": "8,9",
+     "agent_cpus": "0,1,4,5,6,7,10,11", "gomaxprocs": 2, "docker_memory": "2g",
+     "expect": {"isolcpus": true, "nohz_full": true, "governor": "performance", "boost": "0"}}
+
+Sem ela, nada é fixado em CPU e o ambiente é registrado como fora da D5.
+
 Bancadas:
-- server "local" + network "emu": servidor como processo fixado nas CPUs 2,3
-  (taskset, GOMAXPROCS=2) e emulação de rede em espaço de usuário (tools/netemu).
+- server "local" + network "emu": servidor como processo fixado nas CPUs do
+  servidor (taskset, GOMAXPROCS) e emulação de rede em espaço de usuário (tools/netemu).
   Não exige root; serve para desenvolvimento e para a mini-campanha.
-- server "docker" + network "netem": contêiner com --cpuset-cpus 2,3 e
-  --memory, e tc/netem bidirecional com IFB (bench/netem.sh, via sudo). É a
+- server "docker" + network "netem": contêiner com --cpuset-cpus e --memory
+  da máquina, e tc/netem bidirecional com IFB (bench/netem.sh, via sudo). É a
   bancada da coleta oficial.
 
 Cada execução segue as 6 etapas de 3.7.3: (1) reinicia o servidor com o
@@ -49,9 +57,35 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 BIN = os.path.join(ROOT, "bin")
 PY = sys.executable
 PROFILES = json.load(open(os.path.join(ROOT, "bench", "profiles.json")))
-SERVER_CPUS = "2,3"
-AGENT_CPUS = "0,1,4,5,6,7,10,11"
 HZ = 64
+MACHINE = None  # configuração da máquina (load_machine)
+
+
+def load_machine(argv):
+    """Lê --machine <json> (ou FPSAC_MACHINE) e devolve argv sem a opção."""
+    global MACHINE
+    path = os.environ.get("FPSAC_MACHINE")
+    if "--machine" in argv:
+        i = argv.index("--machine")
+        path = argv[i + 1]
+        argv = argv[:i] + argv[i + 2:]
+    if path:
+        MACHINE = json.load(open(path))
+        MACHINE["_path"] = os.path.abspath(path)
+    return argv
+
+
+def pin(role):
+    """Prefixo taskset das CPUs do papel ("server" ou "agent"), se houver máquina."""
+    cpus = (MACHINE or {}).get(f"{role}_cpus")
+    return ["taskset", "-c", cpus] if cpus else []
+
+
+def server_env():
+    env = dict(os.environ)
+    if MACHINE and MACHINE.get("gomaxprocs"):
+        env["GOMAXPROCS"] = str(MACHINE["gomaxprocs"])
+    return env
 
 
 def sh(cmd, **kw):
@@ -70,9 +104,11 @@ def read(path, default=""):
 def capture_env(spec=None):
     """Registro do ambiente (3.3.6): CPU, kernel, isolamento, governador,
     boost, versões, commit e configuração. Aponta os desvios da D5."""
-    cpus = {}
-    for c in (2, 3, 8, 9):
-        cpus[c] = read(f"/sys/devices/system/cpu/cpu{c}/cpufreq/scaling_governor", "?")
+    m = MACHINE or {}
+    ids = []
+    for part in (m.get("server_cpus", ""), m.get("server_smt_siblings", "")):
+        ids += [int(x) for x in part.split(",") if x.strip()]
+    cpus = {c: read(f"/sys/devices/system/cpu/cpu{c}/cpufreq/scaling_governor", "?") for c in (ids or [0])}
     cmdline = read("/proc/cmdline")
     git = sh(["git", "-C", ROOT, "rev-parse", "HEAD"]).stdout.strip()
     dirty = bool(sh(["git", "-C", ROOT, "status", "--porcelain"]).stdout.strip())
@@ -89,14 +125,18 @@ def capture_env(spec=None):
         "go": sh(["go", "version"]).stdout.strip(), "python": platform.python_version(),
         "docker": sh(["docker", "version", "--format", "{{.Server.Version}}"]).stdout.strip() or None,
         "git_commit": git, "git_dirty": dirty, "spec": spec,
+        "machine": {k: v for k, v in m.items() if not k.startswith("_")} or None,
     }
     dev = []
-    if not env["isolcpus"] or not env["nohz_full"]:
+    exp = m.get("expect", {})
+    if not m:
+        dev.append("sem configuração de máquina (--machine): nada fixado em CPU")
+    if exp.get("isolcpus") and not env["isolcpus"] or exp.get("nohz_full") and not env["nohz_full"]:
         dev.append("sem isolcpus/nohz_full no boot")
-    if any(g != "performance" for g in cpus.values()):
-        dev.append(f"governador {set(cpus.values())} (esperado performance)")
-    if env["boost"] not in ("0", "?"):
-        dev.append("boost ligado")
+    if exp.get("governor") and any(g != exp["governor"] for g in cpus.values()):
+        dev.append(f"governador {set(cpus.values())} (esperado {exp['governor']})")
+    if exp.get("boost") is not None and env["boost"] != exp["boost"]:
+        dev.append(f"boost {env['boost']} (esperado {exp['boost']})")
     if dirty:
         dev.append("árvore git com mudanças não commitadas")
     env["deviations_from_D5"] = dev
@@ -116,7 +156,7 @@ class Network:
         self.stop()
         if self.kind == "emu":
             arg = f"{p['owd_ms']}ms,{p['sigma_ms']}ms,{p['loss_pct']}%"
-            cmd = ["taskset", "-c", AGENT_CPUS, os.path.join(BIN, "netemu"), "-listen", listen, "-server", target,
+            cmd = pin("agent") + [os.path.join(BIN, "netemu"), "-listen", listen, "-server", target,
                    "-up", arg, "-down", arg, "-seed", str(seed)]
             if pcap:
                 cmd += ["-pcap", logdir]
@@ -161,16 +201,24 @@ class Server:
             flags += ["-fow-points", "3"]
         flags += list(extra)
         if self.kind == "local":
-            env = dict(os.environ, GOMAXPROCS="2")
-            cmd = ["taskset", "-c", SERVER_CPUS, os.path.join(BIN, "server"), "-addr", f"127.0.0.1:{addr_port}",
-                   "-map", mapfile, "-trace", trace, "-log", rundir] + flags
+            env = server_env()
+            cmd = pin("server") + [os.path.join(BIN, "server"), "-addr", f"127.0.0.1:{addr_port}",
+                                   "-map", mapfile, "-trace", trace, "-log", rundir] + flags
             self.out = open(os.path.join(rundir, "server.out"), "w")
             self.proc = subprocess.Popen(cmd, stdout=self.out, stderr=subprocess.STDOUT, env=env)
             return f"127.0.0.1:{addr_port}"
         sh(["docker", "rm", "-f", self.name])
         rel = lambda p: "/fpsac/" + os.path.relpath(p, ROOT)
-        r = sh(["docker", "run", "-d", "--name", self.name, "--cpuset-cpus", SERVER_CPUS, "--memory", "2g",
-                "-e", "GOMAXPROCS=2", "-v", f"{ROOT}:/fpsac:ro", "-v", f"{rundir}:/run-out", "fpsac-server",
+        m = MACHINE or {}
+        limits = []
+        if m.get("server_cpus"):
+            limits += ["--cpuset-cpus", m["server_cpus"]]
+        if m.get("docker_memory"):
+            limits += ["--memory", m["docker_memory"]]
+        if m.get("gomaxprocs"):
+            limits += ["-e", f"GOMAXPROCS={m['gomaxprocs']}"]
+        r = sh(["docker", "run", "-d", "--name", self.name] + limits +
+               ["-v", f"{ROOT}:/fpsac:ro", "-v", f"{rundir}:/run-out", "fpsac-server",
                 "-addr", f"0.0.0.0:{addr_port}", "-map", rel(mapfile), "-trace", rel(trace), "-log", "/run-out"] + flags)
         if r.returncode:
             raise RuntimeError("docker run: " + r.stderr.strip())
@@ -251,13 +299,13 @@ def probe_profile(spec, net, profile, n, outdir, seed=1):
     os.makedirs(d, exist_ok=True)
     out = os.path.join(d, f"{profile}.json")
     if spec["network"] == "emu":
-        echo = subprocess.Popen(["taskset", "-c", SERVER_CPUS, os.path.join(BIN, "probe"), "-echo", "127.0.0.1:7790"],
+        echo = subprocess.Popen(pin("server") + [os.path.join(BIN, "probe"), "-echo", "127.0.0.1:7790"],
                                 stderr=subprocess.DEVNULL)
         try:
             ok, msg = net.apply(profile, seed, "127.0.0.1:7791", "127.0.0.1:7790", d)
             if not ok:
                 raise RuntimeError(msg)
-            r = sh(["taskset", "-c", AGENT_CPUS, os.path.join(BIN, "probe"), "-target", "127.0.0.1:7791",
+            r = sh(pin("agent") + [os.path.join(BIN, "probe"), "-target", "127.0.0.1:7791",
                     "-n", str(n), "-json", out])
         finally:
             net.stop()
@@ -345,7 +393,7 @@ def run_one(spec, outdir, run, net, server):
         net.stop()
         return False, f"rede não confere: {msg}"
     # 3–4. Agentes com o traço, pela duração.
-    cmd = ["taskset", "-c", AGENT_CPUS, os.path.join(BIN, "agents"), "-server", target, "-trace", trace,
+    cmd = pin("agent") + [os.path.join(BIN, "agents"), "-server", target, "-trace", trace,
            "-map", mapfile, "-log", rundir]
     if run["attack"]:
         cmd += ["-attack", run["attack"], "-attacker", "0"]
@@ -451,6 +499,7 @@ def calibrate(spec_path, outdir, n, profiles):
 
 
 def main(argv):
+    argv = load_machine(argv)
     if not argv:
         raise SystemExit(__doc__)
     cmd = argv[0]

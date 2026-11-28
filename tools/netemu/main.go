@@ -1,6 +1,6 @@
 // Command netemu é um emulador de rede UDP em espaço de usuário, para
 // desenvolvimento e para a mini-campanha sem privilégio de root. A coleta
-// oficial usa tc/netem com IFB (scripts/bench/netem.sh; METODOLOGIA.md, 3.5).
+// oficial usa tc/netem com IFB (bench/netem.sh; METODOLOGIA.md, 3.5).
 //
 // Mesmo modelo de canal do netem configurado na metodologia (3.5.1): por
 // sentido, atraso normal (µ, σ), truncado em zero, e perda Bernoulli

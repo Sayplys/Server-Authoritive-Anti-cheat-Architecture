@@ -150,9 +150,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FpsacClient
   server: 127.0.0.1:7777
   mapPath: maps/arena.json
-  tracePath: /tmp/curto/n4_s1.trace
+  tracePath: 
   traceAgent: 0
-  logDir: /tmp/run_unity
+  logDir: runs/unity
   targetFps: 144
   mouseSensitivity: 0.1
 --- !u!4 &1021916264

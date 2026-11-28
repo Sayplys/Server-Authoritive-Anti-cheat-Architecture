@@ -5,7 +5,7 @@
 // do observador e fica longe. As posições são escolhidas com o próprio filtro
 // FoW do servidor.
 //
-//	sentinelfixture -map maps/arena.json -ticks 1280 -out /tmp/sentinel.trace
+//	sentinelfixture -map maps/arena.json -ticks 1280 -out sentinel.trace
 //
 // Depois: server -fow -sentinel 1,3 com esse traço; o cliente observador deve
 // ter na memória a sentinela de 1 e não a de 3 (com -fow), e as duas sem -fow.

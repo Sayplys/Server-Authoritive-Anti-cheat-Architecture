@@ -40,10 +40,14 @@ client-check:
 
 # Fase 6: mini-campanha (todos os fatores, sementes de piloto, 30 s por
 # execução) na bancada sem root, do plano ao relatório, num único comando.
+# A configuração da máquina (CPUs, memória) fica fora do repositório:
+#   make minicampaign MACHINE=/caminho/maquina.json   (ou FPSAC_MACHINE)
+ORCH_MACHINE = $(if $(MACHINE),--machine $(MACHINE))
+
 minicampaign: build
-	python3 -I tools/orchestrator/orchestrate.py run tools/orchestrator/campaigns/mini.json runs/mini
+	python3 -I tools/orchestrator/orchestrate.py run tools/orchestrator/campaigns/mini.json runs/mini $(ORCH_MACHINE)
 	python3 -I analysis/report.py runs/mini
 
-# Calibração da emulação em espaço de usuário (a oficial usa o netem: ver docs/BANCADA.md).
+# Calibração da emulação em espaço de usuário (a oficial usa o netem).
 calibrate-emu: build
-	python3 -I tools/orchestrator/orchestrate.py calibrate tools/orchestrator/campaigns/mini.json runs/calibracao-emu --n 3000
+	python3 -I tools/orchestrator/orchestrate.py calibrate tools/orchestrator/campaigns/mini.json runs/calibracao-emu --n 3000 $(ORCH_MACHINE)

@@ -21,9 +21,7 @@ import (
 	"os"
 	"sort"
 	"sync"
-	"syscall"
 	"time"
-	"unsafe"
 )
 
 const (
@@ -35,13 +33,6 @@ const (
 )
 
 var le = binary.LittleEndian
-
-// mono devolve CLOCK_MONOTONIC em ns (comum a todos os processos da máquina).
-func mono() int64 {
-	var ts syscall.Timespec
-	syscall.Syscall(syscall.SYS_CLOCK_GETTIME, 1, uintptr(unsafe.Pointer(&ts)), 0)
-	return ts.Sec*1e9 + ts.Nsec
-}
 
 func echo(addr string) error {
 	la, err := net.ResolveUDPAddr("udp", addr)
@@ -266,6 +257,10 @@ func main() {
 	wait := flag.Duration("wait", time.Second, "espera pelos últimos ecos")
 	out := flag.String("json", "", "grava o resultado em JSON")
 	flag.Parse()
+	if !monoShared {
+		fmt.Fprintln(os.Stderr, "probe: só roda em Linux (precisa do CLOCK_MONOTONIC comum ao eco e ao cliente)")
+		os.Exit(2)
+	}
 	if *echoAddr != "" {
 		if err := echo(*echoAddr); err != nil {
 			fmt.Fprintln(os.Stderr, "probe:", err)

@@ -58,6 +58,8 @@ namespace Fpsac.Client
         public readonly SimParams Pp = SimParams.Default;
         public int PlayerId { get; private set; } = -1;
         public bool Started => startTicks != 0;
+        /// <summary>Replay: todos os comandos do traço foram enviados.</summary>
+        public bool Finished { get; private set; }
         public string Error { get; private set; }
 
         readonly GeomMap geom;
@@ -216,7 +218,10 @@ namespace Fpsac.Client
                 Proto.EncodeCmd(pkt, c);
                 try { udp.Send(pkt, pkt.Length); } catch (SocketException) { }
                 log?.SendTick(t, sched, start);
+                if (t % 64 == 0) log?.Flush(); // ~1 s: o log sobrevive a um encerramento abrupto
             }
+            log?.Flush();
+            if (Cfg.Trace != null) Finished = true;
         }
 
         void WaitUntil(long ns)
@@ -384,6 +389,8 @@ namespace Fpsac.Client
         {
             lock (mu) { Frame(12, 20); w.Write(tick); w.Write(sched); w.Write(start); }
         }
+
+        public void Flush() { lock (mu) w.Flush(); }
 
         public void Dispose() { lock (mu) w.Dispose(); }
     }

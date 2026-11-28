@@ -21,16 +21,26 @@ def pct(v, p):
 
 
 def main(d):
-    lat, header = [], ""
+    lat, header, broken = [], "", 0
     path = os.path.join(d, "unity_latency.csv")
     if os.path.exists(path):
         with open(path) as f:
             header = f.readline().strip()
             for row in csv.DictReader(f):
-                lat.append(float(row["latency_ms"]))
+                try:
+                    lat.append(float(row["latency_ms"]))
+                except (TypeError, ValueError, KeyError):
+                    broken += 1  # linha cortada: o cliente foi encerrado antes de gravar tudo
     c5, arrivals, starts = [], 0, []
-    b = open(os.path.join(d, "unity.log.bin"), "rb").read()
-    assert b[:4] == b"FWLG"
+    lp = os.path.join(d, "unity.log.bin")
+    b = open(lp, "rb").read() if os.path.exists(lp) else b""
+    if broken:
+        print(f"AVISO {broken} linha(s) incompleta(s) no fim de unity_latency.csv (cliente encerrado à força?)")
+    if len(b) < 8:
+        print("AVISO unity.log.bin vazio ou ausente: o cliente foi encerrado antes de gravar o log "
+              "(feche a janela normalmente ou use -fpsac-quit no replay)")
+        b = b"FWLG\x01\x00\x00\x00"
+    assert b[:4] == b"FWLG", "unity.log.bin não é um log FWLG"
     off = 8
     while off + 3 <= len(b):
         k, n = b[off], struct.unpack_from("<H", b, off + 1)[0]
@@ -44,6 +54,12 @@ def main(d):
         elif k == 12:
             starts.append(struct.unpack("<Iqq", body)[2])
     iv = [(starts[i] - starts[i - 1]) / 1e6 for i in range(1, len(starts))]
+    if not starts:
+        if lat:
+            print(f"input-to-display ({header.lstrip('# ')}): {len(lat)} comandos, mediana {pct(lat, .5):.2f} ms, "
+                  f"P95 {pct(lat, .95):.2f} ms, máx {max(lat):.2f} ms")
+        print("FALHA sem registros de envio: C5 e período de envio não podem ser calculados")
+        return 1
     print(f"cliente Unity: {arrivals} snapshots, {len(starts)} comandos enviados")
     if lat:
         print(f"input-to-display ({header.lstrip('# ')}): {len(lat)} comandos, mediana {pct(lat, .5):.2f} ms, "

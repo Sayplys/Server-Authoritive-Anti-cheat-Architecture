@@ -236,6 +236,15 @@ python3 -I analysis/check_run.py /tmp/run_unity /tmp/curto/n4_s1.trace
 python3 -I analysis/unity_run.py /tmp/run_unity
 ```
 
+**Com o executável** (menu FPSAC > Build Linux Player), no lugar dos itens 1, 3 e 5, rode no terminal 2, entre o servidor e os agentes:
+
+```sh
+client/Builds/fpsac-client/fpsac-client.x86_64 -screen-fullscreen 0 -screen-width 1280 -screen-height 720 \
+  -fpsac-trace /tmp/curto/n4_s1.trace -fpsac-agent 0 -fpsac-map $PWD/maps/arena.json -fpsac-log /tmp/run_unity -fpsac-quit
+```
+
+Com `-fpsac-quit`, a janela fecha sozinha ~1 s depois do fim do traço, com os logs gravados. Não encerre o cliente com Ctrl+C: o fim dos logs se perde (o `unity_run.py` avisa quando isso acontece).
+
 **Esperado:** `RESULTADO: ok`, com o jogador 0 na tabela de divergência (≤ 1e-06 m: o Unity enviou exatamente os comandos do traço); `unity_run.py` mostra a latência input-to-display por comando e o período de envio `ok`. Para repetir, reinicie o servidor (ele encerra no fim do traço) e volte ao item 4.
 
 **10.4 Varredura de memória.** Gere a cena fixa e suba o servidor com as sentinelas:

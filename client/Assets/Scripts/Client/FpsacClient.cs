@@ -12,6 +12,7 @@
 //   -fpsac-agent 0                 agente do traço (= id; os agentes Go usam -external 0)
 //   -fpsac-log <pasta>             unity.log.bin (formato dos agentes) e unity_latency.csv
 //   -fpsac-fps 144                 taxa de quadros fixa (vSync desligado), registrada no log
+//   -fpsac-quit                    replay: fecha o programa ~1 s depois do fim do traço
 //   -fpsac-off                     não cria o cliente
 using System;
 using System.Collections;
@@ -45,6 +46,8 @@ public sealed class FpsacClient : MonoBehaviour
     readonly Dictionary<int, GameObject> avatars = new Dictionary<int, GameObject>();
     float yaw, pitch;
     bool replay;
+    bool quitAtEnd;
+    float finishedAt = -1;
 
     // Latência input-to-display: carimbos no relógio do Unity.
     StreamWriter latency;
@@ -81,6 +84,7 @@ public sealed class FpsacClient : MonoBehaviour
         if (int.TryParse(Arg("-fpsac-agent"), out int ag)) traceAgent = ag;
         logDir = RepoPath(Arg("-fpsac-log") ?? logDir);
         if (int.TryParse(Arg("-fpsac-fps"), out int fps)) targetFps = fps;
+        quitAtEnd = Arg("-fpsac-quit") != null;
 
         QualitySettings.vSyncCount = 0;
         Application.targetFrameRate = targetFps;
@@ -165,6 +169,15 @@ public sealed class FpsacClient : MonoBehaviour
             else status = net.Started ? "em jogo" : $"id {net.PlayerId}; esperando o início";
         }
         if (!replay) SampleInput();
+        if (replay && net.Finished)
+        {
+            if (finishedAt < 0) { finishedAt = Time.realtimeSinceStartup; status = "traço concluído"; }
+            else if (Time.realtimeSinceStartup - finishedAt > 1f)
+            {
+                latency?.Flush();
+                if (quitAtEnd) { quitAtEnd = false; Application.Quit(); }
+            }
+        }
     }
 
     void SampleInput()
@@ -235,6 +248,7 @@ public sealed class FpsacClient : MonoBehaviour
                     s, tin, shown, (shown - tin) * 1000, Time.frameCount));
             }
             if (frameMaxSeq > lastDisplayedSeq) lastDisplayedSeq = frameMaxSeq;
+            if (Time.frameCount % 64 == 0) latency.Flush(); // o CSV sobrevive a um encerramento abrupto
         }
     }
 
@@ -243,9 +257,13 @@ public sealed class FpsacClient : MonoBehaviour
         GUI.Label(new Rect(10, 10, 900, 22), $"FPSAC · {status} · {(replay ? "replay do agente " + traceAgent : "ao vivo (WASD, mouse, espaço)")} · {1f / Mathf.Max(Time.smoothDeltaTime, 1e-4f):F0} fps");
     }
 
+    void OnApplicationQuit() => OnDestroy();
+
     void OnDestroy()
     {
         net?.Dispose();
+        net = null;
         latency?.Dispose();
+        latency = null;
     }
 }

@@ -1,0 +1,14 @@
+{
+  "name": "piloto_pcap",
+  "_doc": "Piloto (Fase 7): espaço em disco do PCAP nas duas pontas e perda/atraso realizados por captura (3.5.4), na bancada oficial. Uma execução por tratamento, 16 agentes, P2a, semente 1001.",
+  "duration_s": 180,
+  "warmup_s": 10,
+  "master_seed": 20261129,
+  "server": "docker",
+  "network": "netem",
+  "max_attempts": 2,
+  "pcap": true,
+  "cells": [
+    {"treatment": ["fow", "global"], "agents": [16], "profile": ["P2a"], "seeds": [1001]}
+  ]
+}

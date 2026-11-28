@@ -208,7 +208,7 @@ class Server:
             self.proc = subprocess.Popen(cmd, stdout=self.out, stderr=subprocess.STDOUT, env=env)
             return f"127.0.0.1:{addr_port}"
         sh(["docker", "rm", "-f", self.name])
-        rel = lambda p: "/fpsac/" + os.path.relpath(p, ROOT)
+        rel = lambda p: "/fpsac/" + os.path.relpath(os.path.abspath(p), ROOT)
         m = MACHINE or {}
         limits = []
         if m.get("server_cpus"):
@@ -218,7 +218,7 @@ class Server:
         if m.get("gomaxprocs"):
             limits += ["-e", f"GOMAXPROCS={m['gomaxprocs']}"]
         r = sh(["docker", "run", "-d", "--name", self.name] + limits +
-               ["-v", f"{ROOT}:/fpsac:ro", "-v", f"{rundir}:/run-out", "fpsac-server",
+               ["-v", f"{ROOT}:/fpsac:ro", "-v", f"{os.path.abspath(rundir)}:/run-out", "fpsac-server",
                 "-addr", f"0.0.0.0:{addr_port}", "-map", rel(mapfile), "-trace", rel(trace), "-log", "/run-out"] + flags)
         if r.returncode:
             raise RuntimeError("docker run: " + r.stderr.strip())

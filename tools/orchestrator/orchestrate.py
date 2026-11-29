@@ -37,7 +37,7 @@ Bancadas:
   da máquina, e tc/netem bidirecional com IFB (bench/netem.sh, via sudo). É a
   bancada da coleta oficial.
 
-Cada execução segue as 6 etapas de 3.7.3: (1) reinicia o servidor com o
+Cada execução segue as 6 etapas de 3.7.4: (1) reinicia o servidor com o
 tratamento; (2) aplica e confere a rede; (3) inicia os agentes com o traço;
 (4) roda a duração; (5) persiste logs, configuração e ambiente; (6) verifica a
 integridade dos dados. A ordem é aleatorizada pela semente mestre. O estado

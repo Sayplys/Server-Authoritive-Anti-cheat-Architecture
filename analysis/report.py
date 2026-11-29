@@ -1,4 +1,4 @@
-"""Relatório de uma campanha: da saída bruta às tabelas de C1–C5 e H1–H4 (METODOLOGIA.md, 3.6 e 3.7.4).
+"""Relatório de uma campanha: da saída bruta às tabelas de C1–C5 e H1–H4 (METODOLOGIA.md, 3.6 e 3.7.5).
 
 Uso: python3 -I analysis/report.py <pasta da campanha> [-j N]
 

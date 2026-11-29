@@ -1,6 +1,6 @@
 {
   "name": "piloto",
-  "_doc": "Estudo piloto (Fase 7; METODOLOGIA.md, Tabela 3.9, 3.3.7 c e 3.7.3), na bancada oficial, 180 s por execução, sementes de piloto 1001-1003 (fora das 1-10 da coleta). Etapa 1: invariância do custo de CPU ao perfil, varredura de θ_m por perfil (semente 1001), efeito do relevo e perturbação da instrumentação. A confirmação de θ_m e τ escolhidos (3 sementes) fica em piloto_confirmacao.json.",
+  "_doc": "Estudo piloto (Fase 7; METODOLOGIA.md, Tabela 3.9, 3.3.7 c e 3.7.2), na bancada oficial, 180 s por execução, sementes de piloto 1001-1003 (fora das 1-10 da coleta). Etapa 1: invariância do custo de CPU ao perfil, varredura de θ_m por perfil (semente 1001), efeito do relevo e perturbação da instrumentação. A confirmação de θ_m e τ escolhidos (3 sementes) fica em piloto_confirmacao.json.",
   "duration_s": 180,
   "warmup_s": 10,
   "master_seed": 20261128,

@@ -1,18 +1,18 @@
-"""Análise do estudo piloto (Fase 7; METODOLOGIA.md, 3.3.7 c, 3.7.2 e 3.7.3).
+"""Análise do estudo piloto (Fase 7; METODOLOGIA.md, 3.3.7 c, 3.7.2 e 3.7.4).
 
 Uso: python3 -I analysis/pilot.py <pasta da campanha> [<outra pasta> ...] [--out piloto.md]
 
 Lê o metrics.csv e o pairs.csv de cada campanha (gerados por analysis/report.py),
 os logs das execuções e o state.jsonl, e escreve um relatório com:
 
-1. Invariância do custo ao perfil (regra de 3.7.2): para cada carga e
+1. Invariância do custo ao perfil (regra de 3.7.3): para cada carga e
    tratamento, o P99 do tick de cada execução em P3 tem de ficar na faixa
    (mínimo a máximo) das execuções em P1. Sem parâmetro.
 2. Margem θ_m e horizonte τ por perfil: atraso de exposição a mais (P95 FoW −
    P95 global, por par), omissão, exposições por margem e por envelope, banda e
    custo, por variante. Indica, por perfil, a menor margem com todos os pares
    abaixo de 50 ms (H2b) e, entre elas, a de menor banda.
-3. Estabilização (3.7.3): aquecimento = excesso do custo do tick no início da
+3. Estabilização (3.7.2 e 3.7.4): aquecimento = excesso do custo do tick no início da
    execução em relação ao custo esperado pela carga de trabalho. No FoW, o tempo
    de tick acompanha a cena (pares oclusos gastam os 10 raios; visíveis param no
    primeiro raio livre), então cada segundo é dividido pelo previsto por
@@ -129,7 +129,7 @@ def tau_of(variant, profile):
 
 def invariance(rows, L):
     L.append("## 1. Invariância do custo ao perfil de rede\n")
-    L.append("Regra (3.7.2): o P99 do tick de cada execução em P3 tem de ficar dentro da faixa "
+    L.append("Regra (3.7.3): o P99 do tick de cada execução em P3 tem de ficar dentro da faixa "
              "(mínimo a máximo) das execuções em P1, na mesma carga e tratamento. "
              "Execuções com θ_m e τ padrão, telemetria completa.\n")
     L.append("| Carga | Tratamento | P1: P99 por semente (ms) | Faixa P1 | P3: P99 por semente (ms) | Dentro? |")

@@ -1,0 +1,14 @@
+{
+  "name": "rede_realizada",
+  "_doc": "Portão da coleta (METODOLOGIA.md, 3.5.5; D29): atraso, desvio e perda realizados por sentido sob a carga da coleta, por captura nas duas pontas, com o código congelado. Uma execução por perfil (estado global, que gera mais tráfego; o netem não depende do tratamento), 16 agentes, semente de piloto 1001. analysis/check_network.py aplica a regra: cada valor a ±10% do nominal por sentido (perda nominal 0: ≤ 0,1%). Se algum perfil falha, a coleta não começa.",
+  "duration_s": 180,
+  "warmup_s": 10,
+  "master_seed": 20261202,
+  "server": "docker",
+  "network": "netem",
+  "max_attempts": 2,
+  "pcap": true,
+  "cells": [
+    {"treatment": ["global"], "agents": [16], "profile": ["P1", "P2a", "P2b", "P3"], "seeds": [1001]}
+  ]
+}

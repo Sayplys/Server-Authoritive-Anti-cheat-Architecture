@@ -12,12 +12,15 @@ os logs das execuções e o state.jsonl, e escreve um relatório com:
    P95 global, por par), omissão, exposições por margem e por envelope, banda e
    custo, por variante. Indica, por perfil, a menor margem com todos os pares
    abaixo de 50 ms (H2b) e, entre elas, a de menor banda.
-3. Estabilização (3.7.3): média móvel de 1 s do tempo de tick, normalizada pelo
-   nível da execução (mediana das médias de 1 s depois de 30 s). A curva é a
-   média entre as execuções da mesma carga e tratamento, para que a variação
-   própria do jogo (que difere por semente) se cancele e fique o aquecimento,
-   comum a todas. Estabilização = primeiro segundo a partir do qual a curva
-   fica sempre dentro de ±5% do nível.
+3. Estabilização (3.7.3): aquecimento = excesso do custo do tick no início da
+   execução em relação ao custo esperado pela carga de trabalho. No FoW, o tempo
+   de tick acompanha a cena (pares oclusos gastam os 10 raios; visíveis param no
+   primeiro raio livre), então cada segundo é dividido pelo previsto por
+   a·oclusos + b·visíveis + c (mínimos quadrados nos segundos depois de 30 s,
+   contagens do registro de visibilidade); no global, pela mediana dos segundos
+   depois de 30 s. A curva é a média entre as execuções da mesma carga e
+   tratamento. Estabilização = segundo seguinte ao último, nos primeiros 30 s,
+   em que a curva passa de +5%; o desvio máximo depois de 30 s é relatado.
 4. Efeito do relevo: arena × mapa plano (FoW, P2a), omissão, atraso de
    exposição a mais e Divergência de Trajetória.
 5. Perturbação da instrumentação: P99 e média do tick com telemetria completa
@@ -209,40 +212,75 @@ def margins(rows, pairs, L):
     return choice
 
 
+def tick_workload(rundir):
+    """Por segundo: tempo total de tick (ms), pares oclusos e pares visíveis
+    (visível, por margem ou por envelope) do registro de visibilidade."""
+    tt = tick_durations(rundir)
+    occ, vis = defaultdict(int), defaultdict(int)
+    for _, body in frames(os.path.join(rundir, "server.log.bin"), {6}):
+        tick, _obs, n = struct.unpack_from("<IBB", body)
+        for st in body[6:6 + n]:
+            if st == 3:
+                occ[tick] += 1
+            elif st in (0, 1, 2):
+                vis[tick] += 1
+    if not tt:
+        return [], [], []
+    T, O, V = [], [], []
+    for s in range(max(tt) // HZ):
+        ts = [t for t in range(s * HZ + 1, (s + 1) * HZ + 1) if t in tt]
+        T.append(statistics.fmean(tt[t] for t in ts) if ts else float("nan"))
+        O.append(sum(occ[t] for t in ts) / max(len(ts), 1))
+        V.append(sum(vis[t] for t in ts) / max(len(ts), 1))
+    return T, O, V
+
+
+def normalized_curve(T, O, V, fow):
+    import numpy as np
+    T, O, V = np.array(T), np.array(O), np.array(V)
+    k = np.arange(len(T)) >= 30
+    k &= ~np.isnan(T)
+    if k.sum() < 10:
+        return None
+    if fow:
+        A = np.stack([O[k], V[k], np.ones(k.sum())], 1)
+        coef = np.linalg.lstsq(A, T[k], rcond=None)[0]
+        pred = coef[0] * O + coef[1] * V + coef[2]
+    else:
+        pred = np.full(len(T), float(np.median(T[k])))
+    return list(T / pred)
+
+
 def stabilization(rows, plan, L):
     L.append("## 3. Período de estabilização\n")
-    L.append("Média móvel de 1 s (64 ticks) do tempo de tick, normalizada pelo nível da execução (mediana das "
-             "médias de 1 s depois de 30 s), e depois média entre as execuções da mesma carga e tratamento. "
-             "Estabilização = primeiro segundo a partir do qual essa curva fica sempre dentro de ±5% do nível. "
-             "Execuções com telemetria completa e sem ataque.\n")
+    L.append("Aquecimento = excesso do custo do tick no início em relação ao custo esperado pela carga de "
+             "trabalho. FoW: cada segundo dividido pelo previsto por a·oclusos + b·visíveis + c (ajuste nos "
+             "segundos depois de 30 s), porque o custo do filtro acompanha a cena; global: pela mediana depois "
+             "de 30 s. Média entre as execuções da mesma carga e tratamento. Estabilização = segundo seguinte ao "
+             "último, nos primeiros 30 s, em que a curva passa de +5%. Execuções com telemetria completa e sem "
+             "ataque.\n")
     curves = defaultdict(list)
     for r in rows:
         if r["telemetry"] != "full" or r["attack"]:
             continue
-        d = tick_durations(os.path.join(r["_camp"], "runs", r["id"]))
-        if not d:
-            continue
-        T = max(d)
-        sec = [statistics.fmean([d[t] for t in range(s * HZ + 1, (s + 1) * HZ + 1) if t in d] or [float("nan")])
-               for s in range(T // HZ)]
-        tail = [x for x in sec[30:] if x == x]
-        if not tail:
-            continue
-        lvl = statistics.median(tail)
-        curves[(r["agents"], r["treatment"])].append([x / lvl for x in sec])
-    L.append("| Carga | Tratamento | Execuções | Excesso médio nos s 1–10 (%) | Estabiliza em (s) |")
-    L.append("|---|---|---|---|---|")
+        T, O, V = tick_workload(os.path.join(r["_camp"], "runs", r["id"]))
+        c = normalized_curve(T, O, V, r["treatment"] == "fow") if T else None
+        if c:
+            curves[(r["agents"], r["treatment"])].append(c)
+    L.append("| Carga | Tratamento | Execuções | Desvio médio nos s 1–10 (%) | Desvio máx. depois de 30 s (%) | Estabiliza em (s) |")
+    L.append("|---|---|---|---|---|---|")
     worst = 0
     for (a, t), cs in sorted(curves.items()):
         n = min(len(c) for c in cs)
         mean = [statistics.fmean(c[s] for c in cs) for s in range(n)]
         stab = 0
-        for s in range(n):
-            if abs(mean[s] - 1) > 0.05:
+        for s in range(min(30, n)):
+            if mean[s] - 1 > 0.05:
                 stab = s + 1
+        late = max((abs(m - 1) for m in mean[30:]), default=float("nan"))
         worst = max(worst, stab)
         ex = ", ".join(f"{100 * (m - 1):.0f}" for m in mean[:10])
-        L.append(f"| {a} | {t} | {len(cs)} | {ex} | {stab} |")
+        L.append(f"| {a} | {t} | {len(cs)} | {ex} | {100 * late:.1f} | {stab} |")
     L.append("")
     L.append(f"**Maior período de estabilização:** {worst} s "
              + ("(o descarte de 10 s basta)." if worst <= 10 else f"(**o descarte de 10 s não basta**; propor {worst} s)."))

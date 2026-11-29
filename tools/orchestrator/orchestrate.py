@@ -16,6 +16,11 @@ A especificação (JSON) define a bancada e as células:
 Tratamentos: "global" (estado global), "fow" (filtro com 10 pontos e envelope)
 e "fow3" (sensibilidade: 3 pontos, sem envelope).
 
+Margem θ_m por perfil: "margins": {"P1": 15, ...} na especificação, ou
+{"file": "<caminho a partir da raiz>"} com o margens.json escrito por
+analysis/choose_margin.py a partir da campanha M. Sem "margins", o servidor usa
+a margem padrão. A margem de uma variante ("fow_variants") tem precedência.
+
 Configuração da máquina (fora do repositório, porque é de cada bancada):
 
     {"name": "...", "server_cpus": "2,3", "server_smt_siblings": "8,9",
@@ -392,11 +397,13 @@ def run_one(spec, outdir, run, net, server):
     port = 7778 if spec["network"] == "emu" else 7777
     # 1. Servidor com o tratamento; τ do envelope conforme o perfil (3.3.7 c).
     extra = []
+    v = run.get("fow") or {}
     if run["treatment"] == "fow":
-        v = run.get("fow") or {}
         extra = ["-tau-ms", str(v.get("tau_ms", PROFILES[run["profile"]]["tau_ms"]))]
-        if "margin" in v:
-            extra += ["-margin", str(v["margin"])]
+    if run["treatment"] in ("fow", "fow3"):
+        margin = v.get("margin", (spec.get("_margins") or {}).get(run["profile"]))
+        if margin is not None:
+            extra += ["-margin", f"{margin:g}"]
     if run.get("telemetry", "full") != "full":
         extra += ["-telemetry", run["telemetry"]]
     addr = server.start(rundir, trace, mapfile, run["treatment"], port, extra)
@@ -442,6 +449,26 @@ def run_one(spec, outdir, run, net, server):
     return verify(rundir, run, int(spec["duration_s"] * HZ))
 
 
+def resolve_margins(spec, runs):
+    """θ_m por perfil da especificação (direto ou do margens.json da campanha
+    M); falha antes da coleta se um perfil com FoW ficar sem margem."""
+    m = spec.get("margins")
+    if m is None:
+        return None
+    src = "especificação"
+    if "file" in m:
+        path = os.path.join(ROOT, m["file"])
+        if not os.path.exists(path):
+            raise SystemExit(f"margens: {m['file']} não existe (rode a campanha M e analysis/choose_margin.py antes)")
+        src = m["file"]
+        m = json.load(open(path))["margins"]
+    need = {r["profile"] for r in runs if r["treatment"] in ("fow", "fow3") and "margin" not in (r.get("fow") or {})}
+    miss = sorted(p for p in need if m.get(p) is None)
+    if miss:
+        raise SystemExit(f"margens: sem θ_m para {', '.join(miss)} ({src})")
+    return {"source": src, "margins": {p: float(m[p]) for p in sorted(need)}}
+
+
 def campaign(spec_path, outdir, probe_n=200):
     spec = json.load(open(spec_path))
     os.makedirs(outdir, exist_ok=True)
@@ -450,6 +477,12 @@ def campaign(spec_path, outdir, probe_n=200):
     if env["deviations_from_D5"]:
         print("AVISO ambiente fora da D5: " + "; ".join(env["deviations_from_D5"]))
     runs = expand(spec)
+    margins = resolve_margins(spec, runs)
+    if margins:
+        spec["_margins"] = margins["margins"]
+        json.dump(margins, open(os.path.join(outdir, "margins.json"), "w"), indent=2, ensure_ascii=False)
+        print("θ_m por perfil (" + margins["source"] + "): "
+              + ", ".join(f"{p} {v:g}°" for p, v in margins["margins"].items()))
     json.dump(runs, open(os.path.join(outdir, "plan.json"), "w"), indent=2)
     state_path = os.path.join(outdir, "state.jsonl")
     state = load_state(state_path)

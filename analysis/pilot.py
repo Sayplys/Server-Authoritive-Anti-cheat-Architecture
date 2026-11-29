@@ -19,8 +19,10 @@ os logs das execuções e o state.jsonl, e escreve um relatório com:
    a·oclusos + b·visíveis + c (mínimos quadrados nos segundos depois de 30 s,
    contagens do registro de visibilidade); no global, pela mediana dos segundos
    depois de 30 s. A curva é a média entre as execuções da mesma carga e
-   tratamento. Estabilização = segundo seguinte ao último, nos primeiros 30 s,
-   em que a curva passa de +5%; o desvio máximo depois de 30 s é relatado.
+   tratamento. Há aquecimento se, nos primeiros 30 s, a curva passar do maior
+   desvio que ela tem depois de 30 s (o ruído normal da execução; sem
+   parâmetro, como a regra de invariância); estabilização = segundo seguinte ao
+   último em que isso acontece, e 0 se não acontece.
 4. Efeito do relevo: arena × mapa plano (FoW, P2a), omissão, atraso de
    exposição a mais e Divergência de Trajetória.
 5. Perturbação da instrumentação: P99 e média do tick com telemetria completa
@@ -256,9 +258,10 @@ def stabilization(rows, plan, L):
     L.append("Aquecimento = excesso do custo do tick no início em relação ao custo esperado pela carga de "
              "trabalho. FoW: cada segundo dividido pelo previsto por a·oclusos + b·visíveis + c (ajuste nos "
              "segundos depois de 30 s), porque o custo do filtro acompanha a cena; global: pela mediana depois "
-             "de 30 s. Média entre as execuções da mesma carga e tratamento. Estabilização = segundo seguinte ao "
-             "último, nos primeiros 30 s, em que a curva passa de +5%. Execuções com telemetria completa e sem "
-             "ataque.\n")
+             "de 30 s. Média entre as execuções da mesma carga e tratamento. Há aquecimento se, nos primeiros 30 s, "
+             "a curva passar do maior desvio que ela mesma tem depois de 30 s (o ruído normal da execução); "
+             "estabilização = segundo seguinte ao último em que isso acontece. Execuções com telemetria completa e "
+             "sem ataque.\n")
     curves = defaultdict(list)
     for r in rows:
         if r["telemetry"] != "full" or r["attack"]:
@@ -267,20 +270,21 @@ def stabilization(rows, plan, L):
         c = normalized_curve(T, O, V, r["treatment"] == "fow") if T else None
         if c:
             curves[(r["agents"], r["treatment"])].append(c)
-    L.append("| Carga | Tratamento | Execuções | Desvio médio nos s 1–10 (%) | Desvio máx. depois de 30 s (%) | Estabiliza em (s) |")
-    L.append("|---|---|---|---|---|---|")
+    L.append("| Carga | Tratamento | Execuções | Desvio médio nos s 1–10 (%) | Maior excesso nos s 1–30 (%) | Ruído: desvio máx. depois de 30 s (%) | Estabiliza em (s) |")
+    L.append("|---|---|---|---|---|---|---|")
     worst = 0
     for (a, t), cs in sorted(curves.items()):
         n = min(len(c) for c in cs)
         mean = [statistics.fmean(c[s] for c in cs) for s in range(n)]
+        late = max((abs(m - 1) for m in mean[30:]), default=float("nan"))
+        early = max(m - 1 for m in mean[:min(30, n)])
         stab = 0
         for s in range(min(30, n)):
-            if mean[s] - 1 > 0.05:
+            if mean[s] - 1 > late:
                 stab = s + 1
-        late = max((abs(m - 1) for m in mean[30:]), default=float("nan"))
         worst = max(worst, stab)
         ex = ", ".join(f"{100 * (m - 1):.0f}" for m in mean[:10])
-        L.append(f"| {a} | {t} | {len(cs)} | {ex} | {100 * late:.1f} | {stab} |")
+        L.append(f"| {a} | {t} | {len(cs)} | {ex} | {100 * early:.1f} | {100 * late:.1f} | {stab} |")
     L.append("")
     L.append(f"**Maior período de estabilização:** {worst} s "
              + ("(o descarte de 10 s basta)." if worst <= 10 else f"(**o descarte de 10 s não basta**; propor {worst} s)."))

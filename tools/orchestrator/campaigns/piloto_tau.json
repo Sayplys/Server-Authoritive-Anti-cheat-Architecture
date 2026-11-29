@@ -1,0 +1,15 @@
+{
+  "name": "piloto_tau",
+  "_doc": "Piloto (Fase 7), etapa 3: em P3 a margem satura (90° e 120° deixam o pior par em 49,5 ms, a 0,5 ms do limite de H2b). Testa o horizonte τ maior que o da fórmula (181,25 ms) com θ_m = 90°, nas 3 sementes de piloto, com o global pareado.",
+  "duration_s": 180,
+  "warmup_s": 10,
+  "master_seed": 20261131,
+  "server": "docker",
+  "network": "netem",
+  "max_attempts": 3,
+  "cells": [
+    {"_item": "global pareado", "treatment": ["global"], "agents": [16], "profile": ["P3"], "seeds": [1001, 1002, 1003]},
+    {"_item": "τ maior em P3", "treatment": ["fow"], "agents": [16], "profile": ["P3"], "seeds": [1001, 1002, 1003],
+     "fow_variants": [{"margin": 90, "tau_ms": 250}]}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "piloto_confirmacao",
+  "_doc": "Piloto (Fase 7), etapa 2: confirmação de θ_m em P3 com as 3 sementes de piloto. Na etapa 1, θ_m = 15° atendeu H2b em P1, P2a e P2b com 3 sementes, mas P3 só ficou abaixo de 50 ms a partir de 90° (semente 1001). Aqui, 90° e 120° com as sementes 1001-1003 e o global pareado, τ pela fórmula do perfil.",
+  "duration_s": 180,
+  "warmup_s": 10,
+  "master_seed": 20261130,
+  "server": "docker",
+  "network": "netem",
+  "max_attempts": 3,
+  "cells": [
+    {"_item": "global pareado", "treatment": ["global"], "agents": [16], "profile": ["P3"], "seeds": [1001, 1002, 1003]},
+    {"_item": "θ_m candidatos em P3", "treatment": ["fow"], "agents": [16], "profile": ["P3"], "seeds": [1001, 1002, 1003],
+     "fow_variants": [{"margin": 90}, {"margin": 120}]}
+  ]
+}

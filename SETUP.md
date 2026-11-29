@@ -195,13 +195,18 @@ Exige root e uma máquina dedicada. Os passos são genéricos. Os números da su
    ```sh
    export FPSAC_MACHINE=/caminho/maquina.json
    python3 -I tools/orchestrator/orchestrate.py calibrate tools/orchestrator/campaigns/oficial.json runs/calibracao --n 3000
+   python3 -I tools/orchestrator/orchestrate.py run tools/orchestrator/campaigns/campanha_m.json runs/campanha_m
+   python3 -I analysis/report.py runs/campanha_m
+   python3 -I analysis/choose_margin.py runs/campanha_m        # escreve runs/campanha_m/margens.json
    python3 -I tools/orchestrator/orchestrate.py run tools/orchestrator/campaigns/oficial.json runs/oficial
    python3 -I analysis/report.py runs/oficial
    ```
 
+   - **Ordem:** a campanha M roda primeiro e escolhe θ_m por perfil; a coleta (`oficial.json`) lê `runs/campanha_m/margens.json` e não começa sem ele. As campanhas rodam em série; não rode a análise enquanto outra campanha coleta, porque os oráculos usam os núcleos dos agentes e do netem.
+
    - **Calibração:** mede o atraso de base e confere cada perfil a ±10% do nominal (`bench/profiles.json`). Para ver os parâmetros que o `tc` recebe, sem root: `bench/netem.sh args P2a`.
    - **`run`:** retoma de onde parou. Cada execução tem até `max_attempts` tentativas, registradas em `state.jsonl`. Se um defeito da bancada esgotou as tentativas, mova a pasta para o lado e comece outra.
-   - **PCAP:** com `"pcap": true` na especificação, cada execução grava `client.pcap` e `server.pcap` (~60 MB por execução com 16 agentes).
+   - **PCAP:** com `"pcap": true` na especificação, cada execução grava `client.pcap` e `server.pcap` (~100–120 MB por execução com 16 agentes, nas duas pontas).
    - **Congelamento:** a coleta só vale com a árvore limpa numa tag de congelamento. O `env.json` registra o commit e se a árvore estava suja.
 
 ### Configuração da máquina

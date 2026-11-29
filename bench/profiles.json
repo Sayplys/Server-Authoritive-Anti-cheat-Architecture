@@ -1,5 +1,5 @@
 {
-  "_doc": "Perfis de rede da Tabela 3.5 (METODOLOGIA.md, 3.5.3), por sentido. owd_ms = atraso de ida; sigma_ms = 20% do OWD; loss_pct = perda Bernoulli. RTT nominal = 2·OWD. tau_ms = horizonte do envelope do FoW, ponto de partida da fórmula τ = RTT nominal + D·Δt (D = 2: 31,25 ms), a calibrar no piloto (3.3.7 c).",
+  "_doc": "Perfis de rede da Tabela 3.5 (METODOLOGIA.md, 3.5.3), por sentido. owd_ms = atraso de ida; sigma_ms = 20% do OWD; loss_pct = perda Bernoulli. RTT nominal = 2·OWD. tau_ms = horizonte do envelope do FoW pela fórmula τ = RTT nominal + D·Δt (D = 2: 31,25 ms), mantida em todos os perfis depois do piloto (3.3.7 c; D25).",
   "P0": {
     "owd_ms": 0,
     "sigma_ms": 0,

@@ -2,7 +2,7 @@
 
 Uso: python3 -I tools/controls/run_controls.py <pasta de saída> [-j 4] [--ticks 640] [--so A3,A7]
 
-Para cada uma das 19 variantes da Tabela 3.1 (as 18 de A1–A7, A9, A10 e A8):
+Para cada uma das 18 variantes da Tabela 3.1 (as 17 de A1–A7, A9 e A10, e o A8):
 - controle: bin/server_controle com a defesa correspondente desativada; o
   oráculo de integridade tem de acusar a invariante exigida. Para A8, o
   controle é o servidor oficial sem -fow (estado global), e quem acusa é o

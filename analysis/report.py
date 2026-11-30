@@ -1,6 +1,13 @@
 """Relatório de uma campanha: da saída bruta às tabelas de C1–C5 e H1–H4 (METODOLOGIA.md, 3.6 e 3.7.5).
 
 Uso: python3 -I analysis/report.py <pasta da campanha> [-j N]
+     python3 -I analysis/report.py <campanha> <campanha> ... --out <pasta> [-j N]
+
+Com várias campanhas (D30: a suplementar do A1 completa a S da oficial), as
+execuções concluídas de todas entram juntas nos pares, nos critérios e nas
+células, com as mesmas regras; uma exclusão refeita com sucesso numa campanha
+seguinte aparece como substituída. O cabeçalho dá o commit de cada campanha.
+Com uma campanha só, o relatório é o mesmo de sempre, na pasta dela.
 
 Para cada execução concluída (state.jsonl), lê os logs (protocol/LOGS.md),
 roda os oráculos se ainda não rodaram (oracles/integrity.py e
@@ -194,13 +201,15 @@ def fmt(v, d=3):
     return str(v)
 
 
-def main(argv):
-    camp = argv[0].rstrip("/")
-    jobs = int(argv[argv.index("-j") + 1]) if "-j" in argv else max(1, (os.cpu_count() or 2) - 4)
+def git_tag(commit):
+    r = subprocess.run(["git", "-C", ROOT, "describe", "--tags", "--exact-match", commit or "HEAD"],
+                       capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def load_campaign(camp):
     plan = {r["id"]: r for r in json.load(open(os.path.join(camp, "plan.json")))}
     env = json.load(open(os.path.join(camp, "env.json")))
-    spec = env.get("spec") or {}
-    warm = int(spec.get("warmup_s", 10) * 64)
     state = {}
     for line in open(os.path.join(camp, "state.jsonl")):
         if line.strip():
@@ -208,10 +217,39 @@ def main(argv):
             state.setdefault(e["id"], []).append(e)
     ok_ids = [i for i in plan if any(e["status"] == "ok" for e in state.get(i, []))]
     excluded = [(i, e["reason"]) for i, es in state.items() for e in es if e["status"] != "ok"]
+    return {"dir": camp, "plan": plan, "env": env, "spec": env.get("spec") or {}, "ok": ok_ids, "excluded": excluded}
+
+
+def main(argv):
+    jobs = int(argv[argv.index("-j") + 1]) if "-j" in argv else max(1, (os.cpu_count() or 2) - 4)
+    out = argv[argv.index("--out") + 1].rstrip("/") if "--out" in argv else None
+    skip = {argv.index(f) + 1 for f in ("-j", "--out") if f in argv}
+    dirs = [a.rstrip("/") for i, a in enumerate(argv) if not a.startswith("-") and i not in skip]
+    if not dirs or (len(dirs) > 1 and not out):
+        raise SystemExit(__doc__)
+    camps = [load_campaign(d) for d in dirs]
+    camp = out or dirs[0]
+    os.makedirs(camp, exist_ok=True)
+    env, spec = camps[0]["env"], camps[0]["spec"]
+    seen = {}
+    for c in camps:
+        for rid in c["ok"]:
+            if rid in seen:
+                raise SystemExit(f"{rid} concluída em {seen[rid]} e em {c['dir']}")
+            seen[rid] = c["dir"]
+    plan = {rid: r for c in camps for rid, r in c["plan"].items()}
+    ok_ids = list(seen)
+    # Exclusão refeita com sucesso numa campanha seguinte: substituída.
+    excluded = [(i, why + (f" (substituída: concluída em `{seen[i]}`, D30)" if i in seen else ""))
+                for c in camps for i, why in c["excluded"]]
     rows = []
-    for k, rid in enumerate(sorted(ok_ids), 1):
-        print(f"[{k}/{len(ok_ids)}] {rid}", flush=True)
-        rows.append(run_metrics(os.path.join(camp, "runs", rid), plan[rid], warm, jobs))
+    k = 0
+    for c in camps:
+        warm = int(c["spec"].get("warmup_s", 10) * 64)
+        for rid in sorted(c["ok"]):
+            k += 1
+            print(f"[{k}/{len(ok_ids)}] {rid}", flush=True)
+            rows.append(run_metrics(os.path.join(c["dir"], "runs", rid), c["plan"][rid], warm, jobs))
     keys = list(rows[0].keys()) if rows else []
     with open(os.path.join(camp, "metrics.csv"), "w", newline="") as f:
         w = csv.DictWriter(f, keys)
@@ -286,17 +324,33 @@ def main(argv):
                  for p in profs for a in loads], 50, "50 ms (Liu et al., 2022)")
 
     # Relatório.
-    L = [f"# Relatório da campanha `{spec.get('name', os.path.basename(camp))}`", "",
-         f"{len(ok_ids)} execuções concluídas de {len(plan)}; {spec.get('duration_s')} s cada, descarte inicial de "
-         f"{spec.get('warmup_s', 10)} s; bancada `{spec.get('server')}` + `{spec.get('network')}`; commit "
-         f"`{(env.get('git_commit') or '')[:7]}`{' (com mudanças locais)' if env.get('git_dirty') else ''}.", ""]
-    if env.get("deviations_from_D5"):
-        L += ["**Ambiente fora da D5** (os números de tempo não valem como coleta): " + "; ".join(env["deviations_from_D5"]) + ".", ""]
-    if os.path.exists(os.path.join(camp, "probe", "summary.json")):
-        L += ["## Sonda por perfil", ""]
-        for p, v in json.load(open(os.path.join(camp, "probe", "summary.json"))).items():
-            L.append(f"- **{p}** ({'ok' if v['ok'] else 'FORA DE ±10%'}): " + "; ".join(v["rows"]))
+    if len(camps) == 1:
+        L = [f"# Relatório da campanha `{spec.get('name', os.path.basename(camp))}`", "",
+             f"{len(ok_ids)} execuções concluídas de {len(plan)}; {spec.get('duration_s')} s cada, descarte inicial de "
+             f"{spec.get('warmup_s', 10)} s; bancada `{spec.get('server')}` + `{spec.get('network')}`; commit "
+             f"`{(env.get('git_commit') or '')[:7]}`{' (com mudanças locais)' if env.get('git_dirty') else ''}.", ""]
+    else:
+        names = [c["spec"].get("name", os.path.basename(c["dir"])) for c in camps]
+        L = ["# Relatório das campanhas " + " + ".join(f"`{n}`" for n in names), "",
+             f"{len(ok_ids)} execuções concluídas no total. Por campanha:", ""]
+        for n, c in zip(names, camps):
+            e, sp = c["env"], c["spec"]
+            tag = git_tag(e.get("git_commit"))
+            L.append(f"- `{n}` (`{c['dir']}`): {len(c['ok'])} de {len(c['plan'])} concluídas; {sp.get('duration_s')} s, "
+                     f"descarte de {sp.get('warmup_s', 10)} s; bancada `{sp.get('server')}` + `{sp.get('network')}`; commit "
+                     f"`{(e.get('git_commit') or '')[:7]}`{f' (tag `{tag}`)' if tag else ''}"
+                     f"{' (com mudanças locais)' if e.get('git_dirty') else ''}.")
         L.append("")
+    for c in camps:
+        e = c["env"]
+        pre = "" if len(camps) == 1 else f" (`{c['spec'].get('name', c['dir'])}`)"
+        if e.get("deviations_from_D5"):
+            L += [f"**Ambiente fora da D5**{pre} (os números de tempo não valem como coleta): " + "; ".join(e["deviations_from_D5"]) + ".", ""]
+        if os.path.exists(os.path.join(c["dir"], "probe", "summary.json")):
+            L += [f"## Sonda por perfil{pre}", ""]
+            for p, v in json.load(open(os.path.join(c["dir"], "probe", "summary.json"))).items():
+                L.append(f"- **{p}** ({'ok' if v['ok'] else 'FORA DE ±10%'}): " + "; ".join(v["rows"]))
+            L.append("")
     L += ["## Critérios (regra: todas as execuções ou todos os pares)", "",
           "| Hipótese | Critério | Carga | Execuções/pares | Falhas | Pior valor | Origem do limite | Resultado |",
           "|---|---|---|---|---|---|---|---|"]

@@ -177,7 +177,7 @@ func (r *runner) predict(a *agent, s *proto.Snapshot) sim.Player {
 		Grounded: s.Self.Flags&proto.FlagGrounded != 0,
 	}
 	sent := int(a.sentMax.Load())
-	for seq := int(s.LastSeq) + 1; seq <= sent && seq <= r.tr.Ticks; seq++ {
+	for seq := replayStart(r.tr.Header, int(s.LastSeq), sent); seq <= sent && seq <= r.tr.Ticks; seq++ {
 		if r.tr.RoundStart(seq) {
 			sp := r.tr.Spawn(r.tr.RoundOf(seq), a.id)
 			pl = sim.Player{Pos: geom.Vec3{X: sp.X, Y: sp.Y, Z: sp.Z}, Yaw: sp.Yaw, Grounded: true}
@@ -189,6 +189,26 @@ func (r *runner) predict(a *agent, s *proto.Snapshot) sim.Player {
 		})
 	}
 	return pl
+}
+
+// replayStart é o primeiro seq que a predição reaplica: o seguinte ao último
+// confirmado, mas nunca antes do início da rodada do último enviado. O que vem
+// antes desse início seria descartado pelo reaparecimento (RoundStart), então
+// o resultado é o mesmo de reaplicar desde LastSeq+1; só o custo fica limitado
+// a uma rodada. Sem isso, um atacante que nunca é confirmado (A1: todo comando
+// rejeitado) reaplica a execução inteira a cada snapshot e satura o gerador
+// (decisão D30).
+func replayStart(h trace.Header, lastSeq, sent int) int {
+	start := lastSeq + 1
+	if sent > h.Ticks {
+		sent = h.Ticks
+	}
+	if sent >= 1 {
+		if rs := h.RoundOf(sent)*h.RoundTicks + 1; rs > start {
+			start = rs
+		}
+	}
+	return start
 }
 
 func (r *runner) read(a *agent, wg *sync.WaitGroup) {

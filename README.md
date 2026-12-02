@@ -13,7 +13,7 @@ O experimento compara a **mesma base de código** com o filtro ligado (FoW) e de
 
 | | Pergunta | Evidência |
 |---|---|---|
-| H1 | O servidor mantém a integridade cinemática? | Zero violações das 7 invariantes e nenhum falso positivo em agentes legítimos |
+| H1 | O servidor mantém a integridade cinemática? | Zero violações das 7 invariantes (9 com o combate da campanha suplementar, D31) e nenhum falso positivo em agentes legítimos |
 | H2a | O filtro impede o vazamento de posição? | Zero vazamentos em todos os perfis de rede |
 | H2b | O filtro prejudica o jogador honesto? | Atraso de exposição a mais (FoW − global) com P95 < 50 ms |
 | H3 | O custo de CPU cabe no tick? | P99 do tick com FoW ≤ 4,69 ms; FoW não perde mais ticks que o global |
@@ -35,7 +35,7 @@ cliente Unity (C#)   ──UDP──▶                                         
 - **Protocolo** (`protocol/`): UDP próprio, binário little-endian com tamanho exato por tipo de pacote e 33 vetores de teste. Python e C# o implementam só a partir da especificação.
 - **Agentes** (`tools/agents/`): clientes headless que reproduzem traços de comandos determinísticos, com self-prediction, e podem injetar os ataques A1–A7, A9 e A10. O A8 (ESP) é medido pelo oráculo de confidencialidade.
 - **Oráculos** (`oracles/`): verificadores independentes do servidor. Não compartilham código com ele, só a especificação, o mapa e os logs.
-  - `integrity.py` confere as 7 invariantes cinemáticas.
+  - `integrity.py` confere as 7 invariantes cinemáticas e, com `-combat` (D31), a cadência (8) e o resultado de cada disparo por line trace (9).
   - `confidentiality.py` confere vazamentos, omissão indevida e atraso de exposição.
 - **Cliente Unity** (`client/`): Unity 6. Predição e reconciliação, interpolação, modo replay de traço e medição de latência input-to-display. O núcleo em C# puro é testado fora do Editor.
 - **Bancada** (`bench/`, `tools/orchestrator/`): duas versões.

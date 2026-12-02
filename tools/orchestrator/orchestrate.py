@@ -14,7 +14,9 @@ A especificação (JSON) define a bancada e as células:
                 "map": "arena", "attack": null}]}
 
 Tratamentos: "global" (estado global), "fow" (filtro com 10 pontos e envelope)
-e "fow3" (sensibilidade: 3 pontos, sem envelope).
+e "fow3" (sensibilidade: 3 pontos, sem envelope). "combat": true numa célula
+liga o registro de disparos no servidor (-combat, D31); o id da execução
+ganha o sufixo "_cb".
 
 Margem θ_m por perfil: "margins": {"P1": 15, ...} na especificação, ou
 {"file": "<caminho a partir da raiz>"} com o margens.json escrito por
@@ -263,14 +265,18 @@ def expand(spec):
             att = cell.get("attack")
             mp = cell.get("map", "arena")
             mag = cell.get("attack_mag")
+            cb = bool(cell.get("combat"))
             for v in (variants if t == "fow" else [None]):
                 rid = f"{t}_n{a}_{p}_s{s}_{mp}" + (f"_{att}" if att else "") + (f"x{mag:g}" if mag is not None else "")
+                if cb:
+                    rid += "_cb"
                 if v:
                     rid += "".join(f"_{k[0]}{v[k]:g}" for k in ("margin", "tau_ms") if k in v)
                 if telem != "full":
                     rid += "_tmin"
                 runs.append({"id": rid, "treatment": t, "agents": a, "profile": p, "seed": s, "map": mp,
-                             "attack": att, "attack_mag": cell.get("attack_mag"), "fow": v, "telemetry": telem})
+                             "attack": att, "attack_mag": cell.get("attack_mag"), "fow": v, "telemetry": telem,
+                             "combat": cb})
     ids = [r["id"] for r in runs]
     if len(set(ids)) != len(ids):
         raise SystemExit("execuções repetidas na especificação")
@@ -378,6 +384,8 @@ def verify(rundir, run, ticks_expected):
         return False, f"{len(s['players'])} jogadores, esperado {run['agents']}"
     if s["ticks"] < ticks_expected:
         return False, f"{s['ticks']} ticks, esperado ≥ {ticks_expected}"
+    if bool(run.get("combat")) != (s.get("combat") is not None):
+        return False, "combate do servidor diferente do pedido (imagem do servidor desatualizada?)"
     if not a.get("send_valid"):
         return False, f"gerador de carga saturado (P99 do período {a.get('send_interval_p99_ms')} ms)"
     serr = sum(x.get("send_errors", 0) for x in a.get("per_agent", []))
@@ -406,6 +414,8 @@ def run_one(spec, outdir, run, net, server):
             extra += ["-margin", f"{margin:g}"]
     if run.get("telemetry", "full") != "full":
         extra += ["-telemetry", run["telemetry"]]
+    if run.get("combat"):
+        extra += ["-combat"]
     addr = server.start(rundir, trace, mapfile, run["treatment"], port, extra)
     time.sleep(0.3)
     # 2. Rede do perfil (semente da perda = semente do traço: pares FoW × global veem a mesma perda).

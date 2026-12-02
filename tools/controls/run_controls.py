@@ -2,7 +2,8 @@
 
 Uso: python3 -I tools/controls/run_controls.py <pasta de saída> [-j 4] [--ticks 640] [--so A3,A7]
 
-Para cada uma das 18 variantes da Tabela 3.1 (as 17 de A1–A7, A9 e A10, e o A8):
+Para cada uma das 23 variantes da Tabela 3.1 (as 17 de A1–A7, A9 e A10, o A8
+e as 5 do combate, A11 e A12, com o servidor em -combat; D31):
 - controle: bin/server_controle com a defesa correspondente desativada; o
   oráculo de integridade tem de acusar a invariante exigida. Para A8, o
   controle é o servidor oficial sem -fow (estado global), e quem acusa é o
@@ -38,7 +39,12 @@ VARIANTS = [
     ("A9", [None], "limite-angular", 6),
     ("A10", [None], "apoio-salto", 7),
     ("A8", [None], None, "vazamento"),
+    # Combate (D31): intervalo do atacante em ticks; A12 1 = alvo não
+    # recebido, 2 = alvo fora da mira.
+    ("A11", [6, 3, 1], "cadencia", 8),
+    ("A12", [1, 2], "acerto-servidor", 9),
 ]
+COMBAT = {"A11", "A12"}
 
 
 def bin_(name):
@@ -56,6 +62,8 @@ def run_one(out, trace, attack, mag, defense, control, port):
         srv += ["-disable", defense]
     if not (control and attack == "A8"):
         srv += ["-fow"]
+    if attack in COMBAT:
+        srv += ["-combat"]
     ag = [bin_("agents"), "-server", f"127.0.0.1:{port}", "-trace", trace, "-map", MAP, "-log", d,
           "-attack", attack, "-attacker", "0"]
     if mag is not None:

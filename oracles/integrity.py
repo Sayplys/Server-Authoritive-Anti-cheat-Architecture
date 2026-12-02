@@ -1,8 +1,8 @@
-"""Oráculo de integridade: audita as 7 invariantes em cada passo do servidor.
+"""Oráculo de integridade: audita as 9 invariantes em cada passo do servidor.
 
 Uso: python3 -I oracles/integrity.py <pasta da execução> <mapa.json> [--json saída]
 
-Lê só o log autoritativo (server.log.bin, tipo 1, protocol/LOGS.md) e o mapa
+Lê só o log autoritativo (server.log.bin, tipos 1 e 7, protocol/LOGS.md) e o mapa
 JSON, sem código do servidor (METODOLOGIA.md, 3.4.2; decisão D9). Os
 parâmetros vêm da metodologia (3.3.2), não do servidor; o resumo da execução
 só é conferido contra eles.
@@ -21,6 +21,16 @@ Invariantes, avaliadas por jogador, na ordem dos registros:
 7 vertical      vy só sobe com apoio sob o jogador e até o impulso de
                 salto; vy não cai mais rápido que a gravidade; a altura só
                 sobe com velocidade vertical positiva
+8 cadência      no máximo um disparo a cada 7 ticks por jogador (600/min a
+                64 Hz, arredondado para cima; D31)
+9 acerto        o resultado de cada disparo (o jogador atingido, ou nenhum)
+                é o do line trace refeito aqui: do olho (1,6 m) na direção do
+                yaw e do pitch aplicados no tick, contra os cilindros dos
+                outros jogadores no mesmo tick; uma caixa antes do primeiro
+                jogador bloqueia (Lee e Chang, 2018, §3.5). Disparo cujo
+                resultado muda com raio, altura e caixas deslocados de ε =
+                1e-4 m é Caso de Fronteira: contado, não é violação (como na
+                D17). As invariantes 8 e 9 só existem com -combat (tipo 7).
 
 As transições (2, 6, 7) não se aplicam ao primeiro registro do jogador nem
 aos ticks de início de rodada (reposicionamento, bit 15). Tolerâncias: 1e-4 m
@@ -53,7 +63,12 @@ TOL_ANG = 1e-3
 TOL_VEL = 1e-4  # m/s
 
 NAMES = {1: "finitude", 2: "deslocamento", 3: "colisão", 4: "comandos por tick",
-         5: "sequência", 6: "rotação", 7: "dinâmica vertical"}
+         5: "sequência", 6: "rotação", 7: "dinâmica vertical", 8: "cadência", 9: "acerto"}
+
+# Combate (D31): cadência de 600 disparos/min (Liu et al., 2021, Tabela 1) em
+# ticks inteiros, olho do avatar (3.3.2).
+CADENCE_TICKS = math.ceil(60 / 600 * HZ)
+EYE = 1.6
 
 F_NULL = 1 << 0
 F_ROUND = 1 << 15
@@ -124,6 +139,7 @@ class Map:
 
 
 def records(path):
+    """Registros tipo 1 (PlayerTick) e 7 (Shot), na ordem do log."""
     b = open(path, "rb").read()
     if b[:4] != b"FWLG":
         raise SystemExit("não é um log FWLG")
@@ -132,6 +148,12 @@ def records(path):
         kind, n = b[off], struct.unpack_from("<H", b, off + 1)[0]
         body = b[off + 3: off + 3 + n]
         off += 3 + n
+        if kind == 7:
+            if n != 16:
+                raise SystemExit(f"Shot com {n} B (esperado 16)")
+            tick, shooter, target, flags = struct.unpack_from("<IBBB", body, 0)
+            yield dict(kind=7, tick=tick, player=shooter, target=target, flags=flags, seq=0)
+            continue
         if kind != 1:
             continue
         if n != 79:
@@ -139,8 +161,90 @@ def records(path):
         tick, player, flags, seq, mx, mz, cyaw, cpitch, buttons = struct.unpack_from("<IBHIffffB", body, 0)
         x, y, z, vy, yaw, pitch = struct.unpack_from("<dddddd", body, 28)
         rnd = struct.unpack_from("<H", body, 76)[0]
-        yield dict(tick=tick, player=player, flags=flags, seq=seq, cmd=(mx, mz, cyaw, cpitch), buttons=buttons,
+        yield dict(kind=1, tick=tick, player=player, flags=flags, seq=seq, cmd=(mx, mz, cyaw, cpitch), buttons=buttons,
                    x=x, y=y, z=z, vy=vy, yaw=yaw, pitch=pitch, round=rnd)
+
+
+# ------------------------------------------------------------------ combate
+
+def aim(yaw, pitch):
+    """Vetor unitário da mira: yaw 0 = +Z, 90 = +X; pitch positivo para cima."""
+    ry, rp = math.radians(yaw), math.radians(pitch)
+    return (math.cos(rp) * math.sin(ry), math.sin(rp), math.cos(rp) * math.cos(ry))
+
+
+def ray_cylinder(o, d, base, r, h):
+    """Menor t ≥ 0 em que o raio o + t·d entra no cilindro vertical (base,
+    raio r, altura h), ou None. Tangência não conta."""
+    t0, t1 = -math.inf, math.inf
+    ox, oz = o[0] - base[0], o[2] - base[2]
+    a = d[0] * d[0] + d[2] * d[2]
+    if a < 1e-18:
+        if ox * ox + oz * oz >= r * r:
+            return None
+    else:
+        b = ox * d[0] + oz * d[2]
+        disc = b * b - a * (ox * ox + oz * oz - r * r)
+        if disc <= 0:
+            return None
+        s = math.sqrt(disc)
+        t0, t1 = (-b - s) / a, (-b + s) / a
+    y0, y1 = base[1] - o[1], base[1] + h - o[1]
+    if abs(d[1]) < 1e-18:
+        if y0 >= 0 or y1 <= 0:
+            return None
+    else:
+        s0, s1 = sorted((y0 / d[1], y1 / d[1]))
+        t0, t1 = max(t0, s0), min(t1, s1)
+    if t0 >= t1 or t1 <= 0:
+        return None
+    return max(t0, 0.0)
+
+
+def segment_box(a, b, lo, hi):
+    """O segmento a→b atravessa o interior da caixa (tocar não conta)."""
+    t0, t1 = 0.0, 1.0
+    for i in range(3):
+        o, d = a[i], b[i] - a[i]
+        if d == 0:
+            if o <= lo[i] or o >= hi[i]:
+                return False
+            continue
+        ta, tb = (lo[i] - o) / d, (hi[i] - o) / d
+        if ta > tb:
+            ta, tb = tb, ta
+        t0, t1 = max(t0, ta), min(t1, tb)
+        if t0 >= t1:
+            return False
+    return True
+
+
+def shot_result(boxes, eye, d, bodies, shooter, ec=0.0, eb=0.0):
+    """Primeiro jogador atingido (ou None), a distância e a do segundo; ec
+    desloca o raio e a altura dos cilindros e eb as faces das caixas (> 0
+    infla, < 0 encolhe)."""
+    best, bt, second = None, math.inf, math.inf
+    for pid, base in bodies.items():
+        if pid == shooter:
+            continue
+        t = ray_cylinder(eye, d, (base[0], base[1] - ec, base[2]), R + ec, H + 2 * ec)
+        if t is None:
+            continue
+        if t < bt:
+            best, bt, second = pid, t, bt
+        elif t < second:
+            second = t
+    if best is None:
+        return None, math.inf, second
+    end = tuple(eye[i] + d[i] * bt for i in range(3))
+    lo_s = tuple(min(eye[i], end[i]) for i in range(3))
+    hi_s = tuple(max(eye[i], end[i]) for i in range(3))
+    for lo, hi in boxes:
+        if any(hi[i] + eb < lo_s[i] or lo[i] - eb > hi_s[i] for i in range(3)):
+            continue
+        if segment_box(eye, end, tuple(v - eb for v in lo), tuple(v + eb for v in hi)):
+            return None, math.inf, second
+    return best, bt, second
 
 
 class Audit:
@@ -150,6 +254,43 @@ class Audit:
         self.players = defaultdict(set)
         self.examples = defaultdict(list)
         self.steps = 0
+        # Cobertura do combate (relatada, não é critério): disparos auditados,
+        # acertos em oponente e em aliado, erros e Casos de Fronteira.
+        self.shots = defaultdict(int)
+
+    def shot(self, r, pose, last_shot):
+        """Invariantes 8 e 9 para um disparo registrado (tipo 7)."""
+        p, tick = r["player"], r["tick"]
+        self.shots["shots"] += 1
+        # 8. Cadência.
+        if p in last_shot and tick - last_shot[p] < CADENCE_TICKS:
+            self.violation(8, r, f"disparo {tick - last_shot[p]} ticks depois do anterior (mínimo {CADENCE_TICKS})")
+        last_shot[p] = tick
+        # 9. Acerto: estado de todos os jogadores no próprio tick.
+        bodies = {q: (s["x"], s["y"], s["z"]) for q, s in pose.items() if s["tick"] == tick}
+        me = pose.get(p)
+        if me is None or me["tick"] != tick or not finite(*bodies.get(p, (math.nan,))):
+            self.violation(9, r, "disparo sem o estado do atirador no tick")
+            return
+        bodies = {q: b for q, b in bodies.items() if finite(*b)}
+        eye = (me["x"], me["y"] + EYE, me["z"])
+        d = aim(me["yaw"], me["pitch"])
+        want, t, second = shot_result(self.m.boxes, eye, d, bodies, p)
+        got = None if r["target"] == 255 else r["target"]
+        edge = second - t < TOL_POS or any(
+            shot_result(self.m.boxes, eye, d, bodies, p, ec, eb)[0] != want
+            for ec in (TOL_POS, -TOL_POS) for eb in (TOL_POS, -TOL_POS))
+        if edge:
+            self.shots["boundary"] += 1
+        if want is None:
+            self.shots["miss"] += 1
+        elif want % 2 == p % 2:
+            self.shots["ally"] += 1
+        else:
+            self.shots["hit"] += 1
+        if got != want and not edge:
+            self.violation(9, r, f"servidor registrou {'nenhum' if got is None else got}, "
+                                 f"line trace dá {'nenhum' if want is None else f'{want} a {t:.3f} m'}")
 
     def violation(self, inv, r, detail):
         self.count[inv] += 1
@@ -162,7 +303,12 @@ class Audit:
         prev = {}
         last_seq = {}
         per_tick = defaultdict(int)
+        pose, last_shot = {}, {}
         for r in records(path):
+            if r["kind"] == 7:
+                self.shot(r, pose, last_shot)
+                continue
+            pose[r["player"]] = r
             self.steps += 1
             p = r["player"]
             key = (r["tick"], p)
@@ -248,6 +394,8 @@ class Audit:
             "violations": {str(i): self.count.get(i, 0) for i in NAMES},
             "players": {str(i): sorted(self.players.get(i, ())) for i in NAMES},
             "examples": {str(i): self.examples.get(i, []) for i in NAMES},
+            "combat": {k: self.shots.get(k, 0) for k in ("shots", "hit", "ally", "miss", "boundary")}
+            if self.shots else None,
             "ok": not self.count,
         }
 
@@ -276,6 +424,10 @@ def main(argv):
     out = out or run + "/integrity.json"
     json.dump(rep, open(out, "w"), indent=2, ensure_ascii=False)
     print(f"passos auditados: {rep['steps']}")
+    if rep["combat"]:
+        c = rep["combat"]
+        print(f"disparos auditados: {c['shots']} ({c['hit']} em oponente, {c['ally']} em aliado, "
+              f"{c['miss']} sem jogador; {c['boundary']} Casos de Fronteira)")
     for i, name in NAMES.items():
         n = rep["violations"][str(i)]
         print(f"{'ok    ' if n == 0 else 'VIOLA '}{i} {name}: {n}" +

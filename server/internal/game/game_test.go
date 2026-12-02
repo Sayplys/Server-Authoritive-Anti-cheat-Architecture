@@ -102,6 +102,7 @@ func readLog(t *testing.T, path string) []rec {
 	sizes := map[uint8]int{
 		telemetry.KindPlayerTick: telemetry.PlayerTickSize, telemetry.KindTickTiming: telemetry.TickTimingSize,
 		telemetry.KindReject: telemetry.RejectSize, telemetry.KindPush: telemetry.PushSize,
+		telemetry.KindShot: telemetry.ShotSize, telemetry.KindCombat: telemetry.CombatSize,
 	}
 	var out []rec
 	for off := 8; off < len(b); {

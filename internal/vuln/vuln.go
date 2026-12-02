@@ -23,6 +23,8 @@ const (
 	Sanitize                   // A7: rejeição de valores não finitos e fora do domínio
 	AngLimit                   // A9: limite angular ω_max·Δt
 	JumpSupport                // A10: impulso vertical só com apoio
+	Cadence                    // A11: no máximo um disparo a cada IntervalTicks (D31)
+	HitCheck                   // A12: acerto pelo line trace; aceita o alvo do cliente (u_k^vuln de 34 B)
 	count
 )
 
@@ -30,4 +32,5 @@ const (
 var Names = [count]string{
 	"passo-fixo", "posicao", "normalizacao", "limite-comandos", "colisao",
 	"sequencia", "sanitizacao", "limite-angular", "apoio-salto",
+	"cadencia", "acerto-servidor",
 }

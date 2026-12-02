@@ -79,7 +79,7 @@ Com `-trace`, o servidor espera os agentes do traço entrarem, roda a duração 
 
 ```sh
 python3 -I analysis/check_run.py runs/exemplo/run runs/exemplo/n4_s1.trace   # integridade dos dados e C1/C5
-python3 -I oracles/integrity.py runs/exemplo/run maps/arena.json              # H1: 7 invariantes
+python3 -I oracles/integrity.py runs/exemplo/run maps/arena.json              # H1: 7 invariantes (9 com -combat)
 python3 -I oracles/confidentiality.py runs/exemplo/run maps/arena.json        # H2: vazamentos, omissão, atraso
 python3 -I tools/replay/replay.py runs/exemplo/run maps/arena.json runs/exemplo/replay.html
 python3 tools/mapview/mapview.py maps/arena.json runs/mapa.svg                # o mapa, visto de cima

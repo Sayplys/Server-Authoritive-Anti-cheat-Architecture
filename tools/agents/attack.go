@@ -9,6 +9,7 @@ import (
 
 	"fpsac/internal/proto"
 	"fpsac/internal/sim"
+	"fpsac/internal/snapview"
 	"fpsac/internal/trace"
 )
 
@@ -30,6 +31,13 @@ import (
 //	A9  varredura de yaw (°/s): 1440 = 2·ω_max
 //	A8  ESP por tráfego: lê dos snapshots as posições dos oponentes (passivo)
 //	A10 salto pedido em todo tick (salto aéreo)
+//	A11 disparo a cada Mag ticks (cadência; D31): 6, 3, 1 = 1,07×, 2,1× e
+//	    6,4× os 600 disparos/min (intervalo de 7 ticks no servidor)
+//	A12 acerto declarado pelo cliente (u_k^vuln de 34 B, D31): dispara só
+//	    quando declara um alvo. Mag 1 = um oponente que o último snapshot não
+//	    trouxe (filtrado, oculto); Mag 2 = o oponente recebido mais afastado
+//	    da mira (silent aim: o oráculo acusa quando a mira não o atinge). Sem
+//	    candidato no tick, vai o comando de 33 B sem o botão de disparo.
 type attack struct {
 	ID       string
 	Mag      float64
@@ -41,17 +49,21 @@ type attack struct {
 	sweepYaw float64
 
 	mu      sync.Mutex
-	authPos [3]float64 // última posição autoritativa recebida (A4)
+	authPos [3]float64 // última posição autoritativa recebida (A4, A12)
+	// A12: oponentes com posição no último snapshot reconstruído.
+	known  [proto.MaxEntities + 1]bool
+	enePos [proto.MaxEntities + 1][2]float64 // x, z
 }
 
 var defaultMag = map[string]float64{
 	"A1": 2, "A8": 0, "A2": 1.5, "A3": 5, "A4": 2, "A5": 0, "A6": 4, "A7": 0, "A9": 1440, "A10": 0,
+	"A11": 1, "A12": 1,
 }
 
 func newAttack(id, mag string, player int, tr *trace.Trace, hz int) (*attack, error) {
 	def, ok := defaultMag[id]
 	if !ok {
-		return nil, fmt.Errorf("ataque %q desconhecido (A1–A10)", id)
+		return nil, fmt.Errorf("ataque %q desconhecido (A1–A12)", id)
 	}
 	a := &attack{ID: id, Mag: def, Player: player, tr: tr, hz: hz}
 	if mag != "" {
@@ -63,6 +75,12 @@ func newAttack(id, mag string, player int, tr *trace.Trace, hz int) (*attack, er
 	}
 	if id == "A3" && (a.Mag < 1 || a.Mag != math.Trunc(a.Mag)) {
 		return nil, fmt.Errorf("A3: magnitude é um número inteiro de comandos por tick")
+	}
+	if id == "A11" && (a.Mag < 1 || a.Mag != math.Trunc(a.Mag)) {
+		return nil, fmt.Errorf("A11: magnitude é o intervalo entre disparos, em ticks inteiros")
+	}
+	if id == "A12" && a.Mag != 1 && a.Mag != 2 {
+		return nil, fmt.Errorf("A12: magnitude 1 (alvo não recebido) ou 2 (alvo fora da mira)")
 	}
 	if player < 0 || player >= tr.Agents {
 		return nil, fmt.Errorf("atacante %d fora de 0..%d", player, tr.Agents-1)
@@ -82,6 +100,48 @@ func (a *attack) setAuth(x, y, z float64) {
 	a.mu.Lock()
 	a.authPos = [3]float64{x, y, z}
 	a.mu.Unlock()
+}
+
+// setView guarda, do snapshot reconstruído do atacante, os oponentes com
+// posição (A12).
+func (a *attack) setView(v *snapview.View) {
+	a.mu.Lock()
+	for id := range v.Ents {
+		e := &v.Ents[id]
+		a.known[id] = e.Spatial && id%2 != a.Player%2
+		if a.known[id] {
+			a.enePos[id] = [2]float64{proto.DequantPos(e.X), proto.DequantPos(e.Z)}
+		}
+	}
+	a.mu.Unlock()
+}
+
+// claim escolhe o oponente declarado no A12, ou false se não há candidato.
+func (a *attack) claim(yaw float64) (uint8, bool) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	best, bestOff := -1, 0.0
+	for id := 0; id < a.tr.Agents; id++ {
+		if id%2 == a.Player%2 {
+			continue
+		}
+		switch a.Mag {
+		case 1:
+			if !a.known[id] {
+				return uint8(id), true
+			}
+		case 2:
+			if !a.known[id] {
+				continue
+			}
+			dx, dz := a.enePos[id][0]-a.authPos[0], a.enePos[id][1]-a.authPos[2]
+			bearing := math.Atan2(dx, dz) * 180 / math.Pi
+			if off := math.Abs(sim.AngleDelta(yaw, sim.WrapYaw(bearing))); best < 0 || off > bestOff {
+				best, bestOff = id, off
+			}
+		}
+	}
+	return uint8(best), best >= 0
 }
 
 func appendF32(b []byte, v float64) []byte {
@@ -161,6 +221,20 @@ func (a *attack) packets(tick int, c trace.Cmd) (pkts [][]byte, seqs []uint32) {
 	case "A10":
 		cmd.Buttons |= proto.ButtonJump
 		one(cmd, nil)
+	case "A11": // disparo a cada Mag ticks, e só neles
+		cmd.Buttons &^= proto.ButtonFire
+		if tick%int(a.Mag) == 0 {
+			cmd.Buttons |= proto.ButtonFire
+		}
+		one(cmd, nil)
+	case "A12": // disparo só com o alvo declarado (34 B)
+		if id, ok := a.claim(float64(cmd.Yaw)); ok {
+			cmd.Buttons |= proto.ButtonFire
+			one(cmd, func(b []byte) []byte { return append(b, id) })
+		} else {
+			cmd.Buttons &^= proto.ButtonFire
+			one(cmd, nil)
+		}
 	}
 	return pkts, seqs
 }

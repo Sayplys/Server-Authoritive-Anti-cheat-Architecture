@@ -59,7 +59,7 @@ Decisões de origem: D1 (UDP próprio), D2 (`float64` na simulação), D3 (biná
 | 20 | `m_z` | f32 | Eixo de movimento Z |
 | 24 | `yaw` | f32 | Graus |
 | 28 | `pitch` | f32 | Graus |
-| 32 | `buttons` | u8 | bit 0 = salto; bit 1 = disparo; bits 2–7 = 0 |
+| 32 | `buttons` | u8 | bit 0 = salto; bit 1 = disparo (processado só com `-combat`, D31); bits 2–7 = 0 |
 
 **Validação na desserialização** (sem estado):
 
@@ -155,9 +155,10 @@ Toda rejeição gera um contador com o código acima; o pacote não altera o est
 
 ## 6. `u_k^vuln`: comando dos binários de controle
 
-Formato que **só** o binário de controle (`-tags vulnerable`, `internal/vuln`) aceita, e só com a defesa correspondente desativada. O servidor oficial o rejeita com `LEN`, como qualquer pacote de tamanho diferente de 33 B (A1, A4). Os 33 primeiros bytes são um CMD normal (seção 3.3), validado como tal.
+Formato que **só** o binário de controle (`-tags vulnerable`, `internal/vuln`) aceita, e só com a defesa correspondente desativada. O servidor oficial o rejeita com `LEN`, como qualquer pacote de tamanho diferente de 33 B (A1, A4, A12). Os 33 primeiros bytes são um CMD normal (seção 3.3), validado como tal.
 
 | Tamanho | Campo a mais (offset 33) | Defesa desativada | Efeito no controle |
 |---|---|---|---|
 | 37 B | `dt` f32 (s) | `passo-fixo` | O passo usa o `dt` do cliente (A1) |
 | 45 B | `x`, `y`, `z` 3 × f32 (m) | `posicao` | A posição do jogador vira a do cliente antes do passo (A4) |
+| 34 B | `alvo` u8 (id; 255 = nenhum) | `acerto-servidor` | Com `-combat`, o disparo do tick registra o alvo do cliente em vez do line trace (A12, D31) |

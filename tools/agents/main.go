@@ -243,6 +243,9 @@ func (r *runner) read(a *agent, wg *sync.WaitGroup) {
 			a.ackSnap.Store(s.Tick)
 		}
 		if v.Tick != 0 && r.atk != nil && r.atk.Player == a.id {
+			if r.atk.ID == "A12" {
+				r.atk.setView(v)
+			}
 			for id := range v.Ents {
 				if e := &v.Ents[id]; e.Spatial && id%2 != a.id%2 {
 					a.espSum++
@@ -390,7 +393,7 @@ func main() {
 	traceFile := flag.String("trace", "", "traço")
 	mapFile := flag.String("map", "maps/arena.json", "mapa (para a self-prediction)")
 	logDir := flag.String("log", "run", "pasta dos logs")
-	atkID := flag.String("attack", "", "ataque injetado no atacante: A1–A7, A9, A10 (vazio = nenhum)")
+	atkID := flag.String("attack", "", "ataque injetado no atacante: A1–A12 (vazio = nenhum)")
 	atkMag := flag.String("mag", "", "magnitude do ataque (vazio = padrão, ver attack.go)")
 	atkPlayer := flag.Int("attacker", 0, "id do agente atacante")
 	external := flag.Int("external", -1, "id do traço reproduzido por um cliente externo (Unity), que entra antes; -1 = nenhum")

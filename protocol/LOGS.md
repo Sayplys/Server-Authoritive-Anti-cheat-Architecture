@@ -6,9 +6,9 @@ Logs binários gravados pelo servidor a cada execução (decisão D4), lidos pel
 
 | Arquivo | Conteúdo |
 |---|---|
-| `server.log.bin` | Registros autoritativos (tipos 1–4; tipo 6 no modo FoW) |
+| `server.log.bin` | Registros autoritativos (tipos 1–4; tipo 6 no modo FoW; tipos 7 e 8 com `-combat`) |
 | `send.log.bin` | Log de envio: cada datagrama enviado, antes do emulador (tipo 5) |
-| `summary.json` | Configuração da execução e contadores finais; no binário de controle, `disabled_defenses` lista as defesas desativadas; no modo FoW, `fow` traz FOV, θ_m, τ, pontos, raios lançados e pares por estado; com `-sentinel`, `sentinel_ids`; por jogador, snapshots completos e delta e bytes de carga |
+| `summary.json` | Configuração da execução e contadores finais; no binário de controle, `disabled_defenses` lista as defesas desativadas; no modo FoW, `fow` traz FOV, θ_m, τ, pontos, raios lançados e pares por estado; com `-sentinel`, `sentinel_ids`; com `-combat` (D31), `combat` traz o intervalo da cadência em ticks e os totais de disparos, acertos em oponente e ticks com o botão de disparo dentro do intervalo (`fire_held`); por jogador, snapshots completos e delta, bytes de carga e, com `-combat`, `shots`, `hits` e `fire_held` |
 
 Os dois `.bin` começam com um cabeçalho de 8 B: `"FWLG"` (4 B), versão `u16` = 1, reservado `u16` = 0.
 
@@ -53,7 +53,7 @@ Um por tick.
 | 4 | `scheduled_ns` | i64 | Início nominal: `tick · 15.625.000` |
 | 12 | `start_ns` | i64 | Início real |
 | 20 | `recv_ns` | u32 | Etapa de recepção e desserialização |
-| 24 | `sim_ns` | u32 | Buffer de entrada + simulação (segurança) |
+| 24 | `sim_ns` | u32 | Buffer de entrada + simulação (segurança); com `-combat`, inclui os disparos (tipo 8) |
 | 28 | `fow_ns` | u32 | Filtro de visibilidade (0 no modo global) |
 | 32 | `send_ns` | u32 | Montagem, serialização e envio dos snapshots |
 | 36 | `flags` | u32 | bit 0 = tick atrasado (C4) |
@@ -112,6 +112,32 @@ Um por observador por tick, depois do filtro de visibilidade.
 
 Estados (Tabela 3.2): 0 Visível · 1 Exposição por margem · 2 Exposição por envelope · 3 Estritamente ocluso · 4 Fora do campo · 5 Aliado (sempre enviado, sem consulta) · 255 o próprio observador ou id sem jogador. Os estados 0, 1, 2 e 5 recebem `POS` e `ROT`; 3 e 4 só `META` e, na transição, `DESPAWN`. O oráculo de confidencialidade confere esta coerência contra o log de envio.
 
+## Tipo 7 — Shot (16 B, com `-combat`)
+
+Um por disparo registrado, depois da simulação de todos os jogadores no tick (D31). O jogador dispara se algum comando aplicado no tick tem o bit 1 de `buttons` e se passaram pelo menos `interval_ticks` (7 a 600 disparos/min) desde o disparo anterior dele. O resultado é o line trace do olho (`y + 1,6`) na direção do yaw e do pitch aplicados (tipo 1 do mesmo tick; yaw 0 = +Z, 90 = +X, pitch positivo para cima) contra os cilindros dos outros jogadores no mesmo tick: o primeiro atingido, de qualquer time, recebe o tiro, e uma caixa antes dele o bloqueia. Sem compensação de latência e sem dano.
+
+| Offset | Campo | Tipo | Descrição |
+|---|---|---|---|
+| 0 | `tick` | u32 | |
+| 4 | `shooter` | u8 | |
+| 5 | `target` | u8 | Jogador atingido; 255 = nenhum |
+| 6 | `flags` | u8 | bit 0 = alvo enviado pelo cliente (binário de controle, `acerto-servidor` desativado, A12) · bit 1 = alvo do time do atirador |
+| 7 | `reserved` | u8 | 0 |
+| 8 | `dist` | f64 | Distância do olho à entrada no cilindro (m); +∞ sem alvo; NaN com o bit 0 |
+
+O oráculo de integridade refaz o line trace pelo tipo 1 e audita as invariantes 8 (cadência) e 9 (resultado).
+
+## Tipo 8 — Combat (12 B, com `-combat`)
+
+Um por tick: o tempo da etapa de combate, já contado em `sim_ns` do tipo 2 (e, portanto, no C1).
+
+| Offset | Campo | Tipo | Descrição |
+|---|---|---|---|
+| 0 | `tick` | u32 | |
+| 4 | `combat_ns` | u32 | Duração da etapa de combate |
+| 8 | `shots` | u16 | Disparos registrados no tick |
+| 10 | `reserved` | u16 | 0 |
+
 ---
 
 # Log dos agentes — v1
@@ -156,7 +182,7 @@ Um por tick do agendador de envio (todos os agentes enviam no mesmo tick).
 | 4 | `scheduled_ns` | i64 | Instante nominal |
 | 12 | `start_ns` | i64 | Instante real do primeiro envio |
 
-`agents.json` traz, por agente, `delta_without_base` (deltas cuja base o agente não tinha; sem rede emulada, deve ser 0). Com um ataque injetado (`-attack`), traz `"attack": {"id", "mag", "player"}` (A8: também `esp_known_enemies_mean`, a média de oponentes com posição recebida por snapshot); o atacante usa seq próprios (A3 envia vários por tick) e reenvia pacotes sem seq novo (A6).
+`agents.json` traz, por agente, `delta_without_base` (deltas cuja base o agente não tinha; sem rede emulada, deve ser 0). Com um ataque injetado (`-attack`, A1–A12), traz `"attack": {"id", "mag", "player"}` (A8: também `esp_known_enemies_mean`, a média de oponentes com posição recebida por snapshot); o atacante usa seq próprios (A3 envia vários por tick) e reenvia pacotes sem seq novo (A6).
 
 Controle do gerador de carga: o P99 do intervalo entre `start_ns` consecutivos acima de 15,625 + 1 ms invalida a execução.
 

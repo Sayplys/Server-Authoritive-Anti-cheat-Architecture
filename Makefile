@@ -26,7 +26,7 @@ traces: build
 controls-bin:
 	go build -tags vulnerable -o bin/server_controle ./server/cmd/server
 
-# Controles positivos (18 variantes, A8 incluído) e servidor oficial com FoW sob os mesmos ataques (~2 min).
+# Controles positivos (23 variantes: A8 incluído, e A11 e A12 com -combat, D31) e servidor oficial com FoW sob os mesmos ataques (~3 min).
 controls: build controls-bin
 	python3 -I tools/controls/run_controls.py runs/controls
 

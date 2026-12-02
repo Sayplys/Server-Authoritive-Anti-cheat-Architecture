@@ -26,6 +26,7 @@ import (
 	"fpsac/internal/sim"
 	"fpsac/internal/snapview"
 	"fpsac/internal/vuln"
+	"fpsac/server/internal/combat"
 	"fpsac/server/internal/fow"
 	"fpsac/server/internal/input"
 	"fpsac/server/internal/telemetry"
@@ -59,6 +60,11 @@ type Config struct {
 	Sentinels map[uint8]bool
 	// Ready, se não for nil, recebe o endereço local depois do bind.
 	Ready chan<- netip.AddrPort
+	// Combat liga o registro de disparos (D31): line trace e cadência, sem
+	// dano nem compensação de latência. Desligado, o botão de disparo não tem
+	// efeito, como nas campanhas D e S.
+	Combat       bool
+	CombatParams combat.Params
 }
 
 // Spawn é uma posição e orientação de reposicionamento.
@@ -77,6 +83,8 @@ func DefaultConfig() Config {
 		Params:     sim.Default(),
 		FoWParams:  fow.Default(),
 		LogDir:     ".",
+
+		CombatParams: combat.Default(),
 	}
 }
 
@@ -89,6 +97,11 @@ type Counters struct {
 	JumpIgnored  uint64 `json:"jump_ignored"`
 	PitchClamped uint64 `json:"pitch_clamped"`
 	Rejects      uint64 `json:"rejects"`
+	// Combate (-combat): disparos registrados, acertos em oponentes e ticks
+	// com o botão pressionado dentro do intervalo da cadência.
+	Shots    uint64 `json:"shots,omitempty"`
+	Hits     uint64 `json:"hits,omitempty"`
+	FireHeld uint64 `json:"fire_held,omitempty"`
 }
 
 type session struct {
@@ -110,20 +123,30 @@ type session struct {
 	vel      geom.Vec3 // m/s, do último passo (envelope do FoW)
 	snaps    [2]uint64 // snapshots completos e delta
 	bytes    uint64    // bytes de carga enviados em snapshots
+
+	// Combate: tick do último disparo registrado (0 = nenhum), botão de
+	// disparo num comando aplicado neste tick e alvo enviado no u_k^vuln (A12).
+	lastShot uint32
+	fire     bool
+	claim    uint8
+	hasClaim bool
 }
 
 // cmdExt são os campos que o u_k^vuln acrescenta ao CMD (protocol/SPEC.md,
-// seção 6): dt (A1, 37 B) ou posição (A4, 45 B).
+// seção 6): dt (A1, 37 B), posição (A4, 45 B) ou alvo do disparo (A12, 34 B).
 type cmdExt struct {
-	dt     float64
-	pos    geom.Vec3
-	hasPos bool
+	dt       float64
+	pos      geom.Vec3
+	hasPos   bool
+	claim    uint8
+	hasClaim bool
 }
 
 // Tamanhos do u_k^vuln.
 const (
 	cmdVulnDT  = proto.CmdSize + 4
 	cmdVulnPos = proto.CmdSize + 12
+	cmdVulnHit = proto.CmdSize + 1
 )
 
 // decodeCmdVuln aceita o u_k^vuln quando a defesa correspondente está
@@ -137,6 +160,8 @@ func decodeCmdVuln(b []byte) (proto.Cmd, cmdExt, bool, error) {
 		e.dt = f(proto.CmdSize)
 	case len(b) == cmdVulnPos && vuln.Off(vuln.Position):
 		e.pos, e.hasPos = geom.Vec3{X: f(proto.CmdSize), Y: f(proto.CmdSize + 4), Z: f(proto.CmdSize + 8)}, true
+	case len(b) == cmdVulnHit && vuln.Off(vuln.HitCheck):
+		e.claim, e.hasClaim = b[proto.CmdSize], true
 	default:
 		return proto.Cmd{}, e, false, nil
 	}
@@ -177,6 +202,11 @@ type Server struct {
 	period   time.Duration
 	lastTick uint32
 	tickBase int64 // instante (ns desde t0) do tick 0
+
+	// Combate (-combat): índice das caixas para o line trace e os corpos do tick.
+	cix    *geom.Index
+	csc    *geom.Scratch
+	bodies []combat.Body
 }
 
 // New valida a configuração.
@@ -200,7 +230,15 @@ func New(cfg Config) (*Server, error) {
 		}
 		filter = fow.New(cfg.FoWParams, cfg.Params, cfg.Map)
 	}
+	var cix *geom.Index
+	if cfg.Combat {
+		if cfg.CombatParams.IntervalTicks == 0 {
+			return nil, errors.New("combate: intervalo de 0 ticks entre disparos")
+		}
+		cix = geom.NewIndex(cfg.Map, 2)
+	}
 	return &Server{
+		cix:      cix,
 		filter:   filter,
 		cfg:      cfg,
 		sessions: make(map[netip.AddrPort]*session),
@@ -383,11 +421,15 @@ func (s *Server) step(scheduled int64) {
 	s.drain(blk, sendBlk)
 	t1 := s.now()
 
-	// 2. Buffer de entrada e simulação.
+	// 2. Buffer de entrada e simulação; com -combat, os disparos do tick no
+	// estado já simulado (o tempo entra em sim_ns, logo no C1).
 	for _, ss := range s.byID {
 		if ss != nil {
 			s.simulate(ss, blk, newRound)
 		}
+	}
+	if s.cfg.Combat {
+		s.combat(blk)
 	}
 	t2 := s.now()
 
@@ -578,12 +620,18 @@ func (s *Server) apply(ss *session, blk *telemetry.Block, newRound bool, pop inp
 			Yaw: float64(c.Yaw), Pitch: float64(c.Pitch),
 			Jump: c.Buttons&proto.ButtonJump != 0,
 		}
+		if s.cfg.Combat && c.Buttons&proto.ButtonFire != 0 {
+			ss.fire = true
+		}
 		if vuln.Enabled {
 			if e, ok := ss.ext[c.Seq]; ok {
 				delete(ss.ext, c.Seq)
 				in.DT = e.dt
 				if e.hasPos {
 					ss.pl.Pos = e.pos // A4: posição do cliente aceita
+				}
+				if e.hasClaim {
+					ss.claim, ss.hasClaim = e.claim, true // A12: alvo do cliente
 				}
 			}
 		}
@@ -642,6 +690,63 @@ func (s *Server) apply(ss *session, blk *telemetry.Block, newRound bool, pop inp
 		X: ss.pl.Pos.X, Y: ss.pl.Pos.Y, Z: ss.pl.Pos.Z, VY: ss.pl.VY,
 		Yaw: ss.pl.Yaw, Pitch: ss.pl.Pitch, Round: s.round,
 	})
+}
+
+// combat registra os disparos do tick (D31), depois da simulação de todos os
+// jogadores: cada um que pediu disparo num comando aplicado, fora do
+// intervalo da cadência, atira do olho na direção do yaw e do pitch
+// aplicados, contra o estado do próprio tick (sem retrocesso).
+func (s *Server) combat(blk *telemetry.Block) {
+	start := s.now()
+	s.bodies = s.bodies[:0]
+	for _, ss := range s.byID {
+		if ss != nil {
+			s.bodies = append(s.bodies, combat.Body{ID: ss.id, Pos: ss.pl.Pos})
+		}
+	}
+	if s.csc == nil {
+		s.csc = s.cix.NewScratch()
+	}
+	pp := s.cfg.Params
+	cadence := !(vuln.Enabled && vuln.Off(vuln.Cadence))
+	var shots uint16
+	for _, ss := range s.byID {
+		if ss == nil {
+			continue
+		}
+		fire, claim, hasClaim := ss.fire, ss.claim, ss.hasClaim
+		ss.fire, ss.hasClaim = false, false
+		if !fire {
+			continue
+		}
+		if cadence && ss.lastShot != 0 && s.tick-ss.lastShot < s.cfg.CombatParams.IntervalTicks {
+			ss.c.FireHeld++
+			continue
+		}
+		ss.lastShot = s.tick
+		eye := geom.Vec3{X: ss.pl.Pos.X, Y: ss.pl.Pos.Y + pp.EyeH, Z: ss.pl.Pos.Z}
+		tgt, dist := combat.Trace(s.cix, s.csc, eye, combat.Dir(ss.pl.Yaw, ss.pl.Pitch), s.bodies, ss.id, pp.Avatar)
+		var flags uint8
+		if vuln.Enabled && hasClaim && vuln.Off(vuln.HitCheck) {
+			tgt, dist, flags = int(claim), math.NaN(), telemetry.ShotClaimed
+			if claim == 255 {
+				tgt = -1
+			}
+		}
+		target := uint8(255)
+		if tgt >= 0 {
+			target = uint8(tgt)
+			if target%2 == ss.id%2 {
+				flags |= telemetry.ShotAlly
+			} else {
+				ss.c.Hits++
+			}
+		}
+		ss.c.Shots++
+		shots++
+		blk.AddShot(s.tick, ss.id, target, flags, dist)
+	}
+	blk.AddCombat(s.tick, uint32(s.now()-start), shots)
 }
 
 func selfState(pl *sim.Player) proto.SelfState {
@@ -774,6 +879,15 @@ type summary struct {
 	Sentinels []uint8 `json:"sentinel_ids,omitempty"`
 	// Modo FoW: parâmetros, raios lançados e contagem de pares por estado.
 	FoW *fowSummary `json:"fow,omitempty"`
+	// Combate (-combat, D31): intervalo da cadência e totais.
+	Combat *combatSummary `json:"combat,omitempty"`
+}
+
+type combatSummary struct {
+	IntervalTicks uint32 `json:"interval_ticks"`
+	Shots         uint64 `json:"shots"`
+	Hits          uint64 `json:"hits"`
+	FireHeld      uint64 `json:"fire_held"`
 }
 
 type fowSummary struct {
@@ -809,6 +923,14 @@ func (s *Server) writeSummary(local netip.AddrPort) error {
 		sum.FoW = &fowSummary{FOV: p.FOV, Margin: p.Margin, Tau: p.Tau, Points: p.Points, Rays: s.filter.Rays, States: map[string]uint64{}}
 		for st, n := range s.visCount {
 			sum.FoW.States[fow.State(st).String()] = n
+		}
+	}
+	if s.cfg.Combat {
+		sum.Combat = &combatSummary{IntervalTicks: s.cfg.CombatParams.IntervalTicks}
+		for _, ss := range s.all {
+			sum.Combat.Shots += ss.c.Shots
+			sum.Combat.Hits += ss.c.Hits
+			sum.Combat.FireHeld += ss.c.FireHeld
 		}
 	}
 	for _, ss := range s.all {

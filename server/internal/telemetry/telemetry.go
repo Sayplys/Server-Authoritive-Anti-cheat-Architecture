@@ -23,6 +23,8 @@ const (
 	KindPush       uint8 = 4
 	KindSend       uint8 = 5
 	KindVisibility uint8 = 6
+	KindShot       uint8 = 7
+	KindCombat     uint8 = 8
 )
 
 // Tamanhos dos corpos de tamanho fixo.
@@ -32,6 +34,17 @@ const (
 	RejectSize     = 12
 	PushSize       = 22
 	SendFixedSize  = 13
+	ShotSize       = 16
+	CombatSize     = 12
+)
+
+// Bits de Shot.flags.
+const (
+	// ShotClaimed: o alvo veio do cliente (u_k^vuln), não do line trace; só
+	// no binário de controle com acerto-servidor desativado (A12).
+	ShotClaimed uint8 = 1 << iota
+	// ShotAlly: o primeiro jogador no caminho é do time do atirador.
+	ShotAlly
 )
 
 // Bits de PlayerTick.flags.
@@ -179,6 +192,32 @@ func (k *Block) AddVisibility(tick uint32, observer uint8, states []uint8) {
 	b = le.AppendUint32(b, tick)
 	b = append(b, observer, uint8(len(states)))
 	k.b = append(b, states...)
+}
+
+// AddShot acrescenta um registro tipo 7: um disparo registrado (modo
+// -combat). target = 255 se o raio não atinge nenhum jogador; dist = +Inf
+// nesse caso, e NaN quando o alvo veio do cliente.
+func (k *Block) AddShot(tick uint32, shooter, target, flags uint8, dist float64) {
+	if k.minimal {
+		return
+	}
+	b := k.frame(KindShot, ShotSize)
+	b = le.AppendUint32(b, tick)
+	b = append(b, shooter, target, flags, 0)
+	k.b = le.AppendUint64(b, math.Float64bits(dist))
+}
+
+// AddCombat acrescenta um registro tipo 8: o tempo da etapa de combate do
+// tick (já incluído em sim_ns do tipo 2) e o número de disparos registrados.
+func (k *Block) AddCombat(tick uint32, ns uint32, shots uint16) {
+	if k.minimal {
+		return
+	}
+	b := k.frame(KindCombat, CombatSize)
+	b = le.AppendUint32(b, tick)
+	b = le.AppendUint32(b, ns)
+	b = le.AppendUint16(b, shots)
+	k.b = append(b, 0, 0)
 }
 
 // Len devolve o tamanho acumulado.

@@ -7,7 +7,8 @@
 // Com -trace, o servidor espera todos os agentes do traço entrarem, roda
 // os ticks do traço (mais uma folga para os últimos comandos) e usa as
 // posições de início de cada rodada definidas nele. -fow liga o filtro de
-// visibilidade (sem recompilar); sem ele, o modo é o estado global.
+// visibilidade (sem recompilar); sem ele, o modo é o estado global. -combat
+// liga o registro de disparos (D31).
 //
 // Binário de controle (controles positivos, METODOLOGIA.md 3.4.4):
 //
@@ -31,6 +32,7 @@ import (
 	"fpsac/internal/mapdata"
 	"fpsac/internal/trace"
 	"fpsac/internal/vuln"
+	"fpsac/server/internal/combat"
 	"fpsac/server/internal/game"
 )
 
@@ -53,6 +55,8 @@ func main() {
 	ticks := flag.Uint("ticks", 0, "duração em ticks (0 = a do traço, ou até Ctrl+C)")
 	players := flag.Int("players", cfg.MaxPlayers, "máximo de jogadores (1..32)")
 	wait := flag.Int("wait", 0, "espera este número de jogadores antes do tick 1 (com -trace, o do traço)")
+	flag.BoolVar(&cfg.Combat, "combat", false, "liga o registro de disparos (D31): line trace e cadência, sem dano; desligado = botão de disparo sem efeito")
+	cadence := flag.Float64("cadence", 600, "combate: cadência em disparos por minuto (convertida no menor número inteiro de ticks que não a ultrapassa)")
 	sentinel := flag.String("sentinel", "", "ids com sentinela de 64 bits no lugar da posição enviada (ensaio de varredura de memória), ex.: 1,3")
 	if vuln.Enabled {
 		flag.Func("disable", "defesas a desativar, separadas por vírgula (só no binário de controle)", vuln.Disable)
@@ -62,6 +66,11 @@ func main() {
 		fmt.Fprintln(os.Stderr, vuln.Banner())
 	}
 	cfg.FoWParams.Tau = *tauMs / 1000
+	if *cadence <= 0 {
+		fmt.Fprintln(os.Stderr, "server: -cadence deve ser positiva")
+		os.Exit(2)
+	}
+	cfg.CombatParams.IntervalTicks = combat.IntervalFor(*cadence, cfg.Params.TickHz)
 	switch *telem {
 	case "full":
 	case "minimal":

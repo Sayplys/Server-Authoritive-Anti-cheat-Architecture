@@ -1,0 +1,39 @@
+{
+  "steps": 2624,
+  "violations": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 159,
+    "6": 0,
+    "7": 0
+  },
+  "players": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [
+      0
+    ],
+    "6": [],
+    "7": []
+  },
+  "examples": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [
+      "tick 9, jogador 0, seq 4: seq 4 depois de 6",
+      "tick 13, jogador 0, seq 8: seq 8 depois de 9",
+      "tick 17, jogador 0, seq 12: seq 12 depois de 13",
+      "tick 21, jogador 0, seq 16: seq 16 depois de 17",
+      "tick 25, jogador 0, seq 20: seq 20 depois de 21"
+    ],
+    "6": [],
+    "7": []
+  },
+  "ok": false
+}

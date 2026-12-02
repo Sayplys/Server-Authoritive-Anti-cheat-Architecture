@@ -1,0 +1,53 @@
+{
+  "run": {
+    "id": "fow_n16_P2a_s1001_arena_m90",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P2a",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": {
+      "margin": 90
+    },
+    "telemetry": "full"
+  },
+  "trace": "runs/piloto/traces/arena/n16_s1001.trace",
+  "spec": "piloto",
+  "env": {
+    "time": "2026-11-28T17:18:26-0300",
+    "cpu": "AMD Ryzen 5 9600X 6-Core Processor",
+    "kernel": "7.2.11-arch1-1",
+    "isolcpus": true,
+    "nohz_full": true,
+    "governor": {
+      "2": "performance",
+      "3": "performance",
+      "8": "performance",
+      "9": "performance"
+    },
+    "boost": "0",
+    "go": "go version go1.27.3-X:nodwarf5 linux/amd64",
+    "python": "3.14.8",
+    "docker": "29.9.2",
+    "git_commit": "6c7468c98352ca77d6d8699d92c59c015b81f639",
+    "git_dirty": false,
+    "spec": null,
+    "machine": {
+      "name": "ryzen5-9600x-arch",
+      "server_cpus": "2,3",
+      "server_smt_siblings": "8,9",
+      "agent_cpus": "0,1,4,5,6,7,10,11",
+      "gomaxprocs": 2,
+      "docker_memory": "2g",
+      "expect": {
+        "isolcpus": true,
+        "nohz_full": true,
+        "governor": "performance",
+        "boost": "0"
+      }
+    },
+    "deviations_from_D5": []
+  }
+}

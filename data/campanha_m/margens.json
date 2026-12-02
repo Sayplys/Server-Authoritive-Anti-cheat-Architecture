@@ -1,0 +1,31 @@
+{
+  "campaign": "campanha_m",
+  "margins": {
+    "P1": 15.0,
+    "P2a": 15.0,
+    "P2b": 15.0,
+    "P3": 90.0
+  },
+  "detail": {
+    "P1": {
+      "margin": 15.0,
+      "rule": "menor θ_m com todos os pares < 50 ms e sem vazamento",
+      "pairs": 5
+    },
+    "P2a": {
+      "margin": 15.0,
+      "rule": "menor θ_m com todos os pares < 50 ms e sem vazamento",
+      "pairs": 5
+    },
+    "P2b": {
+      "margin": 15.0,
+      "rule": "menor θ_m com todos os pares < 50 ms e sem vazamento",
+      "pairs": 5
+    },
+    "P3": {
+      "margin": 90.0,
+      "rule": "menor θ_m com todos os pares < 50 ms e sem vazamento",
+      "pairs": 5
+    }
+  }
+}

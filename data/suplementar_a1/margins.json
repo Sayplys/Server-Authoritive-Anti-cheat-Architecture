@@ -1,0 +1,7 @@
+{
+  "source": "runs/campanha_m/margens.json",
+  "margins": {
+    "P1": 15.0,
+    "P3": 90.0
+  }
+}

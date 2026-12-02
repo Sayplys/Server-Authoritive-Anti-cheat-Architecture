@@ -1,0 +1,666 @@
+{
+  "base_ms": 0.010635069666666653,
+  "n": 3000,
+  "profiles": {
+    "P1": {
+      "ok": true,
+      "rows": [
+        "subida: atraso 9.97 ms (nominal 10), σ 1.99 ms (nominal 2), perda 0.00% (nominal 0%) ok",
+        "descida: atraso 10.01 ms (nominal 10), σ 2.04 ms (nominal 2), perda 0.00% (nominal 0%) ok",
+        "RTT 19.99 ms (nominal 20) ok"
+      ],
+      "result": {
+        "Target": "172.17.0.2:7790",
+        "Packets": 3000,
+        "IntervalMs": 15.625,
+        "Up": {
+          "Sent": 3000,
+          "Received": 3000,
+          "Loss": 0,
+          "MeanMs": 9.985601971000003,
+          "StdMs": 1.985159498120735,
+          "P50Ms": 9.972061,
+          "P95Ms": 13.176525,
+          "MinMs": 2.016902,
+          "MaxMs": 20.984478
+        },
+        "Down": {
+          "Sent": 3000,
+          "Received": 3000,
+          "Loss": 0,
+          "MeanMs": 10.023376176000003,
+          "StdMs": 2.036077713528548,
+          "P50Ms": 9.972973,
+          "P95Ms": 13.326115,
+          "MinMs": 2.072025,
+          "MaxMs": 16.648258
+        },
+        "RTTMeanMs": 20.00897814700004,
+        "RTTStdMs": 2.8588539950451635,
+        "RTTP95Ms": 24.699597,
+        "Reordered": 1
+      }
+    },
+    "P2a": {
+      "ok": true,
+      "rows": [
+        "subida: atraso 25.09 ms (nominal 25), σ 5.01 ms (nominal 5), perda 0.90% (nominal 1%) ok",
+        "descida: atraso 25.02 ms (nominal 25), σ 4.99 ms (nominal 5), perda 1.08% (nominal 1%) ok",
+        "RTT 50.10 ms (nominal 50) ok"
+      ],
+      "result": {
+        "Target": "172.17.0.2:7790",
+        "Packets": 3000,
+        "IntervalMs": 15.625,
+        "Up": {
+          "Sent": 3000,
+          "Received": 2973,
+          "Loss": 0.009000000000000008,
+          "MeanMs": 25.09897472900376,
+          "StdMs": 5.010625328519306,
+          "P50Ms": 25.037228,
+          "P95Ms": 33.08996,
+          "MinMs": 5.021672,
+          "MaxMs": 58.437419
+        },
+        "Down": {
+          "Sent": 2973,
+          "Received": 2941,
+          "Loss": 0.010763538513286264,
+          "MeanMs": 25.026934990479404,
+          "StdMs": 4.990985844518968,
+          "P50Ms": 24.931351,
+          "P95Ms": 33.152147,
+          "MinMs": 7.7311,
+          "MaxMs": 40.556806
+        },
+        "RTTMeanMs": 50.12590971948313,
+        "RTTStdMs": 7.023402655953115,
+        "RTTP95Ms": 61.704399,
+        "Reordered": 168
+      }
+    },
+    "P2b": {
+      "ok": true,
+      "rows": [
+        "subida: atraso 25.01 ms (nominal 25), σ 4.99 ms (nominal 5), perda 2.53% (nominal 3%) ok",
+        "descida: atraso 25.02 ms (nominal 25), σ 5.00 ms (nominal 5), perda 3.15% (nominal 3%) ok",
+        "RTT 50.03 ms (nominal 50) ok"
+      ],
+      "result": {
+        "Target": "172.17.0.2:7790",
+        "Packets": 3000,
+        "IntervalMs": 15.625,
+        "Up": {
+          "Sent": 3000,
+          "Received": 2924,
+          "Loss": 0.02533333333333332,
+          "MeanMs": 25.025183473516922,
+          "StdMs": 4.992278849279156,
+          "P50Ms": 25.023313,
+          "P95Ms": 32.889124,
+          "MinMs": 5.079992,
+          "MaxMs": 58.453809
+        },
+        "Down": {
+          "Sent": 2924,
+          "Received": 2832,
+          "Loss": 0.03146374829001364,
+          "MeanMs": 25.028550007062094,
+          "StdMs": 5.00070255488249,
+          "P50Ms": 25.004408,
+          "P95Ms": 33.099338,
+          "MinMs": 5.020781,
+          "MaxMs": 40.543421
+        },
+        "RTTMeanMs": 50.05373348057915,
+        "RTTStdMs": 7.1507955664552805,
+        "RTTP95Ms": 61.593151,
+        "Reordered": 149
+      }
+    },
+    "P3": {
+      "ok": true,
+      "rows": [
+        "subida: atraso 75.04 ms (nominal 75), σ 15.23 ms (nominal 15), perda 4.37% (nominal 5%) ok",
+        "descida: atraso 75.09 ms (nominal 75), σ 15.07 ms (nominal 15), perda 4.57% (nominal 5%) ok",
+        "RTT 150.13 ms (nominal 150) ok"
+      ],
+      "result": {
+        "Target": "172.17.0.2:7790",
+        "Packets": 3000,
+        "IntervalMs": 15.625,
+        "Up": {
+          "Sent": 3000,
+          "Received": 2869,
+          "Loss": 0.04366666666666663,
+          "MeanMs": 75.05536024653026,
+          "StdMs": 15.23446568726199,
+          "P50Ms": 74.89444,
+          "P95Ms": 99.177027,
+          "MinMs": 23.175557,
+          "MaxMs": 172.115408
+        },
+        "Down": {
+          "Sent": 2869,
+          "Received": 2738,
+          "Loss": 0.04566050888811435,
+          "MeanMs": 75.09975486084731,
+          "StdMs": 15.06548999702562,
+          "P50Ms": 74.762042,
+          "P95Ms": 99.469895,
+          "MinMs": 15.020844,
+          "MaxMs": 121.617509
+        },
+        "RTTMeanMs": 150.15511510737744,
+        "RTTStdMs": 21.510775901595082,
+        "RTTP95Ms": 185.79352,
+        "Reordered": 961
+      }
+    }
+  },
+  "env": {
+    "time": "2026-11-28T13:57:24-0300",
+    "cpu": "AMD Ryzen 5 9600X 6-Core Processor",
+    "kernel": "7.2.11-arch1-1",
+    "isolcpus": true,
+    "nohz_full": true,
+    "governor": {
+      "2": "performance",
+      "3": "performance",
+      "8": "performance",
+      "9": "performance"
+    },
+    "boost": "0",
+    "go": "go version go1.27.3-X:nodwarf5 linux/amd64",
+    "python": "3.14.8",
+    "docker": "29.9.2",
+    "git_commit": "4c4d7da914055eae4f8fd0a57ef803312db1e550",
+    "git_dirty": false,
+    "spec": {
+      "name": "oficial",
+      "_doc": "Campanhas da Tabela 3.9 (METODOLOGIA.md, 3.7.2), 180 s por execução, na bancada oficial (Docker + netem). Sementes 1-10; S usa 1-3 (D7) e sempre FoW (D6). A célula FoW/16/P2a de R é a linha de base da sensibilidade (D8).",
+      "duration_s": 180,
+      "warmup_s": 10,
+      "master_seed": 20261127,
+      "server": "docker",
+      "network": "netem",
+      "max_attempts": 3,
+      "cells": [
+        {
+          "_campaign": "D",
+          "treatment": [
+            "fow",
+            "global"
+          ],
+          "agents": [
+            2,
+            4,
+            8,
+            16,
+            32
+          ],
+          "profile": [
+            "P1"
+          ],
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        },
+        {
+          "_campaign": "R",
+          "treatment": [
+            "fow",
+            "global"
+          ],
+          "agents": [
+            16
+          ],
+          "profile": [
+            "P2a",
+            "P2b",
+            "P3"
+          ],
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        },
+        {
+          "_campaign": "S",
+          "treatment": [
+            "fow"
+          ],
+          "agents": [
+            16
+          ],
+          "profile": [
+            "P1",
+            "P3"
+          ],
+          "seeds": [
+            1,
+            2,
+            3
+          ],
+          "attack": "A1",
+          "attack_mag": 1.05
+        },
+        {
+          "_campaign": "S",
+          "treatment": [
+            "fow"
+          ],
+          "agents": [
+            16
+          ],
+          "profile": [
+            "P1",
+            "P3"
+          ],
+          "seeds": [
+            1,
+            2,
+            3
+          ],
+          "attack": "A1",
+          "attack_mag": 1.5
+        },
+        {
+          "_campaign": "S",
+          "treatment": [
+            "fow"
+          ],
+          "agents": [
+            16
+          ],
+          "profile": [
+            "P1",
+            "P3"
+          ],
+          "seeds": [
+            1,
+            2,
+            3
+          ],
+          "attack": "A1",
+          "attack_mag": 2
+        },
+        {
+          "_campaign": "S",
+          "treatment": [
+            "fow"
+          ],
+          "agents": [
+            16
+          ],
+          "profile": [
+            "P1",
+            "P3"
+          ],
+          "seeds": [
+            1,
+            2,
+            3
+          ],
+          "attack": "A1",
+          "attack_mag": 10
+        },
+        {
+          "_campaign": "S",
+          "treatment": [
+            "fow"
+          ],
+          "agents": [
+            16
+          ],
+          "profile": [
+            "P1",
+            "P3"
+          ],
+          "seeds": [
+            1,
+            2,
+            3
+          ],
+          "attack": "A2",
+          "attack_mag": 1.05
+        },
+        {
+          "_campaign": "S",
+          "treatment": [
+            "fow"
+          ],
+          "agents": [
+            16
+          ],
+          "profile": [
+            "P1",
+            "P3"
+          ],
+          "seeds": [
+            1,
+            2,
+            3
+          ],
+          "attack": "A2",
+          "attack_mag": 1.5
+        },
+        {
+          "_campaign": "S",
+          "treatment": [
+            "fow"
+          ],
+          "agents": [
+            16
+          ],
+          "profile": [
+            "P1",
+            "P3"
+          ],
+          "seeds": [
+            1,
+            2,
+            3
+          ],
+          "attack": "A2",
+          "attack_mag": 2
+        },
+        {
+          "_campaign": "S",
+          "treatment": [
+            "fow"
+          ],
+          "agents": [
+            16
+          ],
+          "profile": [
+            "P1",
+            "P3"
+          ],
+          "seeds": [
+            1,
+            2,
+            3
+          ],
+          "attack": "A2",
+          "attack_mag": 10
+        },
+        {
+          "_campaign": "S",
+          "treatment": [
+            "fow"
+          ],
+          "agents": [
+            16
+          ],
+          "profile": [
+            "P1",
+            "P3"
+          ],
+          "seeds": [
+            1,
+            2,
+            3
+          ],
+          "attack": "A3",
+          "attack_mag": 2
+        },
+        {
+          "_campaign": "S",
+          "treatment": [
+            "fow"
+          ],
+          "agents": [
+            16
+          ],
+          "profile": [
+            "P1",
+            "P3"
+          ],
+          "seeds": [
+            1,
+            2,
+            3
+          ],
+          "attack": "A3",
+          "attack_mag": 5
+        },
+        {
+          "_campaign": "S",
+          "treatment": [
+            "fow"
+          ],
+          "agents": [
+            16
+          ],
+          "profile": [
+            "P1",
+            "P3"
+          ],
+          "seeds": [
+            1,
+            2,
+            3
+          ],
+          "attack": "A3",
+          "attack_mag": 10
+        },
+        {
+          "_campaign": "S",
+          "treatment": [
+            "fow"
+          ],
+          "agents": [
+            16
+          ],
+          "profile": [
+            "P1",
+            "P3"
+          ],
+          "seeds": [
+            1,
+            2,
+            3
+          ],
+          "attack": "A4"
+        },
+        {
+          "_campaign": "S",
+          "treatment": [
+            "fow"
+          ],
+          "agents": [
+            16
+          ],
+          "profile": [
+            "P1",
+            "P3"
+          ],
+          "seeds": [
+            1,
+            2,
+            3
+          ],
+          "attack": "A5"
+        },
+        {
+          "_campaign": "S",
+          "treatment": [
+            "fow"
+          ],
+          "agents": [
+            16
+          ],
+          "profile": [
+            "P1",
+            "P3"
+          ],
+          "seeds": [
+            1,
+            2,
+            3
+          ],
+          "attack": "A6"
+        },
+        {
+          "_campaign": "S",
+          "treatment": [
+            "fow"
+          ],
+          "agents": [
+            16
+          ],
+          "profile": [
+            "P1",
+            "P3"
+          ],
+          "seeds": [
+            1,
+            2,
+            3
+          ],
+          "attack": "A7"
+        },
+        {
+          "_campaign": "S",
+          "treatment": [
+            "fow"
+          ],
+          "agents": [
+            16
+          ],
+          "profile": [
+            "P1",
+            "P3"
+          ],
+          "seeds": [
+            1,
+            2,
+            3
+          ],
+          "attack": "A8"
+        },
+        {
+          "_campaign": "S",
+          "treatment": [
+            "fow"
+          ],
+          "agents": [
+            16
+          ],
+          "profile": [
+            "P1",
+            "P3"
+          ],
+          "seeds": [
+            1,
+            2,
+            3
+          ],
+          "attack": "A9"
+        },
+        {
+          "_campaign": "S",
+          "treatment": [
+            "fow"
+          ],
+          "agents": [
+            16
+          ],
+          "profile": [
+            "P1",
+            "P3"
+          ],
+          "seeds": [
+            1,
+            2,
+            3
+          ],
+          "attack": "A10"
+        },
+        {
+          "_campaign": "Sens",
+          "treatment": [
+            "fow3"
+          ],
+          "agents": [
+            16
+          ],
+          "profile": [
+            "P2a"
+          ],
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        },
+        {
+          "_campaign": "Relevo",
+          "treatment": [
+            "fow"
+          ],
+          "agents": [
+            16
+          ],
+          "profile": [
+            "P2a"
+          ],
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "map": "arena_flat"
+        }
+      ]
+    },
+    "machine": {
+      "name": "ryzen5-9600x-arch",
+      "server_cpus": "2,3",
+      "server_smt_siblings": "8,9",
+      "agent_cpus": "0,1,4,5,6,7,10,11",
+      "gomaxprocs": 2,
+      "docker_memory": "2g",
+      "expect": {
+        "isolcpus": true,
+        "nohz_full": true,
+        "governor": "performance",
+        "boost": "0"
+      }
+    },
+    "deviations_from_D5": []
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "ok": true,
+  "profiles": {
+    "P1": {
+      "ok": true,
+      "run": "global_n16_P1_s1001_arena",
+      "rows": [
+        {
+          "direction": "subida",
+          "packets": 183792,
+          "owd_ms": 10.00624588562841,
+          "owd_ok": true,
+          "sigma_ms": 2.001281591408603,
+          "sigma_ok": true,
+          "loss_pct": 0.0,
+          "loss_ok": true
+        },
+        {
+          "direction": "descida",
+          "packets": 183776,
+          "owd_ms": 9.997615703883827,
+          "owd_ok": true,
+          "sigma_ms": 2.002678192050974,
+          "sigma_ok": true,
+          "loss_pct": 0.0,
+          "loss_ok": true
+        }
+      ]
+    },
+    "P3": {
+      "ok": true,
+      "run": "global_n16_P3_s1001_arena",
+      "rows": [
+        {
+          "direction": "subida",
+          "packets": 183759,
+          "owd_ms": 75.04305361499833,
+          "owd_ok": true,
+          "sigma_ms": 15.009628609802242,
+          "sigma_ok": true,
+          "loss_pct": 4.9788037592716545,
+          "loss_ok": true
+        },
+        {
+          "direction": "descida",
+          "packets": 183854,
+          "owd_ms": 74.95092835254235,
+          "owd_ok": true,
+          "sigma_ms": 15.045083679362744,
+          "sigma_ok": true,
+          "loss_pct": 5.0257269355031715,
+          "loss_ok": true
+        }
+      ]
+    },
+    "P2b": {
+      "ok": true,
+      "run": "global_n16_P2b_s1001_arena",
+      "rows": [
+        {
+          "direction": "subida",
+          "packets": 183514,
+          "owd_ms": 25.00930367395579,
+          "owd_ok": true,
+          "sigma_ms": 4.99901589238312,
+          "sigma_ok": true,
+          "loss_pct": 2.9747049271445234,
+          "loss_ok": true
+        },
+        {
+          "direction": "descida",
+          "packets": 183546,
+          "owd_ms": 24.98353205900342,
+          "owd_ok": true,
+          "sigma_ms": 5.0188221427285935,
+          "sigma_ok": true,
+          "loss_pct": 3.0782474148169943,
+          "loss_ok": true
+        }
+      ]
+    },
+    "P2a": {
+      "ok": true,
+      "run": "global_n16_P2a_s1001_arena",
+      "rows": [
+        {
+          "direction": "subida",
+          "packets": 183480,
+          "owd_ms": 25.02012655096066,
+          "owd_ok": true,
+          "sigma_ms": 4.994162717980203,
+          "sigma_ok": true,
+          "loss_pct": 0.9979289295836058,
+          "loss_ok": true
+        },
+        {
+          "direction": "descida",
+          "packets": 183497,
+          "owd_ms": 24.98295262395784,
+          "owd_ok": true,
+          "sigma_ms": 5.016119755346495,
+          "sigma_ok": true,
+          "loss_pct": 1.050698376540216,
+          "loss_ok": true
+        }
+      ]
+    }
+  }
+}

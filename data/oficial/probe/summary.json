@@ -1,0 +1,34 @@
+{
+  "P1": {
+    "ok": true,
+    "rows": [
+      "subida: atraso 9.96 ms (nominal 10), σ 2.00 ms (nominal 2), perda 0.00% (nominal 0%) ok",
+      "descida: atraso 10.02 ms (nominal 10), σ 2.07 ms (nominal 2), perda 0.00% (nominal 0%) ok",
+      "RTT 19.97 ms (nominal 20) ok"
+    ]
+  },
+  "P2a": {
+    "ok": true,
+    "rows": [
+      "subida: atraso 25.39 ms (nominal 25), σ 5.52 ms (nominal 5), perda 2.00% (nominal 1%) ok",
+      "descida: atraso 25.21 ms (nominal 25), σ 4.62 ms (nominal 5), perda 2.04% (nominal 1%) ok",
+      "RTT 50.60 ms (nominal 50) ok"
+    ]
+  },
+  "P2b": {
+    "ok": true,
+    "rows": [
+      "subida: atraso 25.03 ms (nominal 25), σ 6.19 ms (nominal 5), perda 6.00% (nominal 3%) ok",
+      "descida: atraso 25.08 ms (nominal 25), σ 4.49 ms (nominal 5), perda 2.66% (nominal 3%) ok",
+      "RTT 50.11 ms (nominal 50) ok"
+    ]
+  },
+  "P3": {
+    "ok": true,
+    "rows": [
+      "subida: atraso 76.76 ms (nominal 75), σ 21.57 ms (nominal 15), perda 6.00% (nominal 5%) ok",
+      "descida: atraso 74.32 ms (nominal 75), σ 14.12 ms (nominal 15), perda 3.19% (nominal 5%) ok",
+      "RTT 151.09 ms (nominal 150) ok"
+    ]
+  }
+}

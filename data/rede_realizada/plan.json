@@ -1,0 +1,50 @@
+[
+  {
+    "id": "global_n16_P1_s1001_arena",
+    "treatment": "global",
+    "agents": 16,
+    "profile": "P1",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "global_n16_P3_s1001_arena",
+    "treatment": "global",
+    "agents": 16,
+    "profile": "P3",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "global_n16_P2b_s1001_arena",
+    "treatment": "global",
+    "agents": 16,
+    "profile": "P2b",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "global_n16_P2a_s1001_arena",
+    "treatment": "global",
+    "agents": 16,
+    "profile": "P2a",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  }
+]

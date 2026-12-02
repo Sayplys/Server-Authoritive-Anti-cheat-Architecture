@@ -1,0 +1,42 @@
+{
+  "trace": "traces/arena/n4_s7.trace",
+  "agents": 4,
+  "ticks": 11520,
+  "send_interval_p99_ms": 15.626198,
+  "send_interval_max_ms": 15.835641,
+  "send_valid": true,
+  "per_agent": [
+    {
+      "id": 0,
+      "snapshots": 11434,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11515,
+      "send_errors": 0
+    },
+    {
+      "id": 1,
+      "snapshots": 11421,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11515,
+      "send_errors": 0
+    },
+    {
+      "id": 2,
+      "snapshots": 11396,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11515,
+      "send_errors": 0
+    },
+    {
+      "id": 3,
+      "snapshots": 11405,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11515,
+      "send_errors": 0
+    }
+  ]
+}

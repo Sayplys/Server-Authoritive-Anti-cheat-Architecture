@@ -1,0 +1,11 @@
+passos auditados: 2624
+VIOLA 1 finitude: 647 (jogadores [0])
+        tick 10, jogador 0, seq 8: estado não finito (nan, 0.0, nan, 0.0, nan, 0.0); comando não finito (6.123234262925839e-17, 1.0, inf, 0.0)
+        tick 11, jogador 0, seq 9: estado não finito (nan, 0.0, nan, 0.0, nan, 0.0)
+ok    2 deslocamento: 0
+ok    3 colisão: 0
+ok    4 comandos por tick: 0
+ok    5 sequência: 0
+ok    6 rotação: 0
+ok    7 dinâmica vertical: 0
+INTEGRIDADE: VIOLADA

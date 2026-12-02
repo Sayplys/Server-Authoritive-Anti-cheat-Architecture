@@ -1,0 +1,7 @@
+modo fow, 656 ticks, τ = 31.25 ms, vazamento auditado em 1 de cada 1 ticks
+ok    coerência envio × log de visibilidade: 0 divergências
+ok    vazamentos confirmados: 0 em 2017 trios enviados; Casos de Fronteira: 0
+      exposições entre os enviados: 1741 visíveis, 252 por margem, 24 por envelope
+      omissão indevida: 1 de 1753 trios visíveis da pose prevista (0.057%)
+      atraso de exposição: 27 aparições, mediana 0.00 ms, P95 0.00 ms, máx 15.61 ms; 0 não atendidas
+CONFIDENCIALIDADE: ok

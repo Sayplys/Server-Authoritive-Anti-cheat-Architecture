@@ -1,0 +1,106 @@
+[1/64] fow_n16_P1_s1001_arena
+[2/64] fow_n16_P1_s1001_arena_m120
+[3/64] fow_n16_P1_s1001_arena_m30
+[4/64] fow_n16_P1_s1001_arena_m60
+[5/64] fow_n16_P1_s1001_arena_m90
+[6/64] fow_n16_P1_s1001_arena_tmin
+[7/64] fow_n16_P1_s1002_arena
+[8/64] fow_n16_P1_s1002_arena_tmin
+[9/64] fow_n16_P1_s1003_arena
+[10/64] fow_n16_P1_s1003_arena_tmin
+[11/64] fow_n16_P2a_s1001_arena
+[12/64] fow_n16_P2a_s1001_arena_flat
+[13/64] fow_n16_P2a_s1001_arena_m120
+[14/64] fow_n16_P2a_s1001_arena_m30
+[15/64] fow_n16_P2a_s1001_arena_m60
+[16/64] fow_n16_P2a_s1001_arena_m90
+[17/64] fow_n16_P2a_s1002_arena
+[18/64] fow_n16_P2a_s1002_arena_flat
+[19/64] fow_n16_P2a_s1003_arena
+[20/64] fow_n16_P2a_s1003_arena_flat
+[21/64] fow_n16_P2b_s1001_arena
+[22/64] fow_n16_P2b_s1001_arena_m120
+[23/64] fow_n16_P2b_s1001_arena_m30
+[24/64] fow_n16_P2b_s1001_arena_m60
+[25/64] fow_n16_P2b_s1001_arena_m90
+[26/64] fow_n16_P2b_s1002_arena
+[27/64] fow_n16_P2b_s1003_arena
+[28/64] fow_n16_P3_s1001_arena
+[29/64] fow_n16_P3_s1001_arena_m120
+[30/64] fow_n16_P3_s1001_arena_m30
+[31/64] fow_n16_P3_s1001_arena_m60
+[32/64] fow_n16_P3_s1001_arena_m90
+[33/64] fow_n16_P3_s1002_arena
+[34/64] fow_n16_P3_s1003_arena
+[35/64] fow_n32_P1_s1001_arena
+[36/64] fow_n32_P1_s1001_arena_tmin
+[37/64] fow_n32_P1_s1002_arena
+[38/64] fow_n32_P1_s1002_arena_tmin
+[39/64] fow_n32_P1_s1003_arena
+[40/64] fow_n32_P1_s1003_arena_tmin
+[41/64] fow_n32_P3_s1001_arena
+[42/64] fow_n32_P3_s1002_arena
+[43/64] fow_n32_P3_s1003_arena
+[44/64] global_n16_P1_s1001_arena
+[45/64] global_n16_P1_s1002_arena
+[46/64] global_n16_P1_s1003_arena
+[47/64] global_n16_P2a_s1001_arena
+[48/64] global_n16_P2a_s1001_arena_flat
+[49/64] global_n16_P2a_s1002_arena
+[50/64] global_n16_P2a_s1002_arena_flat
+[51/64] global_n16_P2a_s1003_arena
+[52/64] global_n16_P2a_s1003_arena_flat
+[53/64] global_n16_P2b_s1001_arena
+[54/64] global_n16_P2b_s1002_arena
+[55/64] global_n16_P2b_s1003_arena
+[56/64] global_n16_P3_s1001_arena
+[57/64] global_n16_P3_s1002_arena
+[58/64] global_n16_P3_s1003_arena
+[59/64] global_n32_P1_s1001_arena
+[60/64] global_n32_P1_s1002_arena
+[61/64] global_n32_P1_s1003_arena
+[62/64] global_n32_P3_s1001_arena
+[63/64] global_n32_P3_s1002_arena
+[64/64] global_n32_P3_s1003_arena
+# Relatório da campanha `piloto`
+
+64 execuções concluídas de 64; 180 s cada, descarte inicial de 10 s; bancada `docker` + `netem`; commit `06de530`.
+
+## Sonda por perfil
+
+- **P1** (ok): subida: atraso 10.10 ms (nominal 10), σ 2.09 ms (nominal 2), perda 0.00% (nominal 0%) ok; descida: atraso 9.95 ms (nominal 10), σ 1.80 ms (nominal 2), perda 0.00% (nominal 0%) ok; RTT 20.05 ms (nominal 20) ok
+- **P2a** (ok): subida: atraso 25.35 ms (nominal 25), σ 6.20 ms (nominal 5), perda 2.00% (nominal 1%) ok; descida: atraso 25.21 ms (nominal 25), σ 4.62 ms (nominal 5), perda 2.04% (nominal 1%) ok; RTT 50.56 ms (nominal 50) ok
+- **P2b** (ok): subida: atraso 24.95 ms (nominal 25), σ 5.36 ms (nominal 5), perda 5.50% (nominal 3%) ok; descida: atraso 25.10 ms (nominal 25), σ 4.50 ms (nominal 5), perda 2.65% (nominal 3%) ok; RTT 50.05 ms (nominal 50) ok
+- **P3** (ok): subida: atraso 75.69 ms (nominal 75), σ 17.63 ms (nominal 15), perda 7.50% (nominal 5%) ok; descida: atraso 74.36 ms (nominal 75), σ 14.19 ms (nominal 15), perda 3.24% (nominal 5%) ok; RTT 150.05 ms (nominal 150) ok
+
+## Critérios (regra: todas as execuções ou todos os pares)
+
+| Hipótese | Critério | Carga | Execuções/pares | Falhas | Pior valor | Origem do limite | Resultado |
+|---|---|---|---|---|---|---|---|
+| H1 | Violações = 0 | 16 (nominal) | 46 | 0 | 0.000 | segurança | atende |
+| H1 | Violações = 0 | 32 | 12 | 0 | 0.000 | segurança | atende |
+| H1 | FPR = 0 | 16 (nominal) | 46 | 0 | 0.000 | honesto | atende |
+| H1 | FPR = 0 | 32 | 12 | 0 | 0.000 | honesto | atende |
+| H2a | Vazamentos = 0 | 16 (nominal) | 31 | 0 | 0.000 | segurança | atende |
+| H2a | Vazamentos = 0 | 32 | 6 | 0 | 0.000 | segurança | atende |
+| H2b | Atraso de exposição a mais, P95 < 50 ms | 16 (nominal) | 31 | 5 | 132.657 | Liu et al. (2022) | **não atende** |
+| H2b | Atraso de exposição a mais, P95 < 50 ms | 32 | 6 | 3 | 137.659 | Liu et al. (2022) | **não atende** |
+| H3 | C1 P99 do tick ≤ 4,69 ms | 16 (nominal) | 31 | 0 | 0.380 | Randall (2020) | atende |
+| H3 | C1 P99 do tick ≤ 4,69 ms | 32 | 6 | 0 | 1.286 | Randall (2020) | atende |
+| H3 | C4 ticks atrasados FoW ≤ global | 16 (nominal) | 31 | 0 | 0.000 | comparativa | atende |
+| H3 | C4 ticks atrasados FoW ≤ global | 32 | 6 | 0 | 0.000 | comparativa | atende |
+| H4 | C3 banda FoW ≤ global | 16 (nominal) | 31 | 0 | -21.600 | comparativa | atende |
+| H4 | C3 banda FoW ≤ global | 32 | 6 | 0 | -51.919 | comparativa | atende |
+| H4 | C5 diferença P95 ≤ 15,625 ms | 16 (nominal) | 31 | 0 | 2.476 | resolução do sistema | atende |
+| H4 | C5 diferença P95 ≤ 15,625 ms | 32 | 6 | 0 | 1.078 | resolução do sistema | atende |
+
+Na carga nominal (16 agentes): H1 atende; H2a atende; H2b não atende; H3 atende; H4 atende.
+
+## Por célula (média · mediana · mín–máx)
+
+| Tratamento | Carga | Perfil | Ataque | N | C1 P99 (ms) | C4 | C3 (kbps) | C5 P95 (ms) | Violações | FP | Vazamentos | Exposição P95 (ms) | Omissão |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| fow | 16 | P1 | — | 7 | 0.362 · 0.360 · 0.344–0.380 | 0 · 0 · 0–0 | 73.9 · 73.5 · 70.2–77.4 | 51.4 · 52.1 · 47.8–52.4 | 0 · 0 · 0–0 | 0 · 0 · 0–0 | 0 · 0 · 0–0 | 15.8 · 12.7 · 11.7–27.4 | 0.0040 · 0.0034 · 0.0031–0.0059 |
+| fow | 16 | P2a | — | 10 | 0.354 · 0.361 · 0.319–0.374 | 0 · 0 · 0–0 | 74.6 · 74.1 · 70.5–79.9 | 85.8 · 85.7 · 83.4–88.7 | 0 · 0 · 0–0 | 0 · 0 · 0–0 | 0 · 0 · 0–0 | 32.0 · 44.5 · 8.3–46.1 | 0.0095 · 0.0115 · 0.0039–0.0142 |
+
+relatório: runs/piloto/report.md

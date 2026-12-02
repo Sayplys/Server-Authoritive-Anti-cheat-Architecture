@@ -1,0 +1,64 @@
+{
+  "mode": "fow",
+  "tau_s": 0.18125,
+  "fov_deg": 90,
+  "margin_deg": 60,
+  "server_points": 10,
+  "ticks": 11536,
+  "leak_stride": 1,
+  "errors": {},
+  "incoherent_with_visibility_log": 0,
+  "leak": {
+    "sent_opponent_trios": 372620,
+    "confirmed": 0,
+    "boundary_cases": 0,
+    "strata": {},
+    "examples": []
+  },
+  "exposure": {
+    "visible": 172123,
+    "margin": 147141,
+    "envelope": 53356,
+    "strata": {
+      "envelope_mesmo_nivel": 42037,
+      "margem_mesmo_nivel": 111438,
+      "envelope_voo": 10893,
+      "margem_voo": 33945,
+      "margem_niveis_diferentes": 1758,
+      "envelope_niveis_diferentes": 426
+    }
+  },
+  "omission": {
+    "visible_trios": 161881,
+    "omitted": 3923,
+    "rate": 0.02423385079163089,
+    "strata": {
+      "mesmo_nivel": 3496,
+      "voo": 406,
+      "niveis_diferentes": 21
+    }
+  },
+  "exposure_delay_ms": {
+    "events": 4541,
+    "served": 4411,
+    "unserved": 130,
+    "median": 0.0,
+    "p95": 63.484534,
+    "max": 295.348178,
+    "unserved_visible_ms_max": 187.366362,
+    "strata": {
+      "mesmo_nivel": {
+        "n": 3552,
+        "p95": 66.218845
+      },
+      "voo": {
+        "n": 813,
+        "p95": 37.863407
+      },
+      "niveis_diferentes": {
+        "n": 46,
+        "p95": 29.799763
+      }
+    }
+  }
+}

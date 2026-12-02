@@ -66,6 +66,7 @@ cliente Unity (C#)   ──UDP──▶                                         
 | `maps/` | Arena com três níveis e a variante plana |
 | `traces/` | Manifestos SHA-256 dos traços; os traços são regerados pela semente |
 | `client/` | Projeto Unity e testes do C# fora do Editor |
+| `data/` | Resultados derivados das campanhas do TCC, sem os logs binários ([`data/README.md`](data/README.md)) |
 
 Saídas locais (`bin/`, `runs/`, `*.trace`, `*.pcap`) ficam fora do git. A configuração da máquina da bancada oficial (CPUs, memória) também fica fora do repositório (decisão D20) e é passada ao orquestrador por `--machine` ou `FPSAC_MACHINE`.
 
@@ -86,4 +87,5 @@ make minicampaign   # 18 execuções curtas, do plano ao relatório, sem root
 - Traços determinísticos: mesma semente, mesmo arquivo, conferido pelo `MANIFEST.sha256` de cada pasta.
 - A perda emulada usa a semente do traço, então os pares FoW × global veem a mesma sequência de perdas.
 - Cada campanha registra o ambiente (`env.json`: kernel, isolamento, governador, versões, commit e árvore suja), e o relatório aponta os desvios.
+- Os resultados de cada execução das campanhas (saídas dos oráculos, resumos, relatórios) estão em `data/`, ligados ao commit de cada campanha; os logs binários, de cerca de 45 GB, ficam fora do repositório.
 - A coleta oficial só vale com o código congelado numa tag git. Qualquer correção depois dela exige nova tag e a repetição das campanhas afetadas.

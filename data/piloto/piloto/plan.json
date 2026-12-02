@@ -1,0 +1,802 @@
+[
+  {
+    "id": "fow_n16_P2a_s1001_arena_m60",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P2a",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": {
+      "margin": 60
+    },
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P2a_s1003_arena_flat",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P2a",
+    "seed": 1003,
+    "map": "arena_flat",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P1_s1001_arena_m120",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P1",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": {
+      "margin": 120
+    },
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P1_s1002_arena",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P1",
+    "seed": 1002,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P2a_s1001_arena_m30",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P2a",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": {
+      "margin": 30
+    },
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P2a_s1001_arena_flat",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P2a",
+    "seed": 1001,
+    "map": "arena_flat",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P1_s1003_arena_tmin",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P1",
+    "seed": 1003,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "minimal"
+  },
+  {
+    "id": "global_n32_P1_s1003_arena",
+    "treatment": "global",
+    "agents": 32,
+    "profile": "P1",
+    "seed": 1003,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "global_n16_P3_s1001_arena",
+    "treatment": "global",
+    "agents": 16,
+    "profile": "P3",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "global_n16_P3_s1002_arena",
+    "treatment": "global",
+    "agents": 16,
+    "profile": "P3",
+    "seed": 1002,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "global_n16_P2b_s1003_arena",
+    "treatment": "global",
+    "agents": 16,
+    "profile": "P2b",
+    "seed": 1003,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n32_P3_s1003_arena",
+    "treatment": "fow",
+    "agents": 32,
+    "profile": "P3",
+    "seed": 1003,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "global_n16_P2a_s1002_arena",
+    "treatment": "global",
+    "agents": 16,
+    "profile": "P2a",
+    "seed": 1002,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P2a_s1003_arena",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P2a",
+    "seed": 1003,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P2b_s1001_arena_m30",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P2b",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": {
+      "margin": 30
+    },
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n32_P3_s1001_arena",
+    "treatment": "fow",
+    "agents": 32,
+    "profile": "P3",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n32_P1_s1003_arena",
+    "treatment": "fow",
+    "agents": 32,
+    "profile": "P1",
+    "seed": 1003,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "global_n32_P1_s1001_arena",
+    "treatment": "global",
+    "agents": 32,
+    "profile": "P1",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "global_n16_P2b_s1001_arena",
+    "treatment": "global",
+    "agents": 16,
+    "profile": "P2b",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P2b_s1003_arena",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P2b",
+    "seed": 1003,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P3_s1002_arena",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P3",
+    "seed": 1002,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "global_n16_P2a_s1003_arena_flat",
+    "treatment": "global",
+    "agents": 16,
+    "profile": "P2a",
+    "seed": 1003,
+    "map": "arena_flat",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "global_n16_P1_s1002_arena",
+    "treatment": "global",
+    "agents": 16,
+    "profile": "P1",
+    "seed": 1002,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n32_P1_s1001_arena_tmin",
+    "treatment": "fow",
+    "agents": 32,
+    "profile": "P1",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "minimal"
+  },
+  {
+    "id": "fow_n16_P3_s1001_arena_m30",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P3",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": {
+      "margin": 30
+    },
+    "telemetry": "full"
+  },
+  {
+    "id": "global_n32_P1_s1002_arena",
+    "treatment": "global",
+    "agents": 32,
+    "profile": "P1",
+    "seed": 1002,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n32_P3_s1002_arena",
+    "treatment": "fow",
+    "agents": 32,
+    "profile": "P3",
+    "seed": 1002,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "global_n16_P2a_s1003_arena",
+    "treatment": "global",
+    "agents": 16,
+    "profile": "P2a",
+    "seed": 1003,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P3_s1001_arena_m120",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P3",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": {
+      "margin": 120
+    },
+    "telemetry": "full"
+  },
+  {
+    "id": "global_n16_P2a_s1001_arena_flat",
+    "treatment": "global",
+    "agents": 16,
+    "profile": "P2a",
+    "seed": 1001,
+    "map": "arena_flat",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P3_s1003_arena",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P3",
+    "seed": 1003,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "global_n32_P3_s1001_arena",
+    "treatment": "global",
+    "agents": 32,
+    "profile": "P3",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P3_s1001_arena_m60",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P3",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": {
+      "margin": 60
+    },
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P2b_s1001_arena_m90",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P2b",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": {
+      "margin": 90
+    },
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P1_s1001_arena_m90",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P1",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": {
+      "margin": 90
+    },
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P1_s1002_arena_tmin",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P1",
+    "seed": 1002,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "minimal"
+  },
+  {
+    "id": "fow_n32_P1_s1002_arena_tmin",
+    "treatment": "fow",
+    "agents": 32,
+    "profile": "P1",
+    "seed": 1002,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "minimal"
+  },
+  {
+    "id": "fow_n16_P2b_s1001_arena_m60",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P2b",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": {
+      "margin": 60
+    },
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P1_s1003_arena",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P1",
+    "seed": 1003,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P3_s1001_arena_m90",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P3",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": {
+      "margin": 90
+    },
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P2a_s1002_arena_flat",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P2a",
+    "seed": 1002,
+    "map": "arena_flat",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "global_n16_P3_s1003_arena",
+    "treatment": "global",
+    "agents": 16,
+    "profile": "P3",
+    "seed": 1003,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P2a_s1001_arena_m90",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P2a",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": {
+      "margin": 90
+    },
+    "telemetry": "full"
+  },
+  {
+    "id": "global_n16_P1_s1001_arena",
+    "treatment": "global",
+    "agents": 16,
+    "profile": "P1",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P2a_s1001_arena_m120",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P2a",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": {
+      "margin": 120
+    },
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P2b_s1002_arena",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P2b",
+    "seed": 1002,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n32_P1_s1003_arena_tmin",
+    "treatment": "fow",
+    "agents": 32,
+    "profile": "P1",
+    "seed": 1003,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "minimal"
+  },
+  {
+    "id": "global_n32_P3_s1002_arena",
+    "treatment": "global",
+    "agents": 32,
+    "profile": "P3",
+    "seed": 1002,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P2a_s1002_arena",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P2a",
+    "seed": 1002,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "global_n16_P1_s1003_arena",
+    "treatment": "global",
+    "agents": 16,
+    "profile": "P1",
+    "seed": 1003,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P3_s1001_arena",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P3",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "global_n16_P2b_s1002_arena",
+    "treatment": "global",
+    "agents": 16,
+    "profile": "P2b",
+    "seed": 1002,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P2b_s1001_arena_m120",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P2b",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": {
+      "margin": 120
+    },
+    "telemetry": "full"
+  },
+  {
+    "id": "global_n32_P3_s1003_arena",
+    "treatment": "global",
+    "agents": 32,
+    "profile": "P3",
+    "seed": 1003,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P1_s1001_arena_m30",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P1",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": {
+      "margin": 30
+    },
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P1_s1001_arena_m60",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P1",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": {
+      "margin": 60
+    },
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P2b_s1001_arena",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P2b",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P1_s1001_arena",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P1",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n32_P1_s1001_arena",
+    "treatment": "fow",
+    "agents": 32,
+    "profile": "P1",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "global_n16_P2a_s1001_arena",
+    "treatment": "global",
+    "agents": 16,
+    "profile": "P2a",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "global_n16_P2a_s1002_arena_flat",
+    "treatment": "global",
+    "agents": 16,
+    "profile": "P2a",
+    "seed": 1002,
+    "map": "arena_flat",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P2a_s1001_arena",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P2a",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n32_P1_s1002_arena",
+    "treatment": "fow",
+    "agents": 32,
+    "profile": "P1",
+    "seed": 1002,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P1_s1001_arena_tmin",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P1",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "minimal"
+  }
+]

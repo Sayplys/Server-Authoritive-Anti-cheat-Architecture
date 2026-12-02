@@ -1,0 +1,5 @@
+sonda P2a: subida: atraso 25.22 ms (nominal 25), σ 5.60 ms (nominal 5), perda 2.00% (nominal 1%) ok | descida: atraso 25.18 ms (nominal 25), σ 4.61 ms (nominal 5), perda 2.04% (nominal 1%) ok | RTT 50.40 ms (nominal 50) ok
+piloto_pcap: 2 execuções de 180 s (0 já concluídas)
+[1/2] global_n16_P2a_s1001_arena: ok (ok, 185.7 s)
+[2/2] fow_n16_P2a_s1001_arena: ok (ok, 184.9 s)
+concluídas 2 execuções; excluídas sem sucesso: nenhuma

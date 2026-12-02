@@ -1,0 +1,12 @@
+sonda P3: subida: atraso 74.04 ms (nominal 75), σ 14.08 ms (nominal 15), perda 7.00% (nominal 5%) ok | descida: atraso 76.64 ms (nominal 75), σ 19.46 ms (nominal 15), perda 3.23% (nominal 5%) ok | RTT 150.68 ms (nominal 150) ok
+piloto_confirmacao: 9 execuções de 180 s (0 já concluídas)
+[1/9] global_n16_P3_s1002_arena: ok (ok, 184.6 s)
+[2/9] fow_n16_P3_s1001_arena_m90: ok (ok, 184.4 s)
+[3/9] fow_n16_P3_s1001_arena_m120: ok (ok, 183.8 s)
+[4/9] fow_n16_P3_s1003_arena_m90: ok (ok, 184.6 s)
+[5/9] fow_n16_P3_s1002_arena_m90: ok (ok, 183.9 s)
+[6/9] fow_n16_P3_s1002_arena_m120: ok (ok, 183.8 s)
+[7/9] fow_n16_P3_s1003_arena_m120: ok (ok, 183.7 s)
+[8/9] global_n16_P3_s1001_arena: ok (ok, 183.8 s)
+[9/9] global_n16_P3_s1003_arena: ok (ok, 183.7 s)
+concluídas 9 execuções; excluídas sem sucesso: nenhuma

@@ -1,0 +1,3 @@
+id,treatment,agents,profile,seed,map,attack,attack_mag,variant,telemetry,c1_p99_ms,tick_max_ms,fow_share,c4_late,c3_kbps,c5_p95_ms,fp,fpr,violations,leaks,boundary,exposure_p95_ms,exposure_unserved,omission
+fow_n16_P2a_s1001_arena,fow,16,P2a,1001,arena,,,,full,0.355664,0.504772,0.691404436321183,0,74.33646402349486,85.034594,0,0.0,0,0,0,44.148897,81,0.010735926555640242
+global_n16_P2a_s1001_arena,global,16,P2a,1001,arena,,,,full,0.098975,0.327471,0.0013987961230184063,0,103.00055212922175,86.05618,0,0.0,0,111372,13,0.0,0,0.0

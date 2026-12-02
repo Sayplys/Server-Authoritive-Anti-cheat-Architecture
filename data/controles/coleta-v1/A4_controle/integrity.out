@@ -1,0 +1,15 @@
+passos auditados: 2624
+VIOLA 1 finitude: 303 (jogadores [0])
+        tick 354, jogador 0, seq 352: posição fora da arena (25.694, 0.000, -2.426)
+        tick 355, jogador 0, seq 353: posição fora da arena (25.788, 0.000, -2.426)
+VIOLA 2 deslocamento: 18 (jogadores [0])
+        tick 34, jogador 0, seq 32: deslocamento 2.0000 m (limite 0.0938)
+        tick 66, jogador 0, seq 64: deslocamento 2.0580 m (limite 0.0938)
+VIOLA 3 colisão: 56 (jogadores [0])
+        tick 66, jogador 0, seq 64: invasão de 0.4000 m
+        tick 67, jogador 0, seq 65: invasão de 0.4000 m
+ok    4 comandos por tick: 0
+ok    5 sequência: 0
+ok    6 rotação: 0
+ok    7 dinâmica vertical: 0
+INTEGRIDADE: VIOLADA

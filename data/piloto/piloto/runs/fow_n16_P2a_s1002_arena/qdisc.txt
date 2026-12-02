@@ -1,0 +1,13 @@
+== veth20869a1 (subida)
+qdisc netem 808b: root refcnt 13 limit 1000 delay 25ms  5ms loss 1% seed 1002
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+  delayed 0 dropped 0 corrupted 0 duplicated 0 reordered 0 ecn_marked 0
+qdisc ingress ffff: parent ffff:fff1 ---------------- 
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+== ifb-fpsac (descida)
+qdisc netem 808c: root refcnt 2 limit 1000 delay 25ms  5ms loss 1% seed 1003
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+  delayed 0 dropped 0 corrupted 0 duplicated 0 reordered 0 ecn_marked 0

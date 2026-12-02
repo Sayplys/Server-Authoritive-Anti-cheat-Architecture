@@ -1,0 +1,39 @@
+{
+  "steps": 2624,
+  "violations": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 640,
+    "7": 0
+  },
+  "players": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": [
+      0
+    ],
+    "7": []
+  },
+  "examples": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": [
+      "tick 3, jogador 0, seq 1: Δyaw -67.500°, Δpitch 0.000° (limite 11.250)",
+      "tick 4, jogador 0, seq 2: Δyaw 22.500°, Δpitch 0.000° (limite 11.250)",
+      "tick 5, jogador 0, seq 3: Δyaw 22.500°, Δpitch 0.000° (limite 11.250)",
+      "tick 6, jogador 0, seq 4: Δyaw 22.500°, Δpitch 0.000° (limite 11.250)",
+      "tick 7, jogador 0, seq 5: Δyaw 22.500°, Δpitch 0.000° (limite 11.250)"
+    ],
+    "7": []
+  },
+  "ok": false
+}

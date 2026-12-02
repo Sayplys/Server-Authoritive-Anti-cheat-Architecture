@@ -1,0 +1,50 @@
+{
+  "steps": 2624,
+  "violations": {
+    "1": 158,
+    "2": 0,
+    "3": 645,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0
+  },
+  "players": {
+    "1": [
+      0
+    ],
+    "2": [],
+    "3": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "4": [],
+    "5": [],
+    "6": [],
+    "7": []
+  },
+  "examples": {
+    "1": [
+      "tick 499, jogador 0, seq 497: posição fora da arena (25.094, 0.000, 1.500)",
+      "tick 500, jogador 0, seq 498: posição fora da arena (25.188, 0.000, 1.500)",
+      "tick 501, jogador 0, seq 499: posição fora da arena (25.281, 0.000, 1.500)",
+      "tick 502, jogador 0, seq 500: posição fora da arena (25.375, 0.000, 1.500)",
+      "tick 503, jogador 0, seq 501: posição fora da arena (25.469, 0.000, 1.500)"
+    ],
+    "2": [],
+    "3": [
+      "tick 89, jogador 0, seq 87: invasão de 0.0563 m",
+      "tick 90, jogador 0, seq 88: invasão de 0.1500 m",
+      "tick 91, jogador 0, seq 89: invasão de 0.2438 m",
+      "tick 92, jogador 0, seq 90: invasão de 0.3375 m",
+      "tick 93, jogador 0, seq 91: invasão de 0.4000 m"
+    ],
+    "4": [],
+    "5": [],
+    "6": [],
+    "7": []
+  },
+  "ok": false
+}

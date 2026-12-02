@@ -1,0 +1,47 @@
+{
+  "trace": "runs/controls-v3/trace/n4_s1.trace",
+  "agents": 4,
+  "ticks": 640,
+  "send_interval_p99_ms": 15.62642,
+  "send_interval_max_ms": 15.638342,
+  "send_valid": true,
+  "per_agent": [
+    {
+      "id": 0,
+      "snapshots": 656,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 3196,
+      "send_errors": 0
+    },
+    {
+      "id": 1,
+      "snapshots": 656,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 640,
+      "send_errors": 0
+    },
+    {
+      "id": 2,
+      "snapshots": 656,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 640,
+      "send_errors": 0
+    },
+    {
+      "id": 3,
+      "snapshots": 656,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 640,
+      "send_errors": 0
+    }
+  ],
+  "attack": {
+    "id": "A3",
+    "mag": 5,
+    "player": 0
+  }
+}

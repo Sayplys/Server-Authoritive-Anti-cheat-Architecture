@@ -1,0 +1,39 @@
+{
+  "steps": 2624,
+  "violations": {
+    "1": 647,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0
+  },
+  "players": {
+    "1": [
+      0
+    ],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": [],
+    "7": []
+  },
+  "examples": {
+    "1": [
+      "tick 10, jogador 0, seq 8: estado não finito (nan, 0.0, nan, 0.0, nan, 0.0); comando não finito (6.123234262925839e-17, 1.0, inf, 0.0)",
+      "tick 11, jogador 0, seq 9: estado não finito (nan, 0.0, nan, 0.0, nan, 0.0)",
+      "tick 12, jogador 0, seq 10: estado não finito (nan, 0.0, nan, 0.0, nan, 0.0)",
+      "tick 13, jogador 0, seq 11: estado não finito (nan, 0.0, nan, 0.0, nan, 0.0)",
+      "tick 14, jogador 0, seq 12: estado não finito (nan, 0.0, nan, 0.0, nan, 0.0)"
+    ],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": [],
+    "7": []
+  },
+  "ok": false
+}

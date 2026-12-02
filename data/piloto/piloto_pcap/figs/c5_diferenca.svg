@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" font-family="sans-serif" font-size="12">
+<rect width="760" height="380" fill="#ffffff"/>
+<text x="380.0" y="22" text-anchor="middle" font-size="14" fill="#222">C5: diferença FoW − global do P95 da latência de resposta</text>
+<text transform="translate(16,175.0) rotate(-90)" text-anchor="middle" fill="#444">ms</text>
+<line x1="70" x2="740" y1="310.0" y2="310.0" stroke="#e6e6e6"/>
+<text x="64" y="314.0" text-anchor="end" fill="#555">-5</text>
+<line x1="70" x2="740" y1="256.0" y2="256.0" stroke="#e6e6e6"/>
+<text x="64" y="260.0" text-anchor="end" fill="#555">0</text>
+<line x1="70" x2="740" y1="202.0" y2="202.0" stroke="#e6e6e6"/>
+<text x="64" y="206.0" text-anchor="end" fill="#555">5</text>
+<line x1="70" x2="740" y1="148.0" y2="148.0" stroke="#e6e6e6"/>
+<text x="64" y="152.0" text-anchor="end" fill="#555">10</text>
+<line x1="70" x2="740" y1="94.0" y2="94.0" stroke="#e6e6e6"/>
+<text x="64" y="98.0" text-anchor="end" fill="#555">15</text>
+<line x1="70" x2="740" y1="40.0" y2="40.0" stroke="#e6e6e6"/>
+<text x="64" y="44.0" text-anchor="end" fill="#555">20</text>
+<line x1="70" x2="740" y1="87.3" y2="87.3" stroke="#b3261e" stroke-dasharray="6 4"/>
+<text x="740" y="82.3" text-anchor="end" fill="#b3261e">1 tick</text>
+<line x1="405.0" x2="405.0" y1="267.0" y2="267.0" stroke="#3f6fb5"/>
+<rect x="381.0" y="267.0" width="48.0" height="1.0" fill="#3f6fb5" fill-opacity="0.25" stroke="#3f6fb5"/>
+<line x1="381.0" x2="429.0" y1="267.0" y2="267.0" stroke="#3f6fb5" stroke-width="2.5"/>
+<circle cx="405.0" cy="267.0" r="2.5" fill="#3f6fb5"/>
+<text x="405.0" y="328" text-anchor="middle" fill="#333">P2a</text>
+<text x="405.0" y="342" text-anchor="middle" fill="#333">16 ag.</text>
+</svg>

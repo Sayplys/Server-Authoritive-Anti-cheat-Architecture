@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" font-family="sans-serif" font-size="12">
+<rect width="760" height="380" fill="#ffffff"/>
+<text x="380.0" y="22" text-anchor="middle" font-size="14" fill="#222">C3: banda por cliente</text>
+<text transform="translate(16,175.0) rotate(-90)" text-anchor="middle" fill="#444">kbps (com IP/UDP)</text>
+<line x1="70" x2="740" y1="310.0" y2="310.0" stroke="#e6e6e6"/>
+<text x="64" y="314.0" text-anchor="end" fill="#555">0</text>
+<line x1="70" x2="740" y1="220.0" y2="220.0" stroke="#e6e6e6"/>
+<text x="64" y="224.0" text-anchor="end" fill="#555">50</text>
+<line x1="70" x2="740" y1="130.0" y2="130.0" stroke="#e6e6e6"/>
+<text x="64" y="134.0" text-anchor="end" fill="#555">100</text>
+<line x1="70" x2="740" y1="40.0" y2="40.0" stroke="#e6e6e6"/>
+<text x="64" y="44.0" text-anchor="end" fill="#555">150</text>
+<line x1="111.9" x2="111.9" y1="183.5" y2="173.6" stroke="#3f6fb5"/>
+<rect x="87.9" y="175.7" width="48.0" height="5.2" fill="#3f6fb5" fill-opacity="0.25" stroke="#3f6fb5"/>
+<line x1="87.9" x2="135.9" y1="178.6" y2="178.6" stroke="#3f6fb5" stroke-width="2.5"/>
+<circle cx="111.9" cy="183.5" r="2.5" fill="#3f6fb5"/>
+<circle cx="111.9" cy="182.6" r="2.5" fill="#3f6fb5"/>
+<circle cx="111.9" cy="182.1" r="2.5" fill="#3f6fb5"/>
+<circle cx="111.9" cy="181.2" r="2.5" fill="#3f6fb5"/>
+<circle cx="111.9" cy="181.2" r="2.5" fill="#3f6fb5"/>
+<circle cx="111.9" cy="181.0" r="2.5" fill="#3f6fb5"/>
+<circle cx="111.9" cy="180.9" r="2.5" fill="#3f6fb5"/>
+<circle cx="111.9" cy="180.5" r="2.5" fill="#3f6fb5"/>
+<circle cx="111.9" cy="179.8" r="2.5" fill="#3f6fb5"/>
+<circle cx="111.9" cy="179.5" r="2.5" fill="#3f6fb5"/>
+<circle cx="111.9" cy="179.0" r="2.5" fill="#3f6fb5"/>
+<circle cx="111.9" cy="179.0" r="2.5" fill="#3f6fb5"/>
+<circle cx="111.9" cy="178.6" r="2.5" fill="#3f6fb5"/>
+<circle cx="111.9" cy="177.5" r="2.5" fill="#3f6fb5"/>
+<circle cx="111.9" cy="177.3" r="2.5" fill="#3f6fb5"/>
+<circle cx="111.9" cy="177.3" r="2.5" fill="#3f6fb5"/>
+<circle cx="111.9" cy="177.2" r="2.5" fill="#3f6fb5"/>
+<circle cx="111.9" cy="176.2" r="2.5" fill="#3f6fb5"/>
+<circle cx="111.9" cy="175.7" r="2.5" fill="#3f6fb5"/>
+<circle cx="111.9" cy="175.4" r="2.5" fill="#3f6fb5"/>
+<circle cx="111.9" cy="175.4" r="2.5" fill="#3f6fb5"/>
+<circle cx="111.9" cy="175.3" r="2.5" fill="#3f6fb5"/>
+<circle cx="111.9" cy="174.3" r="2.5" fill="#3f6fb5"/>
+<circle cx="111.9" cy="173.7" r="2.5" fill="#3f6fb5"/>
+<circle cx="111.9" cy="173.6" r="2.5" fill="#3f6fb5"/>
+<text x="111.9" y="328" text-anchor="middle" fill="#333">P1 16 ag.</text>
+<text x="111.9" y="342" text-anchor="middle" fill="#333">fow</text>
+<line x1="195.6" x2="195.6" y1="138.5" y2="131.8" stroke="#c0782f"/>
+<rect x="171.6" y="133.4" width="48.0" height="2.3" fill="#c0782f" fill-opacity="0.25" stroke="#c0782f"/>
+<line x1="171.6" x2="219.6" y1="134.5" y2="134.5" stroke="#c0782f" stroke-width="2.5"/>
+<circle cx="195.6" cy="138.5" r="2.5" fill="#c0782f"/>
+<circle cx="195.6" cy="135.6" r="2.5" fill="#c0782f"/>
+<circle cx="195.6" cy="134.5" r="2.5" fill="#c0782f"/>
+<circle cx="195.6" cy="133.4" r="2.5" fill="#c0782f"/>
+<circle cx="195.6" cy="131.8" r="2.5" fill="#c0782f"/>
+<text x="195.6" y="328" text-anchor="middle" fill="#333">P1 16 ag.</text>
+<text x="195.6" y="342" text-anchor="middle" fill="#333">global</text>
+<line x1="279.4" x2="279.4" y1="179.7" y2="165.3" stroke="#3f6fb5"/>
+<rect x="255.4" y="168.9" width="48.0" height="7.6" fill="#3f6fb5" fill-opacity="0.25" stroke="#3f6fb5"/>
+<line x1="255.4" x2="303.4" y1="173.3" y2="173.3" stroke="#3f6fb5" stroke-width="2.5"/>
+<circle cx="279.4" cy="179.7" r="2.5" fill="#3f6fb5"/>
+<circle cx="279.4" cy="178.7" r="2.5" fill="#3f6fb5"/>
+<circle cx="279.4" cy="178.3" r="2.5" fill="#3f6fb5"/>
+<circle cx="279.4" cy="177.7" r="2.5" fill="#3f6fb5"/>
+<circle cx="279.4" cy="177.5" r="2.5" fill="#3f6fb5"/>
+<circle cx="279.4" cy="176.8" r="2.5" fill="#3f6fb5"/>
+<circle cx="279.4" cy="176.4" r="2.5" fill="#3f6fb5"/>
+<circle cx="279.4" cy="175.4" r="2.5" fill="#3f6fb5"/>
+<circle cx="279.4" cy="175.4" r="2.5" fill="#3f6fb5"/>
+<circle cx="279.4" cy="174.9" r="2.5" fill="#3f6fb5"/>
+<circle cx="279.4" cy="173.5" r="2.5" fill="#3f6fb5"/>
+<circle cx="279.4" cy="173.5" r="2.5" fill="#3f6fb5"/>
+<circle cx="279.4" cy="173.3" r="2.5" fill="#3f6fb5"/>
+<circle cx="279.4" cy="171.7" r="2.5" fill="#3f6fb5"/>
+<circle cx="279.4" cy="171.6" r="2.5" fill="#3f6fb5"/>
+<circle cx="279.4" cy="171.6" r="2.5" fill="#3f6fb5"/>
+<circle cx="279.4" cy="171.0" r="2.5" fill="#3f6fb5"/>
+<circle cx="279.4" cy="169.9" r="2.5" fill="#3f6fb5"/>
+<circle cx="279.4" cy="168.9" r="2.5" fill="#3f6fb5"/>
+<circle cx="279.4" cy="168.6" r="2.5" fill="#3f6fb5"/>
+<circle cx="279.4" cy="168.4" r="2.5" fill="#3f6fb5"/>
+<circle cx="279.4" cy="167.9" r="2.5" fill="#3f6fb5"/>
+<circle cx="279.4" cy="167.7" r="2.5" fill="#3f6fb5"/>
+<circle cx="279.4" cy="166.1" r="2.5" fill="#3f6fb5"/>
+<circle cx="279.4" cy="165.3" r="2.5" fill="#3f6fb5"/>
+<text x="279.4" y="328" text-anchor="middle" fill="#333">P2a 16 ag.</text>
+<text x="279.4" y="342" text-anchor="middle" fill="#333">fow</text>
+<line x1="363.1" x2="363.1" y1="127.9" y2="123.8" stroke="#c0782f"/>
+<rect x="339.1" y="125.6" width="48.0" height="1.6" fill="#c0782f" fill-opacity="0.25" stroke="#c0782f"/>
+<line x1="339.1" x2="387.1" y1="125.7" y2="125.7" stroke="#c0782f" stroke-width="2.5"/>
+<circle cx="363.1" cy="127.9" r="2.5" fill="#c0782f"/>
+<circle cx="363.1" cy="127.1" r="2.5" fill="#c0782f"/>
+<circle cx="363.1" cy="125.7" r="2.5" fill="#c0782f"/>
+<circle cx="363.1" cy="125.6" r="2.5" fill="#c0782f"/>
+<circle cx="363.1" cy="123.8" r="2.5" fill="#c0782f"/>
+<text x="363.1" y="328" text-anchor="middle" fill="#333">P2a 16 ag.</text>
+<text x="363.1" y="342" text-anchor="middle" fill="#333">global</text>
+<line x1="446.9" x2="446.9" y1="182.7" y2="168.2" stroke="#3f6fb5"/>
+<rect x="422.9" y="171.8" width="48.0" height="7.4" fill="#3f6fb5" fill-opacity="0.25" stroke="#3f6fb5"/>
+<line x1="422.9" x2="470.9" y1="176.2" y2="176.2" stroke="#3f6fb5" stroke-width="2.5"/>
+<circle cx="446.9" cy="182.7" r="2.5" fill="#3f6fb5"/>
+<circle cx="446.9" cy="181.2" r="2.5" fill="#3f6fb5"/>
+<circle cx="446.9" cy="180.7" r="2.5" fill="#3f6fb5"/>
+<circle cx="446.9" cy="180.7" r="2.5" fill="#3f6fb5"/>
+<circle cx="446.9" cy="180.3" r="2.5" fill="#3f6fb5"/>
+<circle cx="446.9" cy="180.3" r="2.5" fill="#3f6fb5"/>
+<circle cx="446.9" cy="179.2" r="2.5" fill="#3f6fb5"/>
+<circle cx="446.9" cy="178.4" r="2.5" fill="#3f6fb5"/>
+<circle cx="446.9" cy="177.7" r="2.5" fill="#3f6fb5"/>
+<circle cx="446.9" cy="177.7" r="2.5" fill="#3f6fb5"/>
+<circle cx="446.9" cy="177.6" r="2.5" fill="#3f6fb5"/>
+<circle cx="446.9" cy="176.3" r="2.5" fill="#3f6fb5"/>
+<circle cx="446.9" cy="176.2" r="2.5" fill="#3f6fb5"/>
+<circle cx="446.9" cy="175.7" r="2.5" fill="#3f6fb5"/>
+<circle cx="446.9" cy="175.6" r="2.5" fill="#3f6fb5"/>
+<circle cx="446.9" cy="173.9" r="2.5" fill="#3f6fb5"/>
+<circle cx="446.9" cy="173.2" r="2.5" fill="#3f6fb5"/>
+<circle cx="446.9" cy="172.2" r="2.5" fill="#3f6fb5"/>
+<circle cx="446.9" cy="171.8" r="2.5" fill="#3f6fb5"/>
+<circle cx="446.9" cy="171.6" r="2.5" fill="#3f6fb5"/>
+<circle cx="446.9" cy="170.8" r="2.5" fill="#3f6fb5"/>
+<circle cx="446.9" cy="170.4" r="2.5" fill="#3f6fb5"/>
+<circle cx="446.9" cy="170.1" r="2.5" fill="#3f6fb5"/>
+<circle cx="446.9" cy="169.3" r="2.5" fill="#3f6fb5"/>
+<circle cx="446.9" cy="168.2" r="2.5" fill="#3f6fb5"/>
+<text x="446.9" y="328" text-anchor="middle" fill="#333">P2b 16 ag.</text>
+<text x="446.9" y="342" text-anchor="middle" fill="#333">fow</text>
+<line x1="530.6" x2="530.6" y1="128.3" y2="124.8" stroke="#c0782f"/>
+<rect x="506.6" y="126.5" width="48.0" height="1.3" fill="#c0782f" fill-opacity="0.25" stroke="#c0782f"/>
+<line x1="506.6" x2="554.6" y1="127.0" y2="127.0" stroke="#c0782f" stroke-width="2.5"/>
+<circle cx="530.6" cy="128.3" r="2.5" fill="#c0782f"/>
+<circle cx="530.6" cy="127.8" r="2.5" fill="#c0782f"/>
+<circle cx="530.6" cy="127.0" r="2.5" fill="#c0782f"/>
+<circle cx="530.6" cy="126.5" r="2.5" fill="#c0782f"/>
+<circle cx="530.6" cy="124.8" r="2.5" fill="#c0782f"/>
+<text x="530.6" y="328" text-anchor="middle" fill="#333">P2b 16 ag.</text>
+<text x="530.6" y="342" text-anchor="middle" fill="#333">global</text>
+<line x1="614.4" x2="614.4" y1="183.5" y2="164.9" stroke="#3f6fb5"/>
+<rect x="590.4" y="171.8" width="48.0" height="7.5" fill="#3f6fb5" fill-opacity="0.25" stroke="#3f6fb5"/>
+<line x1="590.4" x2="638.4" y1="175.2" y2="175.2" stroke="#3f6fb5" stroke-width="2.5"/>
+<circle cx="614.4" cy="183.5" r="2.5" fill="#3f6fb5"/>
+<circle cx="614.4" cy="181.8" r="2.5" fill="#3f6fb5"/>
+<circle cx="614.4" cy="181.5" r="2.5" fill="#3f6fb5"/>
+<circle cx="614.4" cy="181.3" r="2.5" fill="#3f6fb5"/>
+<circle cx="614.4" cy="180.9" r="2.5" fill="#3f6fb5"/>
+<circle cx="614.4" cy="179.6" r="2.5" fill="#3f6fb5"/>
+<circle cx="614.4" cy="179.3" r="2.5" fill="#3f6fb5"/>
+<circle cx="614.4" cy="179.2" r="2.5" fill="#3f6fb5"/>
+<circle cx="614.4" cy="179.0" r="2.5" fill="#3f6fb5"/>
+<circle cx="614.4" cy="178.5" r="2.5" fill="#3f6fb5"/>
+<circle cx="614.4" cy="178.0" r="2.5" fill="#3f6fb5"/>
+<circle cx="614.4" cy="177.5" r="2.5" fill="#3f6fb5"/>
+<circle cx="614.4" cy="175.2" r="2.5" fill="#3f6fb5"/>
+<circle cx="614.4" cy="174.9" r="2.5" fill="#3f6fb5"/>
+<circle cx="614.4" cy="174.8" r="2.5" fill="#3f6fb5"/>
+<circle cx="614.4" cy="174.6" r="2.5" fill="#3f6fb5"/>
+<circle cx="614.4" cy="172.5" r="2.5" fill="#3f6fb5"/>
+<circle cx="614.4" cy="171.8" r="2.5" fill="#3f6fb5"/>
+<circle cx="614.4" cy="171.8" r="2.5" fill="#3f6fb5"/>
+<circle cx="614.4" cy="171.6" r="2.5" fill="#3f6fb5"/>
+<circle cx="614.4" cy="169.9" r="2.5" fill="#3f6fb5"/>
+<circle cx="614.4" cy="168.0" r="2.5" fill="#3f6fb5"/>
+<circle cx="614.4" cy="167.6" r="2.5" fill="#3f6fb5"/>
+<circle cx="614.4" cy="167.0" r="2.5" fill="#3f6fb5"/>
+<circle cx="614.4" cy="164.9" r="2.5" fill="#3f6fb5"/>
+<text x="614.4" y="328" text-anchor="middle" fill="#333">P3 16 ag.</text>
+<text x="614.4" y="342" text-anchor="middle" fill="#333">fow</text>
+<line x1="698.1" x2="698.1" y1="122.8" y2="119.7" stroke="#c0782f"/>
+<rect x="674.1" y="120.7" width="48.0" height="1.6" fill="#c0782f" fill-opacity="0.25" stroke="#c0782f"/>
+<line x1="674.1" x2="722.1" y1="122.1" y2="122.1" stroke="#c0782f" stroke-width="2.5"/>
+<circle cx="698.1" cy="122.8" r="2.5" fill="#c0782f"/>
+<circle cx="698.1" cy="122.3" r="2.5" fill="#c0782f"/>
+<circle cx="698.1" cy="122.1" r="2.5" fill="#c0782f"/>
+<circle cx="698.1" cy="120.7" r="2.5" fill="#c0782f"/>
+<circle cx="698.1" cy="119.7" r="2.5" fill="#c0782f"/>
+<text x="698.1" y="328" text-anchor="middle" fill="#333">P3 16 ag.</text>
+<text x="698.1" y="342" text-anchor="middle" fill="#333">global</text>
+</svg>

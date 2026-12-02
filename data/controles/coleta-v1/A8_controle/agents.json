@@ -1,0 +1,48 @@
+{
+  "trace": "runs/controls-final/trace/n4_s1.trace",
+  "agents": 4,
+  "ticks": 640,
+  "send_interval_p99_ms": 15.635264,
+  "send_interval_max_ms": 15.889057,
+  "send_valid": true,
+  "per_agent": [
+    {
+      "id": 0,
+      "snapshots": 656,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 640,
+      "send_errors": 0
+    },
+    {
+      "id": 1,
+      "snapshots": 656,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 640,
+      "send_errors": 0
+    },
+    {
+      "id": 2,
+      "snapshots": 656,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 640,
+      "send_errors": 0
+    },
+    {
+      "id": 3,
+      "snapshots": 656,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 640,
+      "send_errors": 0
+    }
+  ],
+  "attack": {
+    "id": "A8",
+    "mag": 0,
+    "player": 0,
+    "esp_known_enemies_mean": 2
+  }
+}

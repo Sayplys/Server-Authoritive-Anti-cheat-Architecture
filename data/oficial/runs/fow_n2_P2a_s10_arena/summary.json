@@ -1,0 +1,102 @@
+{
+  "log_version": 1,
+  "mode": "fow",
+  "tick_hz": 64,
+  "round_ticks": 1920,
+  "ticks": 11536,
+  "late_ticks": 0,
+  "rejects": {},
+  "unknown_sender": 0,
+  "rx_dropped": 0,
+  "log_blocks_dropped": 0,
+  "send_log_blocks_dropped": 0,
+  "gomaxprocs": 2,
+  "addr": "[::]:7777",
+  "map_hash": 1379624549,
+  "players": [
+    {
+      "id": 0,
+      "addr": "[::ffff:172.17.0.1]:37539",
+      "join_tick": 0,
+      "snapshots_full": 4,
+      "snapshots_delta": 11532,
+      "snapshot_payload_bytes": 368166,
+      "applied": 11361,
+      "null": 175,
+      "discard_late": 0,
+      "discard_dup": 0,
+      "discard_overflow": 3,
+      "discard_round": 30,
+      "starvations": 85,
+      "trunc_net": 43,
+      "trunc_anomaly": 0,
+      "normalized": 4324,
+      "jump_ignored": 96,
+      "pitch_clamped": 0,
+      "rejects": 0
+    },
+    {
+      "id": 1,
+      "addr": "[::ffff:172.17.0.1]:36977",
+      "join_tick": 0,
+      "snapshots_full": 5,
+      "snapshots_delta": 11531,
+      "snapshot_payload_bytes": 364412,
+      "applied": 11356,
+      "null": 180,
+      "discard_late": 2,
+      "discard_dup": 0,
+      "discard_overflow": 5,
+      "discard_round": 32,
+      "starvations": 93,
+      "trunc_net": 24,
+      "trunc_anomaly": 0,
+      "normalized": 3934,
+      "jump_ignored": 95,
+      "pitch_clamped": 0,
+      "rejects": 0
+    }
+  ],
+  "params": {
+    "TickHz": 64,
+    "VMax": 6,
+    "Gravity": 20,
+    "VJump": 6,
+    "OmegaMax": 720,
+    "PitchMax": 89,
+    "Avatar": {
+      "R": 0.4,
+      "H": 1.8
+    },
+    "EyeH": 1.6
+  },
+  "protocol_version": 1,
+  "input_slots": 3,
+  "input_prefill": 2,
+  "telemetry": "full",
+  "runtime": {
+    "cpu_user_s": 11.142927,
+    "cpu_sys_s": 0.348169,
+    "gc_cycles": 2,
+    "heap_alloc_b": 7644528,
+    "heap_objects_b": 4944688,
+    "gc_pauses": 4,
+    "gc_pause_max_s": 9.8304e-05,
+    "gc_pause_p99_s": 9.8304e-05
+  },
+  "fow": {
+    "fov_deg": 90,
+    "margin_deg": 15,
+    "tau_s": 0.08125,
+    "points": 10,
+    "rays": 265300,
+    "pair_ticks_by_state": {
+      "aliado": 0,
+      "envelope": 367,
+      "fora_do_campo": 10739,
+      "margem": 169,
+      "ocluso": 8420,
+      "visivel": 3377
+    }
+  }
+}

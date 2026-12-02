@@ -1,0 +1,11 @@
+passos auditados: 3296
+ok    1 finitude: 0
+ok    2 deslocamento: 0
+ok    3 colisão: 0
+VIOLA 4 comandos por tick: 662 (jogadores [0, 1, 2, 3])
+        tick 2, jogador 0, seq 2: mais de um passo no tick
+        tick 3, jogador 0, seq 4: mais de um passo no tick
+ok    5 sequência: 0
+ok    6 rotação: 0
+ok    7 dinâmica vertical: 0
+INTEGRIDADE: VIOLADA

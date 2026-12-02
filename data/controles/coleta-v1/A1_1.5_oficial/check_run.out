@@ -1,0 +1,21 @@
+execução: 4 jogadores, 656 ticks, modo fow, 1920 comandos aplicados
+      atacante: jogador 0, A1 magnitude 1.5; FP só dos 3 legítimos
+      atacante no servidor: applied 0, rejects 640, discard_late 0, discard_dup 0, discard_overflow 0, trunc_anomaly 0, normalized 0, jump_ignored 0; rejeições por código {'LEN': 640}
+ok    rejeições na desserialização: 0
+ok    truncamentos anômalos: 0
+ok    descartes por overflow: 0
+      efeitos de rede: 0 tardios/duplicados, 0 truncamentos por rede; 0 descartes na virada de rodada
+ok    logs e recepção sem descarte
+ok    ticks atrasados: 0 de 656
+      tick: P99 0.088 ms, máx 0.218 ms (C1: ≤ 4,69 ms); atraso de início P99 2.1 µs
+ok    gerador de carga: P99 do período 15.628 ms (limite 16,625)
+ok    datagramas dos agentes recusados pelo sistema: 0
+ok    snapshots inválidos nos agentes: 0
+ok    deltas com base indisponível nos agentes: 0
+      snapshots: 659 completos, 1965 delta; carga média 38.4 B por snapshot (34.0 kbps com IP/UDP)
+      latência de resposta (C5, sem rede emulada): mediana 30.43 ms, P95 30.76 ms, 1920 comandos
+agente aplicados    mediana        P95        máx   > 1 cm
+     1       640   4.75e-08   3.96e-07   4.83e-07     0.0%
+     2       640   1.06e-07   4.86e-07   9.51e-07     0.0%
+     3       640   1.13e-07   4.73e-07   9.53e-07     0.0%
+RESULTADO: ok

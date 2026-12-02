@@ -1,0 +1,138 @@
+{
+  "trace": "runs/campanha_m/traces/arena/n16_s12.trace",
+  "agents": 16,
+  "ticks": 11520,
+  "send_interval_p99_ms": 15.626186,
+  "send_interval_max_ms": 15.653958,
+  "send_valid": true,
+  "per_agent": [
+    {
+      "id": 0,
+      "snapshots": 10929,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11503,
+      "send_errors": 0
+    },
+    {
+      "id": 1,
+      "snapshots": 10960,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11504,
+      "send_errors": 0
+    },
+    {
+      "id": 2,
+      "snapshots": 10928,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11503,
+      "send_errors": 0
+    },
+    {
+      "id": 3,
+      "snapshots": 10939,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11505,
+      "send_errors": 0
+    },
+    {
+      "id": 4,
+      "snapshots": 10966,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11503,
+      "send_errors": 0
+    },
+    {
+      "id": 5,
+      "snapshots": 10983,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11504,
+      "send_errors": 0
+    },
+    {
+      "id": 6,
+      "snapshots": 10932,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11503,
+      "send_errors": 0
+    },
+    {
+      "id": 7,
+      "snapshots": 10972,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11503,
+      "send_errors": 0
+    },
+    {
+      "id": 8,
+      "snapshots": 10939,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11504,
+      "send_errors": 0
+    },
+    {
+      "id": 9,
+      "snapshots": 10946,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11502,
+      "send_errors": 0
+    },
+    {
+      "id": 10,
+      "snapshots": 10965,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11503,
+      "send_errors": 0
+    },
+    {
+      "id": 11,
+      "snapshots": 10926,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11504,
+      "send_errors": 0
+    },
+    {
+      "id": 12,
+      "snapshots": 10978,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11503,
+      "send_errors": 0
+    },
+    {
+      "id": 13,
+      "snapshots": 10939,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11504,
+      "send_errors": 0
+    },
+    {
+      "id": 14,
+      "snapshots": 10946,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11504,
+      "send_errors": 0
+    },
+    {
+      "id": 15,
+      "snapshots": 10963,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11504,
+      "send_errors": 0
+    }
+  ]
+}

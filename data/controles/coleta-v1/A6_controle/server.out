@@ -1,0 +1,2 @@
+FPSAC-BINARIO-DE-CONTROLE-VULNERAVEL: defesas desativadas = [sequencia]
+server: escutando em 127.0.0.1:7826, logs em runs/controls-final/A6_controle

@@ -1,0 +1,10 @@
+{
+  "P2a": {
+    "ok": true,
+    "rows": [
+      "subida: atraso 25.22 ms (nominal 25), σ 5.60 ms (nominal 5), perda 2.00% (nominal 1%) ok",
+      "descida: atraso 25.18 ms (nominal 25), σ 4.61 ms (nominal 5), perda 2.04% (nominal 1%) ok",
+      "RTT 50.40 ms (nominal 50) ok"
+    ]
+  }
+}

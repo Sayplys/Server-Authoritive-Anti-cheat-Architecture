@@ -1,0 +1,2 @@
+FPSAC-BINARIO-DE-CONTROLE-VULNERAVEL: defesas desativadas = [passo-fixo]
+server: escutando em 127.0.0.1:7804, logs em runs/controls-final/A1_2_controle

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "global_n16_P2a_s1001_arena",
+    "treatment": "global",
+    "agents": 16,
+    "profile": "P2a",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  {
+    "id": "fow_n16_P2a_s1001_arena",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P2a",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  }
+]

@@ -1,0 +1,53 @@
+{
+  "run": {
+    "id": "fow_n16_P2a_s1003_arena_flat",
+    "treatment": "fow",
+    "agents": 16,
+    "profile": "P2a",
+    "seed": 1003,
+    "map": "arena_flat",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full"
+  },
+  "trace": "runs/piloto/traces/arena_flat/n16_s1003.trace",
+  "spec": "piloto",
+  "env": {
+    "time": "2026-11-28T15:13:25-0300",
+    "cpu": "AMD Ryzen 5 9600X 6-Core Processor",
+    "kernel": "7.2.11-arch1-1",
+    "isolcpus": true,
+    "nohz_full": true,
+    "governor": {
+      "2": "performance",
+      "3": "performance",
+      "8": "performance",
+      "9": "performance"
+    },
+    "boost": "0",
+    "go": "go version go1.27.3-X:nodwarf5 linux/amd64",
+    "python": "3.14.8",
+    "docker": "29.9.2",
+    "git_commit": "06de53023d03119b2cc3b4b3e83a71f245a50ac1",
+    "git_dirty": true,
+    "spec": null,
+    "machine": {
+      "name": "ryzen5-9600x-arch",
+      "server_cpus": "2,3",
+      "server_smt_siblings": "8,9",
+      "agent_cpus": "0,1,4,5,6,7,10,11",
+      "gomaxprocs": 2,
+      "docker_memory": "2g",
+      "expect": {
+        "isolcpus": true,
+        "nohz_full": true,
+        "governor": "performance",
+        "boost": "0"
+      }
+    },
+    "deviations_from_D5": [
+      "árvore git com mudanças não commitadas"
+    ]
+  }
+}

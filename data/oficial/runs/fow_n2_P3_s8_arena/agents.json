@@ -1,0 +1,26 @@
+{
+  "trace": "traces/arena/n2_s8.trace",
+  "agents": 2,
+  "ticks": 11520,
+  "send_interval_p99_ms": 15.626222,
+  "send_interval_max_ms": 16.030308,
+  "send_valid": true,
+  "per_agent": [
+    {
+      "id": 0,
+      "snapshots": 10966,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11508,
+      "send_errors": 0
+    },
+    {
+      "id": 1,
+      "snapshots": 10949,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11508,
+      "send_errors": 0
+    }
+  ]
+}

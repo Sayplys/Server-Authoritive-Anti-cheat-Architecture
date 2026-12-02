@@ -1,0 +1,47 @@
+# Resultados derivados das campanhas
+
+Esta pasta guarda os resultados de cada execução usados no Capítulo 4 do TCC: as saídas dos oráculos, os resumos do servidor e dos agentes, a rede aplicada e os relatórios de cada campanha. Com eles, cada número das tabelas e figuras pode ser conferido sem refazer a coleta.
+
+Ficam de fora os registros brutos: os logs binários do servidor e dos agentes (`server.log.bin`, `send.log.bin`, `agents.log.bin`, formato em `protocol/LOGS.md`), as capturas de pacotes e os traços, cerca de 45 GB no total. Os traços se regeneram pela semente (`make traces`) e são conferidos pelo `MANIFEST.sha256` de cada pasta em `traces/`. Os logs binários ficam disponíveis sob pedido. Como `analysis/report.py` e os oráculos leem os logs binários, os arquivos `metrics.csv`, `pairs.csv`, `integrity.json` e `confidentiality.json` desta pasta são saídas, e não podem ser refeitos só com o que está aqui.
+
+## Campanhas
+
+| Pasta | Campanha (TCC, Tabelas 3.9 e 4.1) | Commit (tag) | Execuções |
+|---|---|---|---|
+| `rede_realizada/` | Portão de rede: rede realizada sob carga, com captura (Tabela 4.2) | 2e5d49f (`coleta-v2`) | 4 |
+| `campanha_m/` | M: escolha da margem θ_m por perfil (Figura 4.1) | 2e5d49f (`coleta-v2`) | 120 |
+| `oficial/` | Coleta oficial: D, S, sensibilidade e relevo | 2e5d49f (`coleta-v2`) | 528 (504 válidas; as 24 do A1 foram excluídas pelo gerador de carga, D30) |
+| `suplementar_a1/` | Suplementar do A1, que repõe as 24 execuções excluídas | ad3ce7d (`coleta-v3`) | 24 |
+| `coleta_final/` | Relatório que junta `oficial/` e `suplementar_a1/` com as mesmas regras (Tabela 4.5 e Figuras 4.2 a 4.4) | 97d0677 | — |
+| `piloto/` | Estudo piloto (Seções 3.7.2 e 4.2): `piloto/` (64), `piloto_confirmacao/` (9), `piloto_tau/` (6), `piloto_pcap/` (2) e a calibração da rede (`calibracao/`) | 06de530, 6c1bd38, 82b9310 | 81 |
+| `controles/coleta-v1/` | Controles positivos rodados logo depois da tag `coleta-v1` (servidor igual ao da `coleta-v2`); a tabela de resultado está em `controles/coleta-v1.log` | 719e8f1 (`coleta-v1`)¹ | 18 variantes × controle e oficial |
+| `controles/coleta-v3/` | Os mesmos controles refeitos com o gerador corrigido | ad3ce7d (`coleta-v3`)¹ | 18 variantes × controle e oficial |
+
+O commit de cada campanha está em `env.json` (`git_commit`, com `git_dirty` falso em todas).
+
+¹ Os controles não gravam o commit; a versão vem da data da bateria, logo depois de cada tag.
+
+## Arquivos
+
+Por campanha:
+
+- `env.json`: ambiente da bancada (CPU, kernel, isolamento dos núcleos, governador, versões, commit) e a especificação da campanha;
+- `plan.json`: as execuções na ordem sorteada pela semente mestre;
+- `state.jsonl`: cada tentativa, com o estado e o motivo de exclusão;
+- `probe/`: a sonda de rede antes de cada lote e o `qdisc` aplicado;
+- `check.json` (só no portão): o resultado do portão por perfil;
+- `*.log` e `piloto.md`: saídas do orquestrador, da escolha de θ_m e do piloto;
+- `margins.json` ou `margens.json`: θ_m por perfil (escolhido pela campanha M);
+- `metrics.csv`, `pairs.csv`, `report.md` e `figs/`: saídas de `analysis/report.py`.
+
+Por execução (`runs/<id>/`, com o id no formato `<tratamento>_n<agentes>_<perfil>_s<semente>_<mapa>[_<ataque>]`):
+
+- `config.json`: configuração da execução;
+- `summary.json`: resumo do servidor (contadores por jogador, estados do filtro);
+- `agents.json`: resumo dos agentes (período de envio, ataque e seus contadores);
+- `integrity.json` e `confidentiality.json`: saídas dos oráculos;
+- `qdisc.txt`: a configuração do netem aplicada;
+- `network_realized.json` (só no portão): atraso, desvio e perda medidos por captura;
+- `*.out` e `divergence.json` (nos controles): saída dos oráculos e da verificação de cada controle.
+
+Os caminhos dentro dos arquivos são relativos à raiz do repositório e apontam para `runs/<campanha>/`, onde os dados foram gerados; aqui eles estão em `data/<pasta>/`, conforme a tabela acima. O nome da máquina e a linha de boot do kernel foram removidos do `env.json` e do `config.json`.

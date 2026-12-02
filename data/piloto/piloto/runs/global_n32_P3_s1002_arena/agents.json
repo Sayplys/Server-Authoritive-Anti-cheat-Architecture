@@ -1,0 +1,266 @@
+{
+  "trace": "runs/piloto/traces/arena/n32_s1002.trace",
+  "agents": 32,
+  "ticks": 11520,
+  "send_interval_p99_ms": 15.626287,
+  "send_interval_max_ms": 17.136635,
+  "send_valid": true,
+  "per_agent": [
+    {
+      "id": 0,
+      "snapshots": 10901,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11508,
+      "send_errors": 0
+    },
+    {
+      "id": 1,
+      "snapshots": 10959,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11508,
+      "send_errors": 0
+    },
+    {
+      "id": 2,
+      "snapshots": 10954,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11509,
+      "send_errors": 0
+    },
+    {
+      "id": 3,
+      "snapshots": 10987,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11509,
+      "send_errors": 0
+    },
+    {
+      "id": 4,
+      "snapshots": 10916,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11508,
+      "send_errors": 0
+    },
+    {
+      "id": 5,
+      "snapshots": 10906,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11508,
+      "send_errors": 0
+    },
+    {
+      "id": 6,
+      "snapshots": 11012,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11508,
+      "send_errors": 0
+    },
+    {
+      "id": 7,
+      "snapshots": 10939,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11508,
+      "send_errors": 0
+    },
+    {
+      "id": 8,
+      "snapshots": 10972,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11510,
+      "send_errors": 0
+    },
+    {
+      "id": 9,
+      "snapshots": 10975,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11508,
+      "send_errors": 0
+    },
+    {
+      "id": 10,
+      "snapshots": 10980,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11508,
+      "send_errors": 0
+    },
+    {
+      "id": 11,
+      "snapshots": 10929,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11508,
+      "send_errors": 0
+    },
+    {
+      "id": 12,
+      "snapshots": 10932,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11508,
+      "send_errors": 0
+    },
+    {
+      "id": 13,
+      "snapshots": 10971,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11509,
+      "send_errors": 0
+    },
+    {
+      "id": 14,
+      "snapshots": 10969,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11508,
+      "send_errors": 0
+    },
+    {
+      "id": 15,
+      "snapshots": 10982,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11508,
+      "send_errors": 0
+    },
+    {
+      "id": 16,
+      "snapshots": 10984,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11509,
+      "send_errors": 0
+    },
+    {
+      "id": 17,
+      "snapshots": 10983,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11509,
+      "send_errors": 0
+    },
+    {
+      "id": 18,
+      "snapshots": 10985,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11508,
+      "send_errors": 0
+    },
+    {
+      "id": 19,
+      "snapshots": 10970,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11510,
+      "send_errors": 0
+    },
+    {
+      "id": 20,
+      "snapshots": 10939,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11508,
+      "send_errors": 0
+    },
+    {
+      "id": 21,
+      "snapshots": 10947,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11508,
+      "send_errors": 0
+    },
+    {
+      "id": 22,
+      "snapshots": 10951,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11508,
+      "send_errors": 0
+    },
+    {
+      "id": 23,
+      "snapshots": 10959,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11509,
+      "send_errors": 0
+    },
+    {
+      "id": 24,
+      "snapshots": 10959,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11508,
+      "send_errors": 0
+    },
+    {
+      "id": 25,
+      "snapshots": 10911,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11508,
+      "send_errors": 0
+    },
+    {
+      "id": 26,
+      "snapshots": 10960,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11509,
+      "send_errors": 0
+    },
+    {
+      "id": 27,
+      "snapshots": 10977,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11509,
+      "send_errors": 0
+    },
+    {
+      "id": 28,
+      "snapshots": 10972,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11509,
+      "send_errors": 0
+    },
+    {
+      "id": 29,
+      "snapshots": 10985,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11509,
+      "send_errors": 0
+    },
+    {
+      "id": 30,
+      "snapshots": 10957,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11508,
+      "send_errors": 0
+    },
+    {
+      "id": 31,
+      "snapshots": 10942,
+      "bad_snapshots": 0,
+      "delta_without_base": 0,
+      "acks": 11508,
+      "send_errors": 0
+    }
+  ]
+}

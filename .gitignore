@@ -106,3 +106,7 @@ Thumbs.db
 
 # Saídas locais de execuções e configuração da bancada (ficam fora do repositório).
 /run/
+
+# Resultados derivados publicados (data/README.md): os logs e as saídas de texto deles entram no git.
+!/data/**/*.log
+!/data/**/*.out

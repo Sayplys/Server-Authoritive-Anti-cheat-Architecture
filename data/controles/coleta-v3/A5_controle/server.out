@@ -1,0 +1,2 @@
+FPSAC-BINARIO-DE-CONTROLE-VULNERAVEL: defesas desativadas = [colisao]
+server: escutando em 127.0.0.1:7824, logs em runs/controls-v3/A5_controle

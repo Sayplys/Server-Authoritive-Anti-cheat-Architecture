@@ -1,0 +1,8 @@
+modo global, 656 ticks, τ = 31.25 ms, vazamento auditado em 1 de cada 8 ticks
+VAZA  vazamentos confirmados: 488 em 656 trios enviados {'mesmo_nivel': 326, 'voo': 105, 'niveis_diferentes': 57}; Casos de Fronteira: 0
+        tick 1: observador 0 recebeu 1 estritamente ocluso (mesmo_nivel)
+        tick 1: observador 0 recebeu 3 estritamente ocluso (mesmo_nivel)
+        tick 1: observador 1 recebeu 0 estritamente ocluso (mesmo_nivel)
+      omissão indevida: 0 de 696 trios visíveis da pose prevista (0.000%)
+      atraso de exposição: 10 aparições, mediana 0.00 ms, P95 0.00 ms, máx 0.00 ms; 0 não atendidas
+CONFIDENCIALIDADE: VIOLADA

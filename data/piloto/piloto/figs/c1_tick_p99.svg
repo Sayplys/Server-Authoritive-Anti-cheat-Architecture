@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" font-family="sans-serif" font-size="12">
+<rect width="760" height="380" fill="#ffffff"/>
+<text x="380.0" y="22" text-anchor="middle" font-size="14" fill="#222">C1: P99 do tick por carga</text>
+<text transform="translate(16,175.0) rotate(-90)" text-anchor="middle" fill="#444">ms</text>
+<line x1="70" x2="740" y1="310.0" y2="310.0" stroke="#e6e6e6"/>
+<text x="64" y="314.0" text-anchor="end" fill="#555">0</text>
+<line x1="70" x2="740" y1="265.0" y2="265.0" stroke="#e6e6e6"/>
+<text x="64" y="269.0" text-anchor="end" fill="#555">1</text>
+<line x1="70" x2="740" y1="220.0" y2="220.0" stroke="#e6e6e6"/>
+<text x="64" y="224.0" text-anchor="end" fill="#555">2</text>
+<line x1="70" x2="740" y1="175.0" y2="175.0" stroke="#e6e6e6"/>
+<text x="64" y="179.0" text-anchor="end" fill="#555">3</text>
+<line x1="70" x2="740" y1="130.0" y2="130.0" stroke="#e6e6e6"/>
+<text x="64" y="134.0" text-anchor="end" fill="#555">4</text>
+<line x1="70" x2="740" y1="85.0" y2="85.0" stroke="#e6e6e6"/>
+<text x="64" y="89.0" text-anchor="end" fill="#555">5</text>
+<line x1="70" x2="740" y1="40.0" y2="40.0" stroke="#e6e6e6"/>
+<text x="64" y="44.0" text-anchor="end" fill="#555">6</text>
+<line x1="70" x2="740" y1="98.9" y2="98.9" stroke="#b3261e" stroke-dasharray="6 4"/>
+<text x="740" y="93.9" text-anchor="end" fill="#b3261e">4,69 ms (Randall, 2020)</text>
+<line x1="153.8" x2="153.8" y1="295.7" y2="292.9" stroke="#3f6fb5"/>
+<rect x="129.8" y="293.5" width="48.0" height="1.0" fill="#3f6fb5" fill-opacity="0.25" stroke="#3f6fb5"/>
+<line x1="129.8" x2="177.8" y1="293.7" y2="293.7" stroke="#3f6fb5" stroke-width="2.5"/>
+<circle cx="153.8" cy="295.7" r="2.5" fill="#3f6fb5"/>
+<circle cx="153.8" cy="295.2" r="2.5" fill="#3f6fb5"/>
+<circle cx="153.8" cy="295.0" r="2.5" fill="#3f6fb5"/>
+<circle cx="153.8" cy="294.9" r="2.5" fill="#3f6fb5"/>
+<circle cx="153.8" cy="294.5" r="2.5" fill="#3f6fb5"/>
+<circle cx="153.8" cy="294.5" r="2.5" fill="#3f6fb5"/>
+<circle cx="153.8" cy="294.4" r="2.5" fill="#3f6fb5"/>
+<circle cx="153.8" cy="294.2" r="2.5" fill="#3f6fb5"/>
+<circle cx="153.8" cy="294.2" r="2.5" fill="#3f6fb5"/>
+<circle cx="153.8" cy="294.0" r="2.5" fill="#3f6fb5"/>
+<circle cx="153.8" cy="294.0" r="2.5" fill="#3f6fb5"/>
+<circle cx="153.8" cy="293.8" r="2.5" fill="#3f6fb5"/>
+<circle cx="153.8" cy="293.8" r="2.5" fill="#3f6fb5"/>
+<circle cx="153.8" cy="293.7" r="2.5" fill="#3f6fb5"/>
+<circle cx="153.8" cy="293.7" r="2.5" fill="#3f6fb5"/>
+<circle cx="153.8" cy="293.7" r="2.5" fill="#3f6fb5"/>
+<circle cx="153.8" cy="293.7" r="2.5" fill="#3f6fb5"/>
+<circle cx="153.8" cy="293.6" r="2.5" fill="#3f6fb5"/>
+<circle cx="153.8" cy="293.6" r="2.5" fill="#3f6fb5"/>
+<circle cx="153.8" cy="293.5" r="2.5" fill="#3f6fb5"/>
+<circle cx="153.8" cy="293.5" r="2.5" fill="#3f6fb5"/>
+<circle cx="153.8" cy="293.5" r="2.5" fill="#3f6fb5"/>
+<circle cx="153.8" cy="293.5" r="2.5" fill="#3f6fb5"/>
+<circle cx="153.8" cy="293.4" r="2.5" fill="#3f6fb5"/>
+<circle cx="153.8" cy="293.3" r="2.5" fill="#3f6fb5"/>
+<circle cx="153.8" cy="293.3" r="2.5" fill="#3f6fb5"/>
+<circle cx="153.8" cy="293.3" r="2.5" fill="#3f6fb5"/>
+<circle cx="153.8" cy="293.2" r="2.5" fill="#3f6fb5"/>
+<circle cx="153.8" cy="293.2" r="2.5" fill="#3f6fb5"/>
+<circle cx="153.8" cy="293.0" r="2.5" fill="#3f6fb5"/>
+<circle cx="153.8" cy="292.9" r="2.5" fill="#3f6fb5"/>
+<text x="153.8" y="328" text-anchor="middle" fill="#333">16 ag.</text>
+<text x="153.8" y="342" text-anchor="middle" fill="#333">fow</text>
+<line x1="321.2" x2="321.2" y1="305.7" y2="305.6" stroke="#c0782f"/>
+<rect x="297.2" y="305.7" width="48.0" height="1.0" fill="#c0782f" fill-opacity="0.25" stroke="#c0782f"/>
+<line x1="297.2" x2="345.2" y1="305.7" y2="305.7" stroke="#c0782f" stroke-width="2.5"/>
+<circle cx="321.2" cy="305.7" r="2.5" fill="#c0782f"/>
+<circle cx="321.2" cy="305.7" r="2.5" fill="#c0782f"/>
+<circle cx="321.2" cy="305.7" r="2.5" fill="#c0782f"/>
+<circle cx="321.2" cy="305.7" r="2.5" fill="#c0782f"/>
+<circle cx="321.2" cy="305.7" r="2.5" fill="#c0782f"/>
+<circle cx="321.2" cy="305.7" r="2.5" fill="#c0782f"/>
+<circle cx="321.2" cy="305.7" r="2.5" fill="#c0782f"/>
+<circle cx="321.2" cy="305.7" r="2.5" fill="#c0782f"/>
+<circle cx="321.2" cy="305.7" r="2.5" fill="#c0782f"/>
+<circle cx="321.2" cy="305.7" r="2.5" fill="#c0782f"/>
+<circle cx="321.2" cy="305.7" r="2.5" fill="#c0782f"/>
+<circle cx="321.2" cy="305.7" r="2.5" fill="#c0782f"/>
+<circle cx="321.2" cy="305.7" r="2.5" fill="#c0782f"/>
+<circle cx="321.2" cy="305.7" r="2.5" fill="#c0782f"/>
+<circle cx="321.2" cy="305.6" r="2.5" fill="#c0782f"/>
+<text x="321.2" y="328" text-anchor="middle" fill="#333">16 ag.</text>
+<text x="321.2" y="342" text-anchor="middle" fill="#333">global</text>
+<line x1="488.8" x2="488.8" y1="254.5" y2="252.1" stroke="#3f6fb5"/>
+<rect x="464.8" y="253.1" width="48.0" height="1.0" fill="#3f6fb5" fill-opacity="0.25" stroke="#3f6fb5"/>
+<line x1="464.8" x2="512.8" y1="253.1" y2="253.1" stroke="#3f6fb5" stroke-width="2.5"/>
+<circle cx="488.8" cy="254.5" r="2.5" fill="#3f6fb5"/>
+<circle cx="488.8" cy="253.2" r="2.5" fill="#3f6fb5"/>
+<circle cx="488.8" cy="253.1" r="2.5" fill="#3f6fb5"/>
+<circle cx="488.8" cy="253.1" r="2.5" fill="#3f6fb5"/>
+<circle cx="488.8" cy="252.8" r="2.5" fill="#3f6fb5"/>
+<circle cx="488.8" cy="252.1" r="2.5" fill="#3f6fb5"/>
+<text x="488.8" y="328" text-anchor="middle" fill="#333">32 ag.</text>
+<text x="488.8" y="342" text-anchor="middle" fill="#333">fow</text>
+<line x1="656.2" x2="656.2" y1="300.7" y2="300.5" stroke="#c0782f"/>
+<rect x="632.2" y="300.6" width="48.0" height="1.0" fill="#c0782f" fill-opacity="0.25" stroke="#c0782f"/>
+<line x1="632.2" x2="680.2" y1="300.6" y2="300.6" stroke="#c0782f" stroke-width="2.5"/>
+<circle cx="656.2" cy="300.7" r="2.5" fill="#c0782f"/>
+<circle cx="656.2" cy="300.6" r="2.5" fill="#c0782f"/>
+<circle cx="656.2" cy="300.6" r="2.5" fill="#c0782f"/>
+<circle cx="656.2" cy="300.6" r="2.5" fill="#c0782f"/>
+<circle cx="656.2" cy="300.5" r="2.5" fill="#c0782f"/>
+<circle cx="656.2" cy="300.5" r="2.5" fill="#c0782f"/>
+<text x="656.2" y="328" text-anchor="middle" fill="#333">32 ag.</text>
+<text x="656.2" y="342" text-anchor="middle" fill="#333">global</text>
+</svg>

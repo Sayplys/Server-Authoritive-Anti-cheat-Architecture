@@ -1,0 +1,2 @@
+FPSAC-BINARIO-DE-CONTROLE-VULNERAVEL: defesas desativadas = [limite-comandos]
+server: escutando em 127.0.0.1:7818, logs em runs/controls-final/A3_5_controle

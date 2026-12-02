@@ -1,0 +1,2 @@
+FPSAC-BINARIO-DE-CONTROLE-VULNERAVEL: defesas desativadas = [apoio-salto]
+server: escutando em 127.0.0.1:7832, logs em runs/controls-final/A10_controle

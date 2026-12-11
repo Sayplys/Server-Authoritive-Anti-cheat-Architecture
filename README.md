@@ -43,7 +43,7 @@ cliente Unity (C#)   ──UDP──▶                                         
   - **Desenvolvimento:** sem root, com processo local e o emulador em espaço de usuário `tools/netemu`.
 
   O orquestrador roda as campanhas em ordem aleatorizada, retoma execuções interrompidas e registra o ambiente.
-- **Análise** (`analysis/`): verificação de cada execução, atraso e perda realizados a partir de PCAP, e o relatório da campanha (critérios C1–C5, hipóteses H1–H4, pares FoW × global, boxplots).
+- **Análise** (`analysis/`): verificação de cada execução, atraso e perda realizados a partir de PCAP, o relatório da campanha (critérios C1–C5, hipóteses H1–H4, pares FoW × global, boxplots) e o tempo de cada etapa do tick (`etapas.py`).
 
 ## Estrutura do repositório
 

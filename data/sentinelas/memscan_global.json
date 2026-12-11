@@ -1,0 +1,26 @@
+{
+ "pid": 150742,
+ "scanned_mb": 935.9,
+ "skipped_mb": 769.6,
+ "seconds": 0.91,
+ "hits": {
+  "1": 43,
+  "3": 43
+ },
+ "examples": {
+  "1": [
+   "0x7f0a1575202e rw-p [anon]",
+   "0x7f0a1575226e rw-p [anon]",
+   "0x7f0a157524ae rw-p [anon]",
+   "0x7f0a157526ee rw-p [anon]",
+   "0x7f0a1575292e rw-p [anon]"
+  ],
+  "3": [
+   "0x7f0a1575204a rw-p [anon]",
+   "0x7f0a1575228a rw-p [anon]",
+   "0x7f0a157524ca rw-p [anon]",
+   "0x7f0a1575270a rw-p [anon]",
+   "0x7f0a1575294a rw-p [anon]"
+  ]
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "pid": 150192,
+ "scanned_mb": 939.1,
+ "skipped_mb": 785.6,
+ "seconds": 0.98,
+ "hits": {
+  "1": 43,
+  "3": 0
+ },
+ "examples": {
+  "1": [
+   "0x7f52a6183460 rw-p [anon]",
+   "0x7f52af75102e rw-p [anon]",
+   "0x7f52af75126e rw-p [anon]",
+   "0x7f52af7514ae rw-p [anon]",
+   "0x7f52af7516ee rw-p [anon]"
+  ],
+  "3": []
+ }
+}

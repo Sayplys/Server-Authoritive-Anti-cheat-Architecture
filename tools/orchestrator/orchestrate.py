@@ -14,7 +14,9 @@ A especificação (JSON) define a bancada e as células:
                 "map": "arena", "attack": null}]}
 
 Tratamentos: "global" (estado global), "fow" (filtro com 10 pontos e envelope)
-e "fow3" (sensibilidade: 3 pontos, sem envelope). "combat": true numa célula
+e "fow3" (sensibilidade: 3 pontos, sem envelope); na campanha da revisão
+(D35), "fow3e" (3 pontos, com envelope e o τ do perfil) e "fowne" (10 pontos,
+sem envelope, τ padrão de 2 ticks como o "fow3"). "combat": true numa célula
 liga o registro de disparos no servidor (-combat, D31); o id da execução
 ganha o sufixo "_cb".
 
@@ -22,6 +24,11 @@ Margem θ_m por perfil: "margins": {"P1": 15, ...} na especificação, ou
 {"file": "<caminho a partir da raiz>"} com o margens.json escrito por
 analysis/choose_margin.py a partir da campanha M. Sem "margins", o servidor usa
 a margem padrão. A margem de uma variante ("fow_variants") tem precedência.
+"margins": {"file": ..., "from": {"P2r": "P2b"}} faz um perfil usar a margem
+de outro (D34).
+
+Na bancada oficial (server "docker"), a coleta não começa se o ambiente
+estiver fora da D5 (governador, boost, isolamento, árvore suja; D36).
 
 Configuração da máquina (fora do repositório, porque é de cada bancada):
 
@@ -64,6 +71,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 BIN = os.path.join(ROOT, "bin")
 PY = sys.executable
 PROFILES = json.load(open(os.path.join(ROOT, "bench", "profiles.json")))
+FOW_TREATMENTS = ("fow", "fow3", "fow3e", "fowne")
 HZ = 64
 MACHINE = None  # configuração da máquina (load_machine)
 
@@ -162,6 +170,8 @@ class Network:
         p = PROFILES[profile]
         self.stop()
         if self.kind == "emu":
+            if p.get("gemodel"):
+                return False, f"{profile}: perda de Gilbert só no netem (network \"netem\")"
             arg = f"{p['owd_ms']}ms,{p['sigma_ms']}ms,{p['loss_pct']}%"
             cmd = pin("agent") + [os.path.join(BIN, "netemu"), "-listen", listen, "-server", target,
                    "-up", arg, "-down", arg, "-seed", str(seed)]
@@ -202,10 +212,14 @@ class Server:
 
     def start(self, rundir, trace, mapfile, treatment, addr_port, extra=()):
         flags = []
-        if treatment in ("fow", "fow3"):
+        if treatment in FOW_TREATMENTS:
             flags.append("-fow")
-        if treatment == "fow3":
+        if treatment in ("fow3", "fow3e"):
             flags += ["-fow-points", "3"]
+        if treatment == "fow3e":
+            flags += ["-envelope", "on"]
+        if treatment == "fowne":
+            flags += ["-envelope", "off"]
         flags += list(extra)
         if self.kind == "local":
             env = server_env()
@@ -406,9 +420,9 @@ def run_one(spec, outdir, run, net, server):
     # 1. Servidor com o tratamento; τ do envelope conforme o perfil (3.3.7 c).
     extra = []
     v = run.get("fow") or {}
-    if run["treatment"] == "fow":
+    if run["treatment"] in ("fow", "fow3e"):
         extra = ["-tau-ms", str(v.get("tau_ms", PROFILES[run["profile"]]["tau_ms"]))]
-    if run["treatment"] in ("fow", "fow3"):
+    if run["treatment"] in FOW_TREATMENTS:
         margin = v.get("margin", (spec.get("_margins") or {}).get(run["profile"]))
         if margin is not None:
             extra += ["-margin", f"{margin:g}"]
@@ -466,13 +480,19 @@ def resolve_margins(spec, runs):
     if m is None:
         return None
     src = "especificação"
+    alias = m.get("from") or {}
     if "file" in m:
         path = os.path.join(ROOT, m["file"])
         if not os.path.exists(path):
             raise SystemExit(f"margens: {m['file']} não existe (rode a campanha M e analysis/choose_margin.py antes)")
         src = m["file"]
-        m = json.load(open(path))["margins"]
-    need = {r["profile"] for r in runs if r["treatment"] in ("fow", "fow3") and "margin" not in (r.get("fow") or {})}
+        m = dict(json.load(open(path))["margins"])
+        for p, q in alias.items():
+            if q in m:
+                m[p] = m[q]
+        if alias:
+            src += " (" + ", ".join(f"{p} = {q}" for p, q in alias.items()) + ")"
+    need = {r["profile"] for r in runs if r["treatment"] in FOW_TREATMENTS and "margin" not in (r.get("fow") or {})}
     miss = sorted(p for p in need if m.get(p) is None)
     if miss:
         raise SystemExit(f"margens: sem θ_m para {', '.join(miss)} ({src})")
@@ -485,7 +505,10 @@ def campaign(spec_path, outdir, probe_n=200):
     env = capture_env(spec)
     json.dump(env, open(os.path.join(outdir, "env.json"), "w"), indent=2)
     if env["deviations_from_D5"]:
-        print("AVISO ambiente fora da D5: " + "; ".join(env["deviations_from_D5"]))
+        msg = "ambiente fora da D5: " + "; ".join(env["deviations_from_D5"])
+        if spec["server"] == "docker" and not os.environ.get("FPSAC_ALLOW_D5_DEVIATION"):
+            raise SystemExit("coleta recusada, " + msg + " (D36; ver docs/bancada/README.md, seção 2)")
+        print("AVISO " + msg)
     runs = expand(spec)
     margins = resolve_margins(spec, runs)
     if margins:

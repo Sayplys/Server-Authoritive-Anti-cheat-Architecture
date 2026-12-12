@@ -44,7 +44,55 @@ type Params struct {
 	FOV    float64 // graus (90)
 	Margin float64 // θ_m, graus (15)
 	Tau    float64 // horizonte do envelope, s
-	Points int     // 10 (padrão) ou 3 (condição de sensibilidade, sem envelope)
+	Points int     // 10 (padrão) ou 3 (condição de sensibilidade)
+	// Envelope liga ou desliga o envelope temporal e o olho projetado
+	// (D35). EnvAuto, o valor zero, é o comportamento congelado até a
+	// coleta-v4: ligado com 10 pontos e τ > 0, desligado com 3.
+	Envelope EnvMode
+}
+
+// EnvMode escolhe o envelope do filtro (D35).
+type EnvMode int8
+
+const (
+	EnvAuto EnvMode = iota // 10 pontos e τ > 0: ligado; 3 pontos: desligado
+	EnvOn                  // ligado com qualquer número de pontos (τ > 0)
+	EnvOff                 // desligado
+)
+
+// String devolve o nome da opção -envelope.
+func (m EnvMode) String() string {
+	switch m {
+	case EnvOn:
+		return "on"
+	case EnvOff:
+		return "off"
+	}
+	return "auto"
+}
+
+// ParseEnvMode lê a opção -envelope (auto, on ou off).
+func ParseEnvMode(s string) (EnvMode, bool) {
+	switch s {
+	case "auto", "":
+		return EnvAuto, true
+	case "on":
+		return EnvOn, true
+	case "off":
+		return EnvOff, true
+	}
+	return EnvAuto, false
+}
+
+// EnvelopeOn diz se o envelope está ligado com estes parâmetros.
+func (p Params) EnvelopeOn() bool {
+	switch p.Envelope {
+	case EnvOn:
+		return p.Tau > 0
+	case EnvOff:
+		return false
+	}
+	return p.Points == 10 && p.Tau > 0
 }
 
 // Default devolve os valores iniciais da metodologia; τ = RTT_nom + D·Δt com
@@ -66,6 +114,7 @@ type Filter struct {
 	ix  *geom.Index
 	sc  *geom.Scratch
 	pts []geom.Vec3
+	env bool // P.EnvelopeOn(), calculado em New
 	// Rays conta os raios lançados (telemetria).
 	Rays uint64
 }
@@ -73,7 +122,7 @@ type Filter struct {
 // New cria o filtro sobre o mapa.
 func New(p Params, pp sim.Params, m *geom.Map) *Filter {
 	ix := geom.NewIndex(m, 2)
-	return &Filter{P: p, pp: pp, ix: ix, sc: ix.NewScratch(), pts: make([]geom.Vec3, 0, 10)}
+	return &Filter{P: p, pp: pp, ix: ix, sc: ix.NewScratch(), pts: make([]geom.Vec3, 0, 10), env: p.EnvelopeOn()}
 }
 
 func add(a, b geom.Vec3) geom.Vec3           { return geom.Vec3{X: a.X + b.X, Y: a.Y + b.Y, Z: a.Z + b.Z} }
@@ -168,7 +217,7 @@ func (f *Filter) anyFree(e geom.Vec3, pts []geom.Vec3) bool {
 func (f *Filter) Classify(a, b *Actor) State {
 	half, wide := f.P.FOV/2, f.P.FOV/2+f.P.Margin
 	eA := f.Eye(a)
-	env := f.P.Points == 10 && f.P.Tau > 0
+	env := f.env
 	eA2 := add(eA, scale(a.Vel, f.P.Tau))
 	center := geom.Vec3{X: b.Pos.X, Y: b.Pos.Y + f.pp.Avatar.H/2, Z: b.Pos.Z}
 	angBody := angleOff(eA, center, a.Yaw)

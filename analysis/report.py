@@ -155,7 +155,7 @@ def run_metrics(rundir, run, warm_ticks, jobs):
 
 # --------------------------------------------------------------------- SVG
 
-PALETTE = {"fow": "#3f6fb5", "global": "#c0782f", "fow3": "#5f9e6e"}
+PALETTE = {"fow": "#3f6fb5", "global": "#c0782f", "fow3": "#5f9e6e", "fow3e": "#8a6bb8", "fowne": "#b5566a"}
 
 
 def boxplot_svg(path, title, ylabel, groups, line=None, line_label=""):

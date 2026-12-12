@@ -891,12 +891,14 @@ type combatSummary struct {
 }
 
 type fowSummary struct {
-	FOV    float64           `json:"fov_deg"`
-	Margin float64           `json:"margin_deg"`
-	Tau    float64           `json:"tau_s"`
-	Points int               `json:"points"`
-	Rays   uint64            `json:"rays"`
-	States map[string]uint64 `json:"pair_ticks_by_state"`
+	FOV    float64 `json:"fov_deg"`
+	Margin float64 `json:"margin_deg"`
+	Tau    float64 `json:"tau_s"`
+	Points int     `json:"points"`
+	// Envelope: envelope temporal e olho projetado ligados (D35).
+	Envelope bool              `json:"envelope"`
+	Rays     uint64            `json:"rays"`
+	States   map[string]uint64 `json:"pair_ticks_by_state"`
 }
 
 func (s *Server) writeSummary(local netip.AddrPort) error {
@@ -920,7 +922,7 @@ func (s *Server) writeSummary(local netip.AddrPort) error {
 	slices.Sort(sum.Sentinels)
 	if s.filter != nil {
 		p := s.filter.P
-		sum.FoW = &fowSummary{FOV: p.FOV, Margin: p.Margin, Tau: p.Tau, Points: p.Points, Rays: s.filter.Rays, States: map[string]uint64{}}
+		sum.FoW = &fowSummary{FOV: p.FOV, Margin: p.Margin, Tau: p.Tau, Points: p.Points, Envelope: p.EnvelopeOn(), Rays: s.filter.Rays, States: map[string]uint64{}}
 		for st, n := range s.visCount {
 			sum.FoW.States[fow.State(st).String()] = n
 		}

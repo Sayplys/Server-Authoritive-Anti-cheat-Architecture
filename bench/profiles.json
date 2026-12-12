@@ -1,5 +1,5 @@
 {
-  "_doc": "Perfis de rede da Tabela 3.5 (METODOLOGIA.md, 3.5.3), por sentido. owd_ms = atraso de ida; sigma_ms = 20% do OWD; loss_pct = perda Bernoulli. RTT nominal = 2·OWD. tau_ms = horizonte do envelope do FoW pela fórmula τ = RTT nominal + D·Δt (D = 2: 31,25 ms), mantida em todos os perfis depois do piloto (3.3.7 c; D25).",
+  "_doc": "Perfis de rede da Tabela 3.5 (METODOLOGIA.md, 3.5.3), por sentido. owd_ms = atraso de ida; sigma_ms = 20% do OWD; loss_pct = perda Bernoulli. RTT nominal = 2·OWD. tau_ms = horizonte do envelope do FoW pela fórmula τ = RTT nominal + D·Δt (D = 2: 31,25 ms), mantida em todos os perfis depois do piloto (3.3.7 c; D25). P2r (D34, campanha da revisão): P2b com perda de Gilbert no netem (loss gemodel p r 1-h 1-k), calibrada para o enlace compartilhado pelos 16 agentes: perda média de 3% por sentido e por agente, perda condicional (pc) de 50% e rajada média de 2 pacotes por agente (Jiang e Schulzrinne, 2002).",
   "P0": {
     "owd_ms": 0,
     "sigma_ms": 0,
@@ -30,5 +30,20 @@
     "sigma_ms": 15,
     "loss_pct": 5,
     "tau_ms": 181.25
+  },
+  "P2r": {
+    "owd_ms": 25,
+    "sigma_ms": 5,
+    "loss_pct": 3,
+    "gemodel": {
+      "p_pct": 0.1328,
+      "r_pct": 4.2947,
+      "1-h_pct": 100,
+      "1-k_pct": 0
+    },
+    "pc_pct": 50,
+    "burst_mean": 2,
+    "_doc": "perda de Gilbert no enlace compartilhado (16 pacotes por tick em ordem fixa); p e r de analysis/gemodel.py calib 3 50: perda de 3% e pc de 50% por agente, rajada média de 2 pacotes por agente (23 no enlace)",
+    "tau_ms": 81.25
   }
 }

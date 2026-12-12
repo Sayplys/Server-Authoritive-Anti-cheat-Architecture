@@ -16,6 +16,12 @@ independe de endereços e de NAT:
 As duas capturas precisam do mesmo relógio (mesma máquina). Os primeiros e
 últimos 0,5 s são ignorados nas perdas, porque uma captura pode começar ou
 terminar antes da outra.
+
+Por fluxo (D34): cada pacote leva o endereço do cliente (subida: origem na
+captura do cliente; descida: destino na captura do servidor). Em cada fluxo,
+na ordem de envio, contam-se a perda condicional pc (perda do pacote seguinte
+do mesmo cliente dado que o anterior se perdeu) e a rajada média (pacotes
+perdidos seguidos), somadas sobre os fluxos; só pacotes CMD e SNAPSHOT.
 """
 
 import hashlib
@@ -30,8 +36,9 @@ UP_TYPES = {1, 3, 5}    # HELLO, CMD, BYE (do cliente)
 DOWN_TYPES = {2, 4}     # WELCOME, SNAPSHOT
 
 
-def read_pcap(path):
-    """Gera (t_segundos, payload_udp)."""
+def read_pcap(path, addrs=False):
+    """Gera (t_segundos, payload_udp) ou, com addrs, (t, payload, origem, destino),
+    endereços como "ip:porta"."""
     b = open(path, "rb").read()
     magic = struct.unpack_from("<I", b, 0)[0]
     if magic in (0xa1b2c3d4, 0xa1b23c4d):
@@ -72,15 +79,20 @@ def read_pcap(path):
         ihl = (ip[0] & 0x0F) * 4
         payload = ip[ihl + 8:]
         if len(payload) >= 4 and payload[:2] == MAGIC:
-            yield t, payload
+            if addrs:
+                sp, dp = struct.unpack_from(">HH", ip, ihl)
+                yield t, payload, f"{'.'.join(map(str, ip[12:16]))}:{sp}", f"{'.'.join(map(str, ip[16:20]))}:{dp}"
+            else:
+                yield t, payload
 
 
 def index(path):
-    """{(direção, chave): [tempos]} com chave = hash + ocorrência."""
+    """{(direção, chave): (t, tipo, cliente)} com chave = hash + ocorrência e
+    cliente = endereço do lado do cliente (origem na subida, destino na descida)."""
     seen = defaultdict(int)
     out = {}
     tmin, tmax = math.inf, -math.inf
-    for t, p in read_pcap(path):
+    for t, p, src, dst in read_pcap(path, addrs=True):
         typ = p[3]
         d = "up" if typ in UP_TYPES else "down" if typ in DOWN_TYPES else None
         if d is None:
@@ -88,7 +100,7 @@ def index(path):
         h = hashlib.blake2b(p, digest_size=12).digest()
         k = (d, h, seen[(d, h)])
         seen[(d, h)] += 1
-        out[k] = (t, typ)
+        out[k] = (t, typ, src if d == "up" else dst)
         tmin, tmax = min(tmin, t), max(tmax, t)
     return out, tmin, tmax
 
@@ -100,7 +112,8 @@ def pct(v, p):
 
 def direction(src, dst, d, lo, hi):
     delays, lost, total = [], 0, 0
-    for k, (t, typ) in src.items():
+    flows = defaultdict(list)  # cliente -> [(t, perdido)], só CMD e SNAPSHOT
+    for k, (t, typ, cl) in src.items():
         if k[0] != d or not (lo <= t <= hi):
             continue
         total += 1
@@ -109,11 +122,41 @@ def direction(src, dst, d, lo, hi):
             lost += 1
         else:
             delays.append((m[0] - t) * 1e3)
+        if typ in (3, 4):
+            flows[cl].append((t, m is None))
     mean = sum(delays) / len(delays) if delays else float("nan")
     std = math.sqrt(sum((x - mean) ** 2 for x in delays) / len(delays)) if delays else float("nan")
     return {"packets": total, "lost": lost, "loss": lost / total if total else float("nan"),
             "mean_ms": mean, "std_ms": std, "p50_ms": pct(delays, .5), "p95_ms": pct(delays, .95),
-            "min_ms": min(delays, default=float("nan")), "max_ms": max(delays, default=float("nan"))}
+            "min_ms": min(delays, default=float("nan")), "max_ms": max(delays, default=float("nan")),
+            **burst(flows)}
+
+
+def burst(flows):
+    """Perda condicional e rajada média por fluxo, somadas sobre os fluxos."""
+    cond_n = cond_l = bursts = blost = 0
+    per = []
+    for cl, v in flows.items():
+        v.sort()
+        x = [l for _, l in v]
+        n_l = sum(x)
+        per.append({"client": cl, "packets": len(x), "loss": n_l / len(x) if x else float("nan")})
+        prev = False
+        for i, l in enumerate(x):
+            if l and not prev:
+                bursts += 1
+            if i and prev:
+                cond_n += 1
+                cond_l += l
+            prev = l
+        blost += n_l
+    losses = [f["loss"] for f in per]
+    return {"flows": len(per),
+            "pc": cond_l / cond_n if cond_n else float("nan"),
+            "burst_mean": blost / bursts if bursts else float("nan"),
+            "flow_loss_min": min(losses, default=float("nan")),
+            "flow_loss_max": max(losses, default=float("nan")),
+            "per_flow": sorted(per, key=lambda f: f["client"])}
 
 
 def main(argv):
@@ -129,7 +172,8 @@ def main(argv):
            "window_s": hi - lo}
     for name, d in (("subida", rep["up"]), ("descida", rep["down"])):
         print(f"{name:8s} {d['packets']} pacotes, perda {100 * d['loss']:.2f}% ({d['lost']}), atraso médio "
-              f"{d['mean_ms']:.2f} ms, σ {d['std_ms']:.2f} ms, P95 {d['p95_ms']:.2f} ms")
+              f"{d['mean_ms']:.2f} ms, σ {d['std_ms']:.2f} ms, P95 {d['p95_ms']:.2f} ms · {d['flows']} fluxos, "
+              f"pc {100 * d['pc']:.1f}%, rajada média {d['burst_mean']:.2f}")
     if out:
         json.dump(rep, open(out, "w"), indent=2)
     return 0

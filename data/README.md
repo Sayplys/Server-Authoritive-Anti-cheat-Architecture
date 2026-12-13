@@ -12,7 +12,7 @@ Ficam de fora os registros brutos: os logs binários do servidor e dos agentes (
 | `campanha_m/` | M: escolha da margem θ_m por perfil (Figura 4.1) | 2e5d49f (`coleta-v2`) | 120 |
 | `oficial/` | Coleta oficial: D, S, sensibilidade e relevo | 2e5d49f (`coleta-v2`) | 528 (504 válidas; as 24 do A1 foram excluídas pelo gerador de carga, D30) |
 | `suplementar_a1/` | Suplementar do A1, que repõe as 24 execuções excluídas | ad3ce7d (`coleta-v3`) | 24 |
-| `coleta_final/` | Relatório que junta `oficial/` e `suplementar_a1/` com as mesmas regras (Tabela 4.5 e Figuras 4.2, 4.3 e 4.5) e o tempo de cada etapa do tick na campanha D (Figura 4.4, `analysis/etapas.py`) | 97d0677 | — |
+| `coleta_final/` | Relatório que junta `oficial/` e `suplementar_a1/` com as mesmas regras (Tabela 4.5 e Figuras 4.2, 4.3 e 4.5) o tempo de cada etapa do tick na campanha D (Figura 4.4, `analysis/etapas.py`) e o custo do filtro por par testado (Figura 4.6) | 97d0677 | — |
 | `piloto/` | Estudo piloto (Seções 3.7.2 e 4.2): `piloto/` (64), `piloto_confirmacao/` (9), `piloto_tau/` (6), `piloto_pcap/` (2) e a calibração da rede (`calibracao/`) | 06de530, 6c1bd38, 82b9310 | 81 |
 | `controles/coleta-v1/` | Controles positivos rodados logo depois da tag `coleta-v1` (servidor igual ao da `coleta-v2`); a tabela de resultado está em `controles/coleta-v1.log` | 719e8f1 (`coleta-v1`)¹ | 18 variantes × controle e oficial |
 | `controles/coleta-v3/` | Os mesmos controles refeitos com o gerador corrigido | ad3ce7d (`coleta-v3`)¹ | 18 variantes × controle e oficial |
@@ -37,6 +37,7 @@ Por campanha:
 - `margins.json` ou `margens.json`: θ_m por perfil (escolhido pela campanha M);
 - `metrics.csv`, `pairs.csv`, `report.md` e `figs/`: saídas de `analysis/report.py`.
 - `etapas.csv` e `etapas_resumo.csv` (só em `coleta_final/`): tempo de recepção, simulação, filtro e envio por execução e por tratamento e carga, saídas de `analysis/etapas.py`.
+- `custo_par.csv` (só em `coleta_final/`): custo do filtro por par testado nas 200 execuções FoW da campanha D. Para cada execução, o tempo do filtro em cada tick, depois dos 640 ticks iniciais, é ajustado por mínimos quadrados, sem constante, ao número de pares em cada estado (visível, na margem, no envelope, ocluso e fora do campo de visão), lidos de `server.log.bin`. As colunas `us_*` dão o custo de um par em cada estado (µs), as `fatia_*` a fração dos pares em cada estado, `us_por_par` o custo médio por par e `r2_por_tick` o R² do ajuste.
 
 Por execução (`runs/<id>/`, com o id no formato `<tratamento>_n<agentes>_<perfil>_s<semente>_<mapa>[_<ataque>]`):
 

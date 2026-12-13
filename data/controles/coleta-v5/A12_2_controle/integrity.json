@@ -1,0 +1,52 @@
+{
+  "steps": 2624,
+  "violations": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0,
+    "9": 9
+  },
+  "players": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": [],
+    "7": [],
+    "8": [],
+    "9": [
+      0
+    ]
+  },
+  "examples": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": [],
+    "7": [],
+    "8": [],
+    "9": [
+      "tick 298, jogador 0, seq 0: servidor registrou 3, line trace dá nenhum",
+      "tick 575, jogador 0, seq 0: servidor registrou 1, line trace dá nenhum",
+      "tick 582, jogador 0, seq 0: servidor registrou 1, line trace dá nenhum",
+      "tick 589, jogador 0, seq 0: servidor registrou 1, line trace dá 2 a 4.700 m",
+      "tick 596, jogador 0, seq 0: servidor registrou 1, line trace dá 2 a 4.658 m"
+    ]
+  },
+  "combat": {
+    "shots": 59,
+    "hit": 43,
+    "ally": 5,
+    "miss": 11,
+    "boundary": 2
+  },
+  "ok": false
+}

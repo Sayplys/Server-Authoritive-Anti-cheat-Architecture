@@ -1,0 +1,16 @@
+{
+  "n4_s1.trace": {
+    "Ticks": [
+      2144,
+      396,
+      20,
+      0
+    ],
+    "Goals": 10,
+    "GoalsElevated": 4,
+    "Reached": 6,
+    "ReachedElevated": 2,
+    "Replans": 0,
+    "Stuck": 0
+  }
+}

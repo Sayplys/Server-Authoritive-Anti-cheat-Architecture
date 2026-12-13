@@ -1,0 +1,15 @@
+{
+  "name": "suplementar_revisao",
+  "_doc": "Campanha suplementar da revisão (D34, D35), exploratória, na coleta-v5, depois do portão do P2r (portao_p2r.json). Rajada: FoW e global × 16 agentes × P2r (P2b com perda de Gilbert: 3% por sentido, pc de 50% por agente) × sementes 1-10, comparada com as células P2b de 16 agentes da campanha D; θ_m e τ do P2b. Fatores da sensibilidade: fow3e (3 pontos, com envelope, τ do perfil) e fowne (10 pontos, sem envelope; τ padrão de 2 ticks na referência do oráculo, como o fow3) × 16 agentes × P2a × sementes 1-10, que completam o 2×2 com o fow da campanha D (10 pontos, com envelope) e o fow3 da oficial (3 pontos, sem envelope). Não muda a decisão das hipóteses.",
+  "duration_s": 180,
+  "warmup_s": 10,
+  "master_seed": 20261212,
+  "server": "docker",
+  "network": "netem",
+  "max_attempts": 3,
+  "margins": {"file": "runs/campanha_m/margens.json", "from": {"P2r": "P2b"}},
+  "cells": [
+    {"_campaign": "Rajada", "treatment": ["fow", "global"], "agents": [16], "profile": ["P2r"], "seeds": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]},
+    {"_campaign": "Sens2x2", "treatment": ["fow3e", "fowne"], "agents": [16], "profile": ["P2a"], "seeds": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
+  ]
+}

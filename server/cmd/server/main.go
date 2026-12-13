@@ -33,6 +33,7 @@ import (
 	"fpsac/internal/trace"
 	"fpsac/internal/vuln"
 	"fpsac/server/internal/combat"
+	"fpsac/server/internal/fow"
 	"fpsac/server/internal/game"
 )
 
@@ -48,6 +49,7 @@ func main() {
 	flag.Float64Var(&cfg.FoWParams.Margin, "margin", cfg.FoWParams.Margin, "FoW: margem θ_m (graus)")
 	tauMs := flag.Float64("tau-ms", cfg.FoWParams.Tau*1000, "FoW: horizonte τ do envelope (ms); 0 = sem envelope")
 	flag.IntVar(&cfg.FoWParams.Points, "fow-points", cfg.FoWParams.Points, "FoW: 10 pontos com envelope, ou 3 (sensibilidade, sem envelope)")
+	envelope := flag.String("envelope", "auto", "FoW: envelope temporal e olho projetado (D35): auto = ligado com 10 pontos e desligado com 3 (coleta oficial); on; off")
 	flag.StringVar(&cfg.LogDir, "log", "run", "pasta dos logs da execução")
 	telem := flag.String("telemetry", "full", "full = todos os logs; minimal = só o tempo de cada tick (mede a perturbação da instrumentação; sem oráculos)")
 	mapFile := flag.String("map", "", "mapa JSON (vazio = chão plano sem caixas)")
@@ -66,6 +68,12 @@ func main() {
 		fmt.Fprintln(os.Stderr, vuln.Banner())
 	}
 	cfg.FoWParams.Tau = *tauMs / 1000
+	if m, ok := fow.ParseEnvMode(*envelope); ok {
+		cfg.FoWParams.Envelope = m
+	} else {
+		fmt.Fprintln(os.Stderr, "server: -envelope deve ser auto, on ou off")
+		os.Exit(2)
+	}
 	if *cadence <= 0 {
 		fmt.Fprintln(os.Stderr, "server: -cadence deve ser positiva")
 		os.Exit(2)

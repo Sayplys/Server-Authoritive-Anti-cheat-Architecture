@@ -50,3 +50,44 @@ func TestClassify(t *testing.T) {
 		t.Errorf("observador saindo da parede: %v", got)
 	}
 }
+
+// D35: -envelope auto reproduz o comportamento congelado; on liga o envelope
+// também com 3 pontos; off desliga com 10.
+func TestEnvelopeMode(t *testing.T) {
+	near := Actor{Pos: geom.Vec3{X: -5, Z: 3}, Yaw: 90}
+	b0 := Actor{Pos: geom.Vec3{X: 3, Z: 5.2}, Vel: geom.Vec3{Z: 6}}
+	cases := []struct {
+		points int
+		mode   EnvMode
+		want   State
+		on     bool
+	}{
+		{10, EnvAuto, Envelope, true},
+		{3, EnvAuto, Occluded, false},
+		{3, EnvOn, Envelope, true},
+		{10, EnvOff, Occluded, false},
+		{10, EnvOn, Envelope, true},
+		{3, EnvOff, Occluded, false},
+	}
+	for _, c := range cases {
+		p := Default()
+		p.Tau, p.Points, p.Envelope = 0.2, c.points, c.mode
+		if p.EnvelopeOn() != c.on {
+			t.Errorf("%d pontos, %v: EnvelopeOn %v, esperado %v", c.points, c.mode, p.EnvelopeOn(), c.on)
+		}
+		if got := New(p, sim.Default(), wallMap()).Classify(&near, &b0); got != c.want {
+			t.Errorf("%d pontos, %v: %v, esperado %v", c.points, c.mode, got, c.want)
+		}
+	}
+	if p := (Params{Points: 10, Tau: 0, Envelope: EnvOn}); p.EnvelopeOn() {
+		t.Error("τ = 0 com on: envelope ligado")
+	}
+	for _, s := range []string{"auto", "on", "off"} {
+		if m, ok := ParseEnvMode(s); !ok || m.String() != s {
+			t.Errorf("ParseEnvMode(%q) = %v, %v", s, m, ok)
+		}
+	}
+	if _, ok := ParseEnvMode("sim"); ok {
+		t.Error(`ParseEnvMode("sim") aceito`)
+	}
+}

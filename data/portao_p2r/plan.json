@@ -1,0 +1,15 @@
+[
+  {
+    "id": "global_n16_P2r_s1001_arena",
+    "treatment": "global",
+    "agents": 16,
+    "profile": "P2r",
+    "seed": 1001,
+    "map": "arena",
+    "attack": null,
+    "attack_mag": null,
+    "fow": null,
+    "telemetry": "full",
+    "combat": false
+  }
+]

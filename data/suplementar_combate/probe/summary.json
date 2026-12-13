@@ -1,0 +1,18 @@
+{
+  "P1": {
+    "ok": true,
+    "rows": [
+      "subida: atraso 9.96 ms (nominal 10), σ 2.01 ms (nominal 2), perda 0.00% (nominal 0%) ok",
+      "descida: atraso 10.02 ms (nominal 10), σ 2.07 ms (nominal 2), perda 0.00% (nominal 0%) ok",
+      "RTT 19.98 ms (nominal 20) ok"
+    ]
+  },
+  "P3": {
+    "ok": true,
+    "rows": [
+      "subida: atraso 77.58 ms (nominal 75), σ 22.07 ms (nominal 15), perda 7.50% (nominal 5%) ok",
+      "descida: atraso 74.39 ms (nominal 75), σ 14.23 ms (nominal 15), perda 3.24% (nominal 5%) ok",
+      "RTT 151.97 ms (nominal 150) ok"
+    ]
+  }
+}

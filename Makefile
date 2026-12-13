@@ -1,4 +1,4 @@
-.PHONY: build vet test vectors check traces controls-bin controls client-test client-check minicampaign calibrate-emu
+.PHONY: build vet test vectors check equiv traces controls-bin controls client-test client-check minicampaign calibrate-emu
 
 build:
 	go build -o bin/ ./...
@@ -6,6 +6,7 @@ build:
 vet:
 	go vet ./...
 	go vet -tags vulnerable ./...
+	go vet -tags equiv ./server/internal/game/
 
 test:
 	go test ./...
@@ -15,6 +16,13 @@ vectors:
 	python3 -I protocol/gen_vectors.py
 
 check: vet build test
+
+# Equivalência entre versões (D31, D36): SHA-256 dos datagramas enviados e dos
+# contadores do resumo, com o servidor conduzido tick a tick por um traço.
+# Rode nas duas árvores (ex.: git worktree da tag anterior) e compare a saída.
+equiv:
+	go test -tags equiv -count=1 -run TestEquiv -v ./server/internal/game/ \
+		-args -trace $(CURDIR)/traces/arena/n16_s1.trace -map $(CURDIR)/maps/arena.json | grep EQUIV
 
 # Traços das campanhas (sementes 1–10) e do piloto (1001–1003).
 traces: build

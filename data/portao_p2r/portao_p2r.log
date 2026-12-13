@@ -1,0 +1,4 @@
+sonda P2r: subida: atraso 24.98 ms (nominal 25), σ 4.95 ms (nominal 5), perda 34.50% (nominal 3%) ok | descida: atraso 25.53 ms (nominal 25), σ 4.42 ms (nominal 5), perda 0.00% (nominal 3%) ok | RTT 50.51 ms (nominal 50) ok
+portao_p2r: 1 execuções de 180 s (0 já concluídas)
+[1/1] global_n16_P2r_s1001_arena: ok (ok, 186.5 s)
+concluídas 1 execuções; excluídas sem sucesso: nenhuma

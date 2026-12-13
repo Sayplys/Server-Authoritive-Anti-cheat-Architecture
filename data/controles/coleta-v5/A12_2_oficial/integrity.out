@@ -1,0 +1,12 @@
+passos auditados: 2624
+disparos auditados: 48 (41 em oponente, 0 em aliado, 7 sem jogador; 2 Casos de Fronteira)
+ok    1 finitude: 0
+ok    2 deslocamento: 0
+ok    3 colisão: 0
+ok    4 comandos por tick: 0
+ok    5 sequência: 0
+ok    6 rotação: 0
+ok    7 dinâmica vertical: 0
+ok    8 cadência: 0
+ok    9 acerto: 0
+INTEGRIDADE: ok

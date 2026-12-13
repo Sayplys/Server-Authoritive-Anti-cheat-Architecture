@@ -1,0 +1,55 @@
+{
+  "steps": 2624,
+  "violations": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 426,
+    "9": 0
+  },
+  "players": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": [],
+    "7": [],
+    "8": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "9": []
+  },
+  "examples": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": [],
+    "7": [],
+    "8": [
+      "tick 14, jogador 0, seq 0: disparo 6 ticks depois do anterior (mínimo 7)",
+      "tick 20, jogador 0, seq 0: disparo 6 ticks depois do anterior (mínimo 7)",
+      "tick 26, jogador 0, seq 0: disparo 6 ticks depois do anterior (mínimo 7)",
+      "tick 32, jogador 0, seq 0: disparo 6 ticks depois do anterior (mínimo 7)",
+      "tick 38, jogador 0, seq 0: disparo 6 ticks depois do anterior (mínimo 7)"
+    ],
+    "9": []
+  },
+  "combat": {
+    "shots": 430,
+    "hit": 280,
+    "ally": 7,
+    "miss": 143,
+    "boundary": 11
+  },
+  "ok": false
+}

@@ -1,0 +1,78 @@
+{
+  "mode": "fow",
+  "tau_s": 0.08125,
+  "fov_deg": 90,
+  "margin_deg": 15,
+  "server_points": 3,
+  "ticks": 11536,
+  "leak_stride": 1,
+  "errors": {},
+  "incoherent_with_visibility_log": 0,
+  "leak": {
+    "sent_opponent_trios": 342114,
+    "confirmed": 10,
+    "boundary_cases": 0,
+    "strata": {
+      "voo": 5,
+      "niveis_diferentes": 5
+    },
+    "examples": [
+      "tick 7217: observador 0 recebeu 5 estritamente ocluso (voo)",
+      "tick 2757: observador 14 recebeu 5 estritamente ocluso (niveis_diferentes)",
+      "tick 2198: observador 3 recebeu 8 estritamente ocluso (voo)",
+      "tick 2758: observador 14 recebeu 5 estritamente ocluso (niveis_diferentes)",
+      "tick 2759: observador 14 recebeu 5 estritamente ocluso (niveis_diferentes)",
+      "tick 2760: observador 14 recebeu 5 estritamente ocluso (niveis_diferentes)",
+      "tick 2761: observador 14 recebeu 5 estritamente ocluso (niveis_diferentes)",
+      "tick 7215: observador 0 recebeu 5 estritamente ocluso (voo)",
+      "tick 7216: observador 0 recebeu 5 estritamente ocluso (voo)",
+      "tick 8384: observador 11 recebeu 14 estritamente ocluso (voo)"
+    ]
+  },
+  "exposure": {
+    "visible": 266852,
+    "margin": 40191,
+    "envelope": 35071,
+    "strata": {
+      "envelope_mesmo_nivel": 24991,
+      "margem_mesmo_nivel": 24772,
+      "envelope_voo": 8218,
+      "margem_voo": 10641,
+      "margem_niveis_diferentes": 4778,
+      "envelope_niveis_diferentes": 1862
+    }
+  },
+  "omission": {
+    "visible_trios": 264605,
+    "omitted": 3260,
+    "rate": 0.012320250940080497,
+    "strata": {
+      "mesmo_nivel": 2271,
+      "voo": 676,
+      "niveis_diferentes": 313
+    }
+  },
+  "exposure_delay_ms": {
+    "events": 5709,
+    "served": 5607,
+    "unserved": 102,
+    "median": 0.0,
+    "p95": 43.081511,
+    "max": 176.393226,
+    "unserved_visible_ms_max": 104.045767,
+    "strata": {
+      "mesmo_nivel": {
+        "n": 3790,
+        "p95": 43.958361
+      },
+      "voo": {
+        "n": 1355,
+        "p95": 38.176236
+      },
+      "niveis_diferentes": {
+        "n": 462,
+        "p95": 45.563924
+      }
+    }
+  }
+}

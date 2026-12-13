@@ -1,0 +1,7 @@
+{
+  "source": "runs/campanha_m/margens.json (P2r = P2b)",
+  "margins": {
+    "P2a": 15.0,
+    "P2r": 15.0
+  }
+}

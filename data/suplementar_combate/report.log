@@ -1,0 +1,152 @@
+[1/110] fow_n16_P1_s10_arena_cb
+[2/110] fow_n16_P1_s1_arena_A11x1_cb
+[3/110] fow_n16_P1_s1_arena_A11x3_cb
+[4/110] fow_n16_P1_s1_arena_A11x6_cb
+[5/110] fow_n16_P1_s1_arena_A12x1_cb
+[6/110] fow_n16_P1_s1_arena_A12x2_cb
+[7/110] fow_n16_P1_s1_arena_cb
+[8/110] fow_n16_P1_s2_arena_A11x1_cb
+[9/110] fow_n16_P1_s2_arena_A11x3_cb
+[10/110] fow_n16_P1_s2_arena_A11x6_cb
+[11/110] fow_n16_P1_s2_arena_A12x1_cb
+[12/110] fow_n16_P1_s2_arena_A12x2_cb
+[13/110] fow_n16_P1_s2_arena_cb
+[14/110] fow_n16_P1_s3_arena_A11x1_cb
+[15/110] fow_n16_P1_s3_arena_A11x3_cb
+[16/110] fow_n16_P1_s3_arena_A11x6_cb
+[17/110] fow_n16_P1_s3_arena_A12x1_cb
+[18/110] fow_n16_P1_s3_arena_A12x2_cb
+[19/110] fow_n16_P1_s3_arena_cb
+[20/110] fow_n16_P1_s4_arena_cb
+[21/110] fow_n16_P1_s5_arena_cb
+[22/110] fow_n16_P1_s6_arena_cb
+[23/110] fow_n16_P1_s7_arena_cb
+[24/110] fow_n16_P1_s8_arena_cb
+[25/110] fow_n16_P1_s9_arena_cb
+[26/110] fow_n16_P3_s10_arena_cb
+[27/110] fow_n16_P3_s1_arena_A11x1_cb
+[28/110] fow_n16_P3_s1_arena_A11x3_cb
+[29/110] fow_n16_P3_s1_arena_A11x6_cb
+[30/110] fow_n16_P3_s1_arena_A12x1_cb
+[31/110] fow_n16_P3_s1_arena_A12x2_cb
+[32/110] fow_n16_P3_s1_arena_cb
+[33/110] fow_n16_P3_s2_arena_A11x1_cb
+[34/110] fow_n16_P3_s2_arena_A11x3_cb
+[35/110] fow_n16_P3_s2_arena_A11x6_cb
+[36/110] fow_n16_P3_s2_arena_A12x1_cb
+[37/110] fow_n16_P3_s2_arena_A12x2_cb
+[38/110] fow_n16_P3_s2_arena_cb
+[39/110] fow_n16_P3_s3_arena_A11x1_cb
+[40/110] fow_n16_P3_s3_arena_A11x3_cb
+[41/110] fow_n16_P3_s3_arena_A11x6_cb
+[42/110] fow_n16_P3_s3_arena_A12x1_cb
+[43/110] fow_n16_P3_s3_arena_A12x2_cb
+[44/110] fow_n16_P3_s3_arena_cb
+[45/110] fow_n16_P3_s4_arena_cb
+[46/110] fow_n16_P3_s5_arena_cb
+[47/110] fow_n16_P3_s6_arena_cb
+[48/110] fow_n16_P3_s7_arena_cb
+[49/110] fow_n16_P3_s8_arena_cb
+[50/110] fow_n16_P3_s9_arena_cb
+[51/110] fow_n32_P1_s10_arena_cb
+[52/110] fow_n32_P1_s1_arena_cb
+[53/110] fow_n32_P1_s2_arena_cb
+[54/110] fow_n32_P1_s3_arena_cb
+[55/110] fow_n32_P1_s4_arena_cb
+[56/110] fow_n32_P1_s5_arena_cb
+[57/110] fow_n32_P1_s6_arena_cb
+[58/110] fow_n32_P1_s7_arena_cb
+[59/110] fow_n32_P1_s8_arena_cb
+[60/110] fow_n32_P1_s9_arena_cb
+[61/110] fow_n32_P3_s10_arena_cb
+[62/110] fow_n32_P3_s1_arena_cb
+[63/110] fow_n32_P3_s2_arena_cb
+[64/110] fow_n32_P3_s3_arena_cb
+[65/110] fow_n32_P3_s4_arena_cb
+[66/110] fow_n32_P3_s5_arena_cb
+[67/110] fow_n32_P3_s6_arena_cb
+[68/110] fow_n32_P3_s7_arena_cb
+[69/110] fow_n32_P3_s8_arena_cb
+[70/110] fow_n32_P3_s9_arena_cb
+[71/110] global_n16_P1_s10_arena_cb
+[72/110] global_n16_P1_s1_arena_cb
+[73/110] global_n16_P1_s2_arena_cb
+[74/110] global_n16_P1_s3_arena_cb
+[75/110] global_n16_P1_s4_arena_cb
+[76/110] global_n16_P1_s5_arena_cb
+[77/110] global_n16_P1_s6_arena_cb
+[78/110] global_n16_P1_s7_arena_cb
+[79/110] global_n16_P1_s8_arena_cb
+[80/110] global_n16_P1_s9_arena_cb
+[81/110] global_n16_P3_s10_arena_cb
+[82/110] global_n16_P3_s1_arena_cb
+[83/110] global_n16_P3_s2_arena_cb
+[84/110] global_n16_P3_s3_arena_cb
+[85/110] global_n16_P3_s4_arena_cb
+[86/110] global_n16_P3_s5_arena_cb
+[87/110] global_n16_P3_s6_arena_cb
+[88/110] global_n16_P3_s7_arena_cb
+[89/110] global_n16_P3_s8_arena_cb
+[90/110] global_n16_P3_s9_arena_cb
+[91/110] global_n32_P1_s10_arena_cb
+[92/110] global_n32_P1_s1_arena_cb
+[93/110] global_n32_P1_s2_arena_cb
+[94/110] global_n32_P1_s3_arena_cb
+[95/110] global_n32_P1_s4_arena_cb
+[96/110] global_n32_P1_s5_arena_cb
+[97/110] global_n32_P1_s6_arena_cb
+[98/110] global_n32_P1_s7_arena_cb
+[99/110] global_n32_P1_s8_arena_cb
+[100/110] global_n32_P1_s9_arena_cb
+[101/110] global_n32_P3_s10_arena_cb
+[102/110] global_n32_P3_s1_arena_cb
+[103/110] global_n32_P3_s2_arena_cb
+[104/110] global_n32_P3_s3_arena_cb
+[105/110] global_n32_P3_s4_arena_cb
+[106/110] global_n32_P3_s5_arena_cb
+[107/110] global_n32_P3_s6_arena_cb
+[108/110] global_n32_P3_s7_arena_cb
+[109/110] global_n32_P3_s8_arena_cb
+[110/110] global_n32_P3_s9_arena_cb
+# Relatório da campanha `suplementar_combate`
+
+110 execuções concluídas de 110; 180 s cada, descarte inicial de 10 s; bancada `docker` + `netem`; commit `3b187c3`.
+
+## Sonda por perfil
+
+- **P1** (ok): subida: atraso 9.96 ms (nominal 10), σ 2.01 ms (nominal 2), perda 0.00% (nominal 0%) ok; descida: atraso 10.02 ms (nominal 10), σ 2.07 ms (nominal 2), perda 0.00% (nominal 0%) ok; RTT 19.98 ms (nominal 20) ok
+- **P3** (ok): subida: atraso 77.58 ms (nominal 75), σ 22.07 ms (nominal 15), perda 7.50% (nominal 5%) ok; descida: atraso 74.39 ms (nominal 75), σ 14.23 ms (nominal 15), perda 3.24% (nominal 5%) ok; RTT 151.97 ms (nominal 150) ok
+
+## Critérios (regra: todas as execuções ou todos os pares)
+
+| Hipótese | Critério | Carga | Execuções/pares | Falhas | Pior valor | Origem do limite | Resultado |
+|---|---|---|---|---|---|---|---|
+| H1 | Violações = 0 | 16 (nominal) | 70 | 0 | 0.000 | segurança | atende |
+| H1 | Violações = 0 | 32 | 40 | 0 | 0.000 | segurança | atende |
+| H1 | FPR = 0 | 16 (nominal) | 70 | 0 | 0.000 | honesto | atende |
+| H1 | FPR = 0 | 32 | 40 | 0 | 0.000 | honesto | atende |
+| H2a | Vazamentos = 0 | 16 (nominal) | 50 | 0 | 0.000 | segurança | atende |
+| H2a | Vazamentos = 0 | 32 | 20 | 0 | 0.000 | segurança | atende |
+| H2b | Atraso de exposição a mais, P95 < 50 ms | 16 (nominal) | 20 | 0 | 48.312 | Liu et al. (2022) | atende |
+| H2b | Atraso de exposição a mais, P95 < 50 ms | 32 | 20 | 0 | 44.594 | Liu et al. (2022) | atende |
+| H3 | C1 P99 do tick ≤ 4,69 ms | 16 (nominal) | 50 | 0 | 0.394 | Randall (2020) | atende |
+| H3 | C1 P99 do tick ≤ 4,69 ms | 32 | 20 | 0 | 1.304 | Randall (2020) | atende |
+| H3 | C4 ticks atrasados FoW ≤ global | 16 (nominal) | 20 | 0 | 0.000 | comparativa | atende |
+| H3 | C4 ticks atrasados FoW ≤ global | 32 | 20 | 0 | 0.000 | comparativa | atende |
+| H4 | C3 banda FoW ≤ global | 16 (nominal) | 20 | 0 | -25.615 | comparativa | atende |
+| H4 | C3 banda FoW ≤ global | 32 | 20 | 0 | -51.937 | comparativa | atende |
+| H4 | C5 diferença P95 ≤ 15,625 ms | 16 (nominal) | 20 | 0 | 1.171 | resolução do sistema | atende |
+| H4 | C5 diferença P95 ≤ 15,625 ms | 32 | 20 | 0 | 1.173 | resolução do sistema | atende |
+
+Na carga nominal (16 agentes): H1 atende; H2a atende; H2b atende; H3 atende; H4 atende.
+
+## Por célula (média · mediana · mín–máx)
+
+| Tratamento | Carga | Perfil | Ataque | N | C1 P99 (ms) | C4 | C3 (kbps) | C5 P95 (ms) | Violações | FP | Vazamentos | Exposição P95 (ms) | Omissão |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| fow + combate | 16 | P1 | — | 10 | 0.356 · 0.354 · 0.342–0.380 | 0 · 0 · 0–0 | 71.2 · 71.3 · 69.9–72.7 | 49.9 · 49.9 · 48.0–52.7 | 0 · 0 · 0–0 | 0 · 0 · 0–0 | 0 · 0 · 0–0 | 18.2 · 17.2 · 15.5–28.1 | 0.0046 · 0.0046 · 0.0034–0.0059 |
+| fow + combate | 16 | P1 | A11×1 | 3 | 0.359 · 0.353 · 0.346–0.379 | 0 · 0 · 0–0 | 73.3 · 72.9 · 72.2–74.9 | 49.7 · 48.9 · 47.6–52.6 | 0 · 0 · 0–0 | 0 · 0 · 0–0 | 0 · 0 · 0–0 | 19.9 · 15.8 · 15.7–28.1 | 0.0043 · 0.0035 · 0.0034–0.0060 |
+| fow + combate | 16 | P1 | A11×3 | 3 | 0.361 · 0.357 · 0.348–0.379 | 0 · 0 · 0–0 | 73.3 · 72.9 · 72.2–74.9 | 49.8 · 48.9 · 47.7–52.7 | 0 · 0 · 0–0 | 0 · 0 · 0–0 | 0 · 0 · 0–0 | 20.3 · 15.9 · 15.8–29.1 | 0.0043 · 0.0035 · 0.0035–0.0060 |
+| fow + combate | 16 | P1 | A11×6 | 3 | 0.360 · 0.357 · 0.345–0.377 | 0 · 0 · 0–0 | 73.7 · 73.8 · 72.3–74.9 | 50.5 · 50.8 · 48.0–52.8 | 0 · 0 · 0–0 | 0 · 0 · 0–0 | 0 · 0 · 0–0 | 21.3 · 19.1 · 15.8–29.0 | 0.0047 · 0.0045 · 0.0036–0.0061 |
+
+relatório: runs/suplementar_combate_d5/report.md
